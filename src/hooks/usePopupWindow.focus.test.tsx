@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import usePopupWindow, { bringAllPopupsToFront } from './usePopupWindow';
+import usePopupWindow, { bringAllPopupsToFront, setMainModalActive, setMainOverlayOpen } from './usePopupWindow';
 
 /** Fenêtre détachée simulée : un iframe, dont le document est distinct du principal. */
 describe('usePopupWindow — remontée des fenêtres et listes déroulantes', () => {
@@ -39,6 +39,9 @@ describe('usePopupWindow — remontée des fenêtres et listes déroulantes', ()
     });
 
     afterEach(() => {
+        // Les menus sont un état de module : les refermer évite de polluer le
+        // test suivant. La remontée qu'ils programment retombe ici, sans effet.
+        for (const cle of ['menubar', 'scenarioMenu']) setMainOverlayOpen(cle, false);
         vi.advanceTimersByTime(1500);
         vi.useRealTimers();
         selectPrincipal.remove();
@@ -105,6 +108,42 @@ describe('usePopupWindow — remontée des fenêtres et listes déroulantes', ()
         selectPrincipal.focus();
         vi.advanceTimersByTime(1000);
         expect(focusPopup).not.toHaveBeenCalled();
+    });
+
+    it('remonte les fenêtres détachées dès que le menu se referme', () => {
+        fenetreActive(document, true);
+        boutonPrincipal.focus();
+        setMainOverlayOpen('menubar', true);
+        document.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        vi.advanceTimersByTime(1000);
+        expect(focusPopup).not.toHaveBeenCalled();
+        setMainOverlayOpen('menubar', false);
+        vi.advanceTimersByTime(200);
+        expect(focusPopup).toHaveBeenCalled();
+    });
+
+    it('attend la fermeture du dernier menu pour remonter les fenêtres', () => {
+        fenetreActive(document, true);
+        boutonPrincipal.focus();
+        setMainOverlayOpen('menubar', true);
+        setMainOverlayOpen('scenarioMenu', true);
+        setMainOverlayOpen('menubar', false);
+        vi.advanceTimersByTime(400);
+        expect(focusPopup).not.toHaveBeenCalled();
+        setMainOverlayOpen('scenarioMenu', false);
+        vi.advanceTimersByTime(200);
+        expect(focusPopup).toHaveBeenCalled();
+    });
+
+    it('remonte les fenêtres détachées après la fermeture d\'une modale', () => {
+        fenetreActive(document, true);
+        boutonPrincipal.focus();
+        setMainModalActive(true);
+        vi.advanceTimersByTime(500);
+        expect(focusPopup).not.toHaveBeenCalled();
+        setMainModalActive(false);
+        vi.advanceTimersByTime(200);
+        expect(focusPopup).toHaveBeenCalled();
     });
 
     it('met la fenêtre à jour sans attendre qu\'on quitte sa liste', () => {

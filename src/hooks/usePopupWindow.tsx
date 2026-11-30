@@ -179,6 +179,10 @@ export function setMainModalActive(active: boolean) {
     if (mainModalActive) {
         // Ramène la fenêtre principale au premier plan pour que la modale soit visible.
         try { window.focus(); } catch { /* ignore */ }
+    } else {
+        // Modale refermée : rendre aux fenêtres détachées le premier plan
+        // qu'elle leur a pris, comme à la fermeture d'un menu.
+        programmerRemontee(150);
     }
 }
 
@@ -197,6 +201,11 @@ const openMainOverlays = new Set<string>();
 export function setMainOverlayOpen(key: string, open: boolean) {
     if (open) openMainOverlays.add(key);
     else openMainOverlays.delete(key);
+    // Dernier menu refermé : les fenêtres détachées ont perdu le premier plan
+    // au clic d'ouverture (le navigateur active la fenêtre principale) et le
+    // mécanisme de remontée était suspendu tant que le menu était déployé.
+    // On le relance aussitôt, sans attendre un nouveau clic.
+    if (!open && openMainOverlays.size === 0) programmerRemontee(150);
 }
 
 const isMainOverlayOpen = () => openMainOverlays.size > 0;
@@ -325,6 +334,24 @@ export function bringAllPopupsToFront(except: Window | null) {
 // Install shared listeners on the main window (once)
 let mainListenerInstalled = false;
 let bringPopupsTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Programme la remontée des fenêtres détachées. La temporisation laisse un
+ * menu se poser (et le clic qui le referme se terminer) ; les gardes sont
+ * relues à l'échéance, un menu ouvert entre-temps annule donc l'effet.
+ */
+function programmerRemontee(delai = 1000) {
+    if (bringPopupsTimer) clearTimeout(bringPopupsTimer);
+    bringPopupsTimer = setTimeout(() => {
+        bringPopupsTimer = null;
+        // L'édition n'est jugée qu'ici : au mousedown, le focus n'a pas encore
+        // bougé, et cliquer hors d'une liste doit bien remonter les popups.
+        if (openPopups.size === 0 || isBringingToFront || isFilePickerActive() || mainModalActive) return;
+        if (isMainOverlayOpen()) return;
+        bringAllPopupsToFront(null);
+    }, delai);
+}
+
 function installMainListener() {
     if (mainListenerInstalled) return;
     mainListenerInstalled = true;
@@ -332,16 +359,7 @@ function installMainListener() {
     const bringPopupsIfAllowed = () => {
         if (openPopups.size === 0 || isBringingToFront || isFilePickerActive() || mainModalActive) return;
         if (isMainOverlayOpen()) return;
-        if (bringPopupsTimer) clearTimeout(bringPopupsTimer);
-        bringPopupsTimer = setTimeout(() => {
-            bringPopupsTimer = null;
-            if (isFilePickerActive()) return;
-            bringAllPopupsToFront(null);
-        }, 1000);
-        // Note : la temporisation est relue à l'échéance (bringAllPopupsToFront
-        // revérifie les gardes), un menu ouvert entre-temps annule donc l'effet.
-        // L'édition n'est jugée qu'à ce moment : au mousedown, le focus n'a pas
-        // encore bougé, et cliquer hors d'une liste doit bien remonter les popups.
+        programmerRemontee(1000);
     };
 
     // When main window regains focus from outside (alt-tab, taskbar)
