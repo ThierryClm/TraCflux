@@ -107,6 +107,24 @@ describe('usePopupWindow — remontée des fenêtres et listes déroulantes', ()
         expect(focusPopup).not.toHaveBeenCalled();
     });
 
+    it('diffère le rendu pendant l’édition d’un champ de la fenêtre détachée', () => {
+        // Un élément de la popup appartient à un autre realm : c'est le
+        // tagName, et non instanceof, qui doit le reconnaître. Sinon la popup
+        // se re-rend à chaque frappe et le curseur repart en fin de ligne.
+        act(() => { renderToPopup(<span id="v1">v1</span>); });
+        expect(popup.document.getElementById('v1')).not.toBeNull();
+        const champ = popup.document.createElement('textarea');
+        popup.document.body.appendChild(champ);
+        champ.focus();
+        act(() => { renderToPopup(<span id="v2">v2</span>); });
+        expect(popup.document.getElementById('v2')).toBeNull();
+        champ.blur();
+        popup.document.dispatchEvent(new window.Event('focusout', { bubbles: true }));
+        act(() => { vi.advanceTimersByTime(0); });
+        expect(popup.document.getElementById('v2')).not.toBeNull();
+        champ.remove();
+    });
+
     it('met la fenêtre à jour sans attendre qu\'on quitte sa liste', () => {
         fenetreActive(popup.document, true);
         const select = popup.document.body.appendChild(popup.document.createElement('select'));

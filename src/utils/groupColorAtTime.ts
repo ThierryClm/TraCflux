@@ -263,9 +263,19 @@ export const getGroupColorAtTime = (
         // réglementaire avant le jaune fixe.
         const amorce = Number(group.minGreen ?? origine?.minGreen) || 0;
         const jaune = Number(group.durations?.orange ?? origine?.durations?.orange) || 0;
-        // La flèche suit le feu réel : pendant la prolongation due à un point
-        // de repos, le contrôle est au repos et clignote, alors que la barre du
-        // diagramme, elle, prolonge la zone tenue (cf. zonesControleFlot).
+        // La flèche suit la barre du diagramme, prolongation du point de repos
+        // comprise : pendant l'attente, l'état tenu (le rouge, en pratique)
+        // reste fixe et ne se remet pas à clignoter. Hors de la zone effective,
+        // le feu clignote jusqu'au prochain DEB.
+        if (fin > deb) {
+            const zones = zonesControleFlot(deb, fin, amorce, jaune, simulationResult?.restPoints ?? []);
+            const longueur = zones.fin - deb;
+            if (ecoule >= longueur) return jauneGris(normalizedTime);
+            if (ecoule < zones.intermittentEnd - deb) return jauneGris(ecoule);
+            if (ecoule < zones.orangeEnd - deb) return 'rgb(255, 255, 0)';
+            return 'rgb(255, 0, 0)';
+        }
+        // Action qui enjambe la fin du cycle : pas de prolongation calculée.
         if (!isTimeInRange(normalizedTime, deb, fin, effectiveCycleLength)) return jauneGris(normalizedTime);
         if (ecoule < amorce) return jauneGris(ecoule);
         if (ecoule < amorce + jaune) return 'rgb(255, 255, 0)';

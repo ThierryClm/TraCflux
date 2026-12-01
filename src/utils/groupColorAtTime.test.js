@@ -288,7 +288,7 @@ describe('zonesControleFlot — point de repos', () => {
 });
 
 describe('getGroupColorAtTime — point de repos', () => {
-    it('clignote pendant la prolongation due au repos, comme le feu réel', () => {
+    it('reste en rouge fixe pendant la prolongation due au repos, comme la barre', () => {
         const sansVert = groupe({ minGreen: 10, durations: { green: 0, orange: 5, red: 40 } });
         const controle = { id: 1, action: 'Contrôle de flot', gf: '1', deb: '0', fin: '45' };
         const ctx = contexte({
@@ -300,10 +300,12 @@ describe('getGroupColorAtTime — point de repos', () => {
                 restPoints: [{ deb: 44, duration: 20, actionId: 9 }],
             },
         });
-        // La barre du diagramme prolonge le rouge, mais la flèche clignote.
-        expect(getGroupColorAtTime(1, 50, ctx)).toBe(JAUNE);
-        expect(getGroupColorAtTime(1, 51, ctx)).toBe('rgb(120, 120, 120)');
-        expect(getGroupColorAtTime(1, 64, ctx)).toBe(JAUNE);
+        // La barre du diagramme prolonge le rouge : la flèche le suit et ne
+        // se remet pas à clignoter pendant l'attente.
+        expect(getGroupColorAtTime(1, 44, ctx)).toBe(ROUGE);
+        expect(getGroupColorAtTime(1, 50, ctx)).toBe(ROUGE);
+        expect(getGroupColorAtTime(1, 51, ctx)).toBe(ROUGE);
+        expect(getGroupColorAtTime(1, 64, ctx)).toBe(ROUGE);
     });
 });
 

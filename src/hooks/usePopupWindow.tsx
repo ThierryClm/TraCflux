@@ -215,11 +215,15 @@ const popupFlushers = new Set<() => void>(); // fn() par popup : applique le con
 const TYPES_SANS_CURSEUR = ['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'color', 'file'];
 
 const isFieldEl = (el: Element | null): boolean => {
-    if (!(el instanceof HTMLElement)) return false;
-    if (el.isContentEditable) return true;
-    if (el instanceof HTMLTextAreaElement) return true;
-    if (el instanceof HTMLInputElement) {
-        return !TYPES_SANS_CURSEUR.includes((el.type || 'text').toLowerCase());
+    // Le test porte sur la balise : `instanceof` échoue pour un élément d'une
+    // fenêtre détachée, qui appartient à un autre realm JavaScript. Le champ
+    // n'était alors pas reconnu, la popup se re-rendait à chaque frappe et le
+    // curseur repartait en fin de ligne.
+    if (!el) return false;
+    if ((el as HTMLElement).isContentEditable) return true;
+    if (el.tagName === 'TEXTAREA') return true;
+    if (el.tagName === 'INPUT') {
+        return !TYPES_SANS_CURSEUR.includes(((el as HTMLInputElement).type || 'text').toLowerCase());
     }
     return false;
 };
