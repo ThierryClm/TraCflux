@@ -107,6 +107,16 @@ describe('usePopupWindow — remontée des fenêtres et listes déroulantes', ()
         expect(focusPopup).not.toHaveBeenCalled();
     });
 
+    it('ne relance pas la remontée depuis ses propres focalisations', () => {
+        fenetreActive(document, true);
+        // Une vraie focalisation émet l'événement focus : la remontée, qui
+        // focalise les fenêtres, ne doit pas s'auto-relancer en boucle.
+        focusPopup.mockImplementation(() => { popup.dispatchEvent(new (popup as unknown as { Event: typeof Event }).Event('focus')); });
+        popup.dispatchEvent(new (popup as unknown as { Event: typeof Event }).Event('focus'));
+        vi.advanceTimersByTime(3000);
+        expect(focusPopup.mock.calls.length).toBeLessThanOrEqual(2);
+    });
+
     it('diffère le rendu pendant l’édition d’un champ de la fenêtre détachée', () => {
         // Un élément de la popup appartient à un autre realm : c'est le
         // tagName, et non instanceof, qui doit le reconnaître. Sinon la popup

@@ -852,9 +852,15 @@ const usePopupWindow = ({
 
                 // When this popup gains focus, bring all other popups to front too
                 popup.addEventListener('focus', () => {
-                    if (!isFilePickerActive() && !mainModalActive) {
-                        setTimeout(() => bringAllPopupsToFront(popup), 150);
-                    }
+                    // La remontée focalise elle-même les fenêtres : sans cette
+                    // garde, chaque focalisation en relançait une autre et les
+                    // fenêtres se volaient le focus en boucle. Les frappes se
+                    // perdaient alors, et le curseur repartait en fin de texte.
+                    if (isBringingToFront || isFilePickerActive() || mainModalActive) return;
+                    // Un champ de cette fenêtre est en cours d'édition : on ne
+                    // touche pas au focus, on est en train d'y taper.
+                    if (isFieldEl(popup.document.activeElement)) return;
+                    setTimeout(() => bringAllPopupsToFront(popup), 150);
                 });
 
                 // Detect popup close
