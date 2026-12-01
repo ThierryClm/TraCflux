@@ -32,12 +32,16 @@ test('le curseur reste en place quand on tape dans la fenêtre Conditions détac
     }))));
     // Une seule frappe, lue tout de suite puis après un délai : dit si la
     // touche n'arrive pas, ou si un rendu la réinitialise aussitôt.
+    await fenetre.bringToFront();
     await champ.evaluate(el => (el as HTMLTextAreaElement).setSelectionRange(2, 2));
     await fenetre.keyboard.press('a');
     const direct = await champ.inputValue();
     await fenetre.waitForTimeout(500);
     const apres = await champ.inputValue();
     console.log('FRAPPE', JSON.stringify({ direct: direct.slice(0, 20), apres: apres.slice(0, 20) }));
+    await champ.fill('abcdef');
+    await fenetre.waitForTimeout(300);
+    console.log('REMPLI', JSON.stringify({ v: await champ.inputValue(), sel: await champ.evaluate(el => (el as HTMLTextAreaElement).selectionStart) }));
 
     await fenetre.keyboard.press('Control+a');
     await fenetre.keyboard.type('abcdef');
