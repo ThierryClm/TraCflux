@@ -1,6 +1,7 @@
 import { useRef, useEffect, useCallback, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import type { Root } from 'react-dom/client';
 import { isFilePickerActive } from '../utils/filePicker';
 import { toast } from '../utils/toast';
@@ -852,9 +853,15 @@ const usePopupWindow = ({
 
                 // When this popup gains focus, bring all other popups to front too
                 popup.addEventListener('focus', () => {
-                    if (!isFilePickerActive() && !mainModalActive) {
-                        setTimeout(() => bringAllPopupsToFront(popup), 150);
-                    }
+                    // La remontée focalise elle-même les fenêtres : sans cette
+                    // garde, chaque focalisation en relançait une autre et les
+                    // fenêtres se volaient le focus en boucle. Les frappes se
+                    // perdaient alors, et le curseur repartait en fin de texte.
+                    if (isBringingToFront || isFilePickerActive() || mainModalActive) return;
+                    // Un champ de cette fenêtre est en cours d'édition : on ne
+                    // touche pas au focus, on est en train d'y taper.
+                    if (isFieldEl(popup.document.activeElement)) return;
+                    setTimeout(() => bringAllPopupsToFront(popup), 150);
                 });
 
                 // Detect popup close
@@ -941,13 +948,15 @@ const usePopupWindow = ({
             pendingContentRef.current = content;
             return;
         }
-        // Défère si un champ de CETTE popup est en cours d'édition.
-        if (isFieldEl(popup.document.activeElement)) {
-            pendingContentRef.current = content;
-            return;
-        }
+        // Le contenu est TOUJOURS rendu, même pendant l'édition : différer le
+        // rendu laissait la valeur contrôlée du champ en retard sur la frappe,
+        // et React rétablissait aussitôt l'ancienne valeur — la saisie était
+        // perdue. React ne touche pas au curseur quand la valeur rendue est
+        // celle du DOM.
         pendingContentRef.current = null;
-        rootRef.current.render(content);
+        // Rendu synchrone : un rendu différé pouvait appliquer la valeur
+        // précédente après la frappe et renvoyer le curseur en fin de texte.
+        flushSync(() => rootRef.current?.render(content));
     }, []);
 
     // Recale la fenêtre quand la taille utile change alors qu'elle est ouverte :
