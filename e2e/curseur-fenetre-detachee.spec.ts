@@ -41,7 +41,7 @@ test('le curseur reste en place quand on tape dans la fenêtre Conditions détac
     console.log('FRAPPE', JSON.stringify({ direct: direct.slice(0, 20), apres: apres.slice(0, 20) }));
     await champ.fill('abcdef');
     await fenetre.waitForTimeout(300);
-    console.log('REMPLI', JSON.stringify({ v: await champ.inputValue(), recu: await fenetre.evaluate(() => (window as unknown as { __tfMicro?: string }).__tfMicro ?? null) }));
+    console.log('REMPLI', JSON.stringify({ v: await champ.inputValue(), recu: await page.evaluate(() => (window as unknown as { __tfMicro?: string }).__tfMicro ?? null) }));
 
     await fenetre.keyboard.press('Control+a');
     await fenetre.keyboard.type('abcdef');
