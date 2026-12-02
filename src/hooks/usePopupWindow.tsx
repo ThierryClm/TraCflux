@@ -1,6 +1,7 @@
 import { useRef, useEffect, useCallback, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import type { Root } from 'react-dom/client';
 import { isFilePickerActive } from '../utils/filePicker';
 import { toast } from '../utils/toast';
@@ -953,7 +954,9 @@ const usePopupWindow = ({
         // perdue. React ne touche pas au curseur quand la valeur rendue est
         // celle du DOM.
         pendingContentRef.current = null;
-        rootRef.current.render(content);
+        // Rendu synchrone : un rendu différé pouvait appliquer la valeur
+        // précédente après la frappe et renvoyer le curseur en fin de texte.
+        flushSync(() => rootRef.current?.render(content));
     }, []);
 
     // Recale la fenêtre quand la taille utile change alors qu'elle est ouverte :
