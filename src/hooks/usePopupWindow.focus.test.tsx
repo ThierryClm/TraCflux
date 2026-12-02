@@ -117,20 +117,16 @@ describe('usePopupWindow — remontée des fenêtres et listes déroulantes', ()
         expect(focusPopup.mock.calls.length).toBeLessThanOrEqual(2);
     });
 
-    it('diffère le rendu pendant l’édition d’un champ de la fenêtre détachée', () => {
-        // Un élément de la popup appartient à un autre realm : c'est le
-        // tagName, et non instanceof, qui doit le reconnaître. Sinon la popup
-        // se re-rend à chaque frappe et le curseur repart en fin de ligne.
+    it('met la fenêtre à jour même pendant l’édition d’un champ', () => {
+        // Différer le rendu pendant la frappe laissait la valeur contrôlée du
+        // champ en retard : React rétablissait l'ancienne valeur et la saisie
+        // était perdue. Le contenu doit donc toujours être rendu.
         act(() => { renderToPopup(<span id="v1">v1</span>); });
         expect(popup.document.getElementById('v1')).not.toBeNull();
         const champ = popup.document.createElement('textarea');
         popup.document.body.appendChild(champ);
         champ.focus();
         act(() => { renderToPopup(<span id="v2">v2</span>); });
-        expect(popup.document.getElementById('v2')).toBeNull();
-        champ.blur();
-        popup.document.dispatchEvent(new window.Event('focusout', { bubbles: true }));
-        act(() => { vi.advanceTimersByTime(0); });
         expect(popup.document.getElementById('v2')).not.toBeNull();
         champ.remove();
     });

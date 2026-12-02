@@ -947,11 +947,11 @@ const usePopupWindow = ({
             pendingContentRef.current = content;
             return;
         }
-        // Défère si un champ de CETTE popup est en cours d'édition.
-        if (isFieldEl(popup.document.activeElement)) {
-            pendingContentRef.current = content;
-            return;
-        }
+        // Le contenu est TOUJOURS rendu, même pendant l'édition : différer le
+        // rendu laissait la valeur contrôlée du champ en retard sur la frappe,
+        // et React rétablissait aussitôt l'ancienne valeur — la saisie était
+        // perdue. React ne touche pas au curseur quand la valeur rendue est
+        // celle du DOM.
         pendingContentRef.current = null;
         rootRef.current.render(content);
     }, []);
