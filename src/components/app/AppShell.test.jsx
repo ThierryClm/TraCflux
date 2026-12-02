@@ -124,8 +124,15 @@ describe('ProjectHeader', () => {
         fireEvent.click(screen.getByRole('button', { name: /dépendance/i }));
         expect(props.dependencies.setShowDependencies).toHaveBeenCalledWith(true);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Valider' }), { ctrlKey: true });
+        const bouton = screen.getByRole('button', { name: 'Valider' });
+        // Clic simple : validé (vert) ; Ctrl : invalidé (rouge) ; Alt : en service (bleu).
+        fireEvent.click(bouton);
+        expect(props.plan.setPFColor).toHaveBeenCalledWith('pf-1', '#4CAF50');
+        fireEvent.click(bouton, { ctrlKey: true });
         expect(props.plan.setPFColor).toHaveBeenCalledWith('pf-1', '#e74c3c');
+        fireEvent.click(bouton, { altKey: true });
+        expect(props.plan.setPFColor).toHaveBeenCalledWith('pf-1', '#2196F3');
+        expect(bouton.getAttribute('title')).toContain('Alt+clic : plan de feu en service');
     });
 });
 

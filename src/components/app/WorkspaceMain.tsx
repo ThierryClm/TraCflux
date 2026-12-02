@@ -11,6 +11,7 @@ import type { ActionTableProps } from '../ActionTable';
 import { toast } from '../../utils/toast';
 import { ECRAN_MOBILE } from '../../utils/ecranMobile';
 import { ZoneVerrouSaisie } from '../../utils/verrouSaisie';
+import { PF_EN_SERVICE, PF_INVALIDE, PF_VALIDE } from '../../utils/pfCouleurs';
 import type {
     CSSProperties,
     Dispatch,
@@ -21,6 +22,15 @@ import type {
 import type { ActionMicro, Detecteur, Groupe, Matrice, PlanDeFeu, FlecheCarrefour } from '../../types/projet';
 import type { SimulationResult } from '../../simulation';
 import type { IntersectionDisplayOption, IntersectionDisplayOptions } from '../../hooks/useIntersectionDisplayOptions';
+
+/** Signification de la couleur d'un onglet de plan de feu, pour son infobulle. */
+const etatPlanTexte = (color?: string | null): string => color === PF_VALIDE
+    ? 'Validé (vert) : plan vérifié'
+    : color === PF_INVALIDE
+        ? 'Invalidé (rouge) : plan écarté'
+        : color === PF_EN_SERVICE
+            ? 'En service (bleu) : plan actuellement exploité'
+            : 'Sans état : ni validé, ni invalidé, ni en service';
 
 
 type IntersectionArrow = FlecheCarrefour;
@@ -214,7 +224,7 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                         {pfTabs.map((pf, index) => (
                             <div
                                 key={pf.id}
-                                className={`pf-tab ${activePFId === pf.id ? 'active' : ''} ${draggedTabIndex === index ? 'dragging' : ''} ${pf.color === '#4CAF50' ? 'pf-validated' : ''} ${pf.color === '#e74c3c' ? 'pf-invalidated' : ''}`}
+                                className={`pf-tab ${activePFId === pf.id ? 'active' : ''} ${draggedTabIndex === index ? 'dragging' : ''} ${pf.color === PF_VALIDE ? 'pf-validated' : ''} ${pf.color === PF_INVALIDE ? 'pf-invalidated' : ''} ${pf.color === PF_EN_SERVICE ? 'pf-en-service' : ''}`}
                                 style={{}}
                                 draggable="true"
                                 onDragStart={(e) => {
@@ -250,7 +260,7 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                                 // Bulle CSS (App.css) : sans l'attribut, rien ne s'affiche.
                                 data-pf-tooltip={tip(pf.readOnly
                                     ? '🔒 Importé — lecture seule (référence de comparaison)'
-                                    : 'Glissez pour réordonner, double-cliquez pour renommer')}
+                                    : `${etatPlanTexte(pf.color)}. Glissez pour réordonner, double-cliquez pour renommer`)}
                             >
                                 <span className="pf-tab-name">
                                     {pf.readOnly && <span className="pf-tab-lock">🔒</span>}

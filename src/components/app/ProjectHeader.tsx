@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { MAX_GROUPS } from '../../utils/pfHelpers';
 import { PERMISSIONS } from '../../hooks/useAuth';
 import { toast } from '../../utils/toast';
+import { PF_EN_SERVICE, PF_INVALIDE, PF_VALIDE } from '../../utils/pfCouleurs';
 
 type PermissionLevel = keyof typeof PERMISSIONS;
 type PlanId = number;
@@ -206,24 +207,28 @@ function ProjectHeader({
                         </div>
                     ) : (
                         <button
-                            className={`toggle-btn validate-btn ${pfTabs.find(pf => pf.id === activePFId)?.color === '#4CAF50' ? 'validated' : ''} ${pfTabs.find(pf => pf.id === activePFId)?.color === '#e74c3c' ? 'invalidated' : ''}`}
+                            className={`toggle-btn validate-btn ${pfTabs.find(pf => pf.id === activePFId)?.color === PF_VALIDE ? 'validated' : ''} ${pfTabs.find(pf => pf.id === activePFId)?.color === PF_INVALIDE ? 'invalidated' : ''} ${pfTabs.find(pf => pf.id === activePFId)?.color === PF_EN_SERVICE ? 'en-service' : ''}`}
                             onClick={(e) => {
                                 const activePF = pfTabs.find(pf => pf.id === activePFId);
-                                if (e.ctrlKey && !activePF?.color) {
+                                if (e.altKey) {
+                                    // Alt+clic : bascule « en service » (bleu).
+                                    setPFColor(activePFId, activePF?.color === PF_EN_SERVICE ? null : PF_EN_SERVICE);
+                                } else if (e.ctrlKey && !activePF?.color) {
                                     // Ctrl+clic depuis neutre → invalidé (rouge)
-                                    setPFColor(activePFId, '#e74c3c');
+                                    setPFColor(activePFId, PF_INVALIDE);
                                 } else if (activePF?.color) {
-                                    // Clic simple sur validé ou invalidé → neutre
+                                    // Clic simple sur un état → neutre
                                     setPFColor(activePFId, null);
                                 } else {
                                     // Clic simple sur neutre → validé (vert)
-                                    setPFColor(activePFId, '#4CAF50');
+                                    setPFColor(activePFId, PF_VALIDE);
                                 }
                             }}
-                            title={tip("Clic: valider / Ctrl+clic: invalider")}
+                            title={tip("Clic : valider / Ctrl+clic : invalider / Alt+clic : plan de feu en service")}
                         >
-                            {pfTabs.find(pf => pf.id === activePFId)?.color === '#e74c3c' ? 'Invalidé'
-                            : pfTabs.find(pf => pf.id === activePFId)?.color === '#4CAF50' ? 'Validé'
+                            {pfTabs.find(pf => pf.id === activePFId)?.color === PF_INVALIDE ? 'Invalidé'
+                            : pfTabs.find(pf => pf.id === activePFId)?.color === PF_VALIDE ? 'Validé'
+                            : pfTabs.find(pf => pf.id === activePFId)?.color === PF_EN_SERVICE ? 'En service'
                             : 'Valider'}
                         </button>
                     )}
