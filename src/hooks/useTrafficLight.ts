@@ -6,6 +6,7 @@ import {
     createEmptyActionData,
     assurerLigneDeSaisie,
     compacterActionData,
+    memesMatrices,
     buildDiagramFromGroups,
     createEmptyPF,
     ensurePFIntegrity,
@@ -646,7 +647,14 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
         groups,
         cycleLength,
         conflictMatrix,
-        pfTabs: pfTabs.map(pf => ({ ...pf, data: compacterActionData(pf.data) })),
+        pfTabs: pfTabs.map(pf => ({
+            ...pf,
+            data: compacterActionData(pf.data),
+            // Matrice identique à celle du projet : null plutôt qu'une copie.
+            // Le lecteur comble une matrice absente avec celle du projet, et
+            // les versions antérieures faisaient déjà de même.
+            ...(memesMatrices(pf.conflictMatrix, conflictMatrix) ? { conflictMatrix: null } : {}),
+        })),
         activePFId,
         intersectionImage,
         intersectionArrows,

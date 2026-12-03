@@ -6,6 +6,7 @@ import {
     createEmptyActionData,
     assurerLigneDeSaisie,
     compacterActionData,
+    memesMatrices,
     ligneActionRemplie,
     LIGNES_ACTIONS_MAX,
     conditionMicroRenseignee,
@@ -565,5 +566,23 @@ describe('inscrireActions', () => {
         expect(conditionMicroRenseignee({ id: 1, action: 'Adaptatif vertical', gf: '2', deb: '' })).toBe(false);
         expect(conditionMicroRenseignee({ id: 1, action: 'Adaptatif vertical', gf: '', deb: '10' })).toBe(false);
         expect(conditionMicroRenseignee({ id: 1, action: '', gf: '2', deb: '10' })).toBe(false);
+    });
+});
+
+describe('memesMatrices', () => {
+    it('compare les valeurs, case par case', () => {
+        expect(memesMatrices([['', 3], [4, '']], [['', '3'], ['4', '']])).toBe(true);
+        expect(memesMatrices([['', 3]], [['', 4]])).toBe(false);
+    });
+
+    it('tolère les grilles de tailles différentes', () => {
+        // Fichier plus ancien : la case manquante vaut une contrainte absente.
+        expect(memesMatrices([['', 3]], [['', 3], ['', '']])).toBe(true);
+        expect(memesMatrices([['', 3], ['', '']], [['', 3]])).toBe(true);
+    });
+
+    it('deux matrices absentes sont identiques', () => {
+        expect(memesMatrices(null, undefined)).toBe(true);
+        expect(memesMatrices([], [])).toBe(true);
     });
 });

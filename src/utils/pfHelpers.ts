@@ -55,6 +55,32 @@ export const createEmptyActionRow = (id: number): ActionMicro => ({
     actGf1Gf4: ''
 });
 
+/** Une case de matrice vaut-elle la même chose qu'une autre (vide = contrainte absente) ? */
+const memeCase = (a: unknown, b: unknown): boolean => {
+    const norme = (v: unknown) => (v === null || v === undefined ? '' : String(v).trim());
+    return norme(a) === norme(b);
+};
+
+/**
+ * Deux matrices portent-elles exactement les mêmes valeurs ? La comparaison
+ * porte sur la grille des groupes : une case absente vaut une case vide, et
+ * une ligne manquante (fichier plus ancien, groupe ajouté) vaut des cases
+ * vides. Sert à ne pas recopier dans le fichier la matrice d'un plan quand
+ * elle est identique à celle du projet.
+ */
+export const memesMatrices = (a?: Matrice | null, b?: Matrice | null): boolean => {
+    const lignes = Math.max(Array.isArray(a) ? a.length : 0, Array.isArray(b) ? b.length : 0);
+    for (let i = 0; i < lignes; i++) {
+        const ra = Array.isArray(a) ? (a[i] ?? []) : [];
+        const rb = Array.isArray(b) ? (b[i] ?? []) : [];
+        const colonnes = Math.max(ra.length, rb.length);
+        for (let j = 0; j < colonnes; j++) {
+            if (!memeCase(ra[j], rb[j])) return false;
+        }
+    }
+    return true;
+};
+
 /** Une ligne de la table d'actions contient-elle une saisie ? */
 export const ligneActionRemplie = (row: ActionMicro): boolean => Boolean(
     row.gf || row.action || row.description || row.deb !== '' || row.fin !== '' ||

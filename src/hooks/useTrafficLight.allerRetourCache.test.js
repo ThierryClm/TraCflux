@@ -45,4 +45,15 @@ describe('useTrafficLight — aller-retour par le cache', () => {
         expect(essentiel(seconde.result.current)).toEqual(avant);
         expect(seconde.result.current.projectName).toBe('Aller_retour');
     });
+
+    it('n\'écrit pas la matrice d\'un plan identique à celle du projet', async () => {
+        const { result } = renderHook(() => useTrafficLight());
+        act(() => { result.current.loadFullState(exemple); });
+        const { pfTabs, conflictMatrix } = result.current.getFullState();
+        // Le premier plan porte la matrice du projet : elle n'est pas recopiée.
+        expect(pfTabs[0].conflictMatrix).toBeNull();
+        // Les plans corrigés gardent la leur, et le projet garde la référence.
+        expect(pfTabs.slice(1).some(pf => pf.conflictMatrix !== null)).toBe(true);
+        expect(conflictMatrix.length).toBeGreaterThan(0);
+    });
 });
