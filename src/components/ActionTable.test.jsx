@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import ActionTable from './ActionTable';
 import ConfirmProvider from './ConfirmProvider';
-import { createEmptyActionData } from '../utils/pfHelpers';
+import { createEmptyActionRow, LIGNES_ACTIONS_MAX } from '../utils/pfHelpers';
 
 // Les fenêtres détachées ne s'ouvrent pas dans jsdom : on vérifie seulement
 // que le tableau leur est confié.
@@ -15,12 +15,13 @@ vi.mock('../hooks/usePopupWindow', () => ({
 const CHAMPS = ['gf', 'action', 'description', 'deb', 'fin', 'abrv', 'micro',
     'plage1', 'plage2', 'actGf1', 'actGf1Gf2', 'actGf1Gf3', 'actGf1Gf4'];
 
-// Les 30 lignes d'un plan, les premières remplies avec `lignes`.
+// Un tableau de n lignes vides, les premières remplies avec `lignes`.
 const donnees = (...lignes) => {
-    const data = createEmptyActionData();
+    const data = Array.from({ length: 30 }, (_, i) => createEmptyActionRow(i + 1));
     lignes.forEach((ligne, i) => { data[i] = { ...data[i], ...ligne }; });
     return data;
 };
+const lignesPleines = (n) => Array.from({ length: n }, (_, i) => ({ ...createEmptyActionRow(i + 1), gf: '1', action: 'Escamotage' }));
 
 const renderTable = (props = {}) => {
     const handlers = {
@@ -392,13 +393,13 @@ describe('ActionTable — ajout d’une condition', () => {
         expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
     });
 
-    it('se désactive une fois les 30 conditions remplies', () => {
-        const pleines = createEmptyActionData().map(r => ({ ...r, gf: '1', action: 'Escamotage' }));
+    it('se désactive une fois les 60 conditions remplies', () => {
+        const pleines = lignesPleines(LIGNES_ACTIONS_MAX);
         renderTable({ actionData: pleines });
         const bouton = screen.getByText('+ Ajouter une condition');
         expect(bouton).toBeDisabled();
-        expect(bouton).toHaveAttribute('title', 'Limite de 30 conditions atteinte');
-        expect(lignesCorps()).toHaveLength(30);
+        expect(bouton).toHaveAttribute('title', 'Limite de 60 conditions atteinte');
+        expect(lignesCorps()).toHaveLength(LIGNES_ACTIONS_MAX);
     });
 });
 

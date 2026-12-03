@@ -6,7 +6,7 @@ import { useMicroVariables } from './MicroVariablesProvider';
 import { tokenizeMicroText } from '../utils/microVariables';
 import { DESCRIPTION_REPOS_DEFAUT, decouperDescription } from '../simulation/dureeRepos';
 import type { ActionMicro } from '../types/projet';
-import { ligneActionRemplie } from '../utils/pfHelpers';
+import { ligneActionRemplie, LIGNES_ACTIONS_MAX } from '../utils/pfHelpers';
 import { ZoneVerrouSaisie, MentionVerrou } from '../utils/verrouSaisie';
 import './ActionTable.css';
 
@@ -210,12 +210,13 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
     // focus de façon fiable, sans dépendre du positionnement.
     const addRowInputRef = useRef<HTMLInputElement>(null);
 
-    // Reste-t-il une ligne vide où saisir ? (30 lignes max : createEmptyActionData)
+    // Reste-t-il une ligne vide où saisir ? La table garde toujours une ligne
+    // vide en bas, dans la limite de LIGNES_ACTIONS_MAX.
     const hasEmptyRow = useMemo(() => actionData.some(row => !isRowFilled(row)), [actionData]);
 
     const handleAddCondition = useCallback(() => {
         const el = addRowInputRef.current;
-        if (!el) return; // limite de 30 conditions atteinte : aucune ligne vide
+        if (!el) return; // limite de LIGNES_ACTIONS_MAX atteinte : aucune ligne vide
         el.scrollIntoView({ block: 'nearest' });
         el.focus();
     }, []);
@@ -229,7 +230,7 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
             disabled={!hasEmptyRow}
             title={tip(hasEmptyRow
                 ? 'Aller à la ligne de saisie pour ajouter une condition'
-                : 'Limite de 30 conditions atteinte')}
+                : `Limite de ${LIGNES_ACTIONS_MAX} conditions atteinte`)}
         >
             + Ajouter une condition
         </button>

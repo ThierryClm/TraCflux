@@ -4,6 +4,8 @@ import {
     DEFAULT_CYCLE,
     MAX_GROUPS,
     createEmptyActionData,
+    assurerLigneDeSaisie,
+    compacterActionData,
     buildDiagramFromGroups,
     createEmptyPF,
     ensurePFIntegrity,
@@ -644,7 +646,7 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
         groups,
         cycleLength,
         conflictMatrix,
-        pfTabs,
+        pfTabs: pfTabs.map(pf => ({ ...pf, data: compacterActionData(pf.data) })),
         activePFId,
         intersectionImage,
         intersectionArrows,
@@ -776,7 +778,9 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
             ...row,
             id: index + 1
         }));
-        setActionData(reorderedData);
+        // Une ligne vide en bas reste disponible après le tri, elle peut avoir
+        // été classée au milieu.
+        setActionData(assurerLigneDeSaisie(reorderedData));
     }, [setActionData]);
 
     // Onglets des plans de feux.
@@ -1220,9 +1224,9 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
         if (!isDragging.current) {
             saveToHistory();
         }
-        setActionData(prev => prev.map(row =>
+        setActionData(prev => assurerLigneDeSaisie(prev.map(row =>
             row.id === rowId ? { ...row, [field]: value } : row
-        ));
+        )));
     }, [saveToHistory]);
 
     // Inscrit des conditions dans la table (assistant : adaptatifs verticaux
@@ -1233,7 +1237,7 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
         const { data, nb } = inscrireActions(actionData, lignes, remplacer);
         if (data === actionData) return 0;
         saveToHistory();
-        setActionData(prev => inscrireActions(prev, lignes, remplacer).data);
+        setActionData(prev => assurerLigneDeSaisie(inscrireActions(prev, lignes, remplacer).data));
         return nb;
     }, [actionData, saveToHistory, setActionData]);
 

@@ -3,6 +3,7 @@ import { renderHook, act } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { useTrafficLight } from './useTrafficLight';
+import { compacterActionData } from '../utils/pfHelpers';
 
 /**
  * Aller-retour par le cache du navigateur avec le carrefour exemple :
@@ -15,7 +16,9 @@ const essentiel = (r) => ({
     intersectionName: r.intersectionName,
     groups: r.groups,
     conflictMatrix: r.conflictMatrix,
-    pfTabs: r.pfTabs,
+    // Le fichier ne garde que les lignes renseignées : on compare les tables
+    // compactées, sinon un plan neuf (30 lignes vides) diffère de sa relecture.
+    pfTabs: r.pfTabs.map(pf => ({ ...pf, data: compacterActionData(pf.data) })),
     activePFId: r.activePFId,
     trafficDatasets: r.trafficDatasets,
     customTrafficDatasetNames: r.customTrafficDatasetNames,

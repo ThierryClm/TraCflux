@@ -15,6 +15,7 @@ import type { FermeturePropose } from '../utils/fermeturesAnticipees';
 import { proposerReposBus, indiceCodeTrajet, lireTmab, lireTmabX, variableTmab, DESCRIPTION_REPOS_BUS, FENETRE_REPOS_BUS, TMAB_DEFAUT } from '../utils/reposBus';
 import type { ReposPropose } from '../utils/reposBus';
 import type { ActionMicro } from '../types/projet';
+import { LIGNES_ACTIONS_MAX } from '../utils/pfHelpers';
 import './SuggestionCycleDialog.css';
 
 // Libellés des badges de source : ils disent d'où vient la position proposée.
@@ -1086,7 +1087,7 @@ const SuggestionCycleDialog = ({
                                 : 'Aucune condition à inscrire.'}
                         </p>
                     )}
-            {tablePleine && <p className="sc-alerte">La table est pleine (30 conditions) : certaines lignes n'ont pas été inscrites.</p>}
+            {tablePleine && <p className="sc-alerte">La table est pleine ({LIGNES_ACTIONS_MAX} conditions) : certaines lignes n'ont pas été inscrites.</p>}
             </div>
             <div className="sc-pied">
             <label className="sc-nb" title={tip("Une bulle par phase, au milieu du vert de son groupe déterminant")}>
