@@ -179,6 +179,16 @@ body.light-mode .welcome-screen .welcome-hint strong { color: #555; }
     background: rgba(231, 76, 60, 0.45);
 }
 
+.validate-btn.en-service {
+    background: rgba(33, 150, 243, 0.3);
+    border-color: #2196F3;
+    color: #64b5f6;
+}
+
+.validate-btn.en-service:hover {
+    background: rgba(33, 150, 243, 0.45);
+}
+
 .status-bar {
     font-weight: bold;
     font-size: 0.9rem;
@@ -1317,31 +1327,6 @@ body.amber-mode .help-back-to-top {
     position: relative;
 }
 
-.pf-tab[data-pf-tooltip]::after {
-    content: attr(data-pf-tooltip);
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #333;
-    color: #eee;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 0.8em;
-    white-space: nowrap;
-    z-index: 100;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 0.2s ease 0s, visibility 0.2s ease 0s;
-}
-
-.pf-tab[data-pf-tooltip]:hover::after {
-    opacity: 1;
-    visibility: visible;
-    transition-delay: 5s;
-}
-
 .pf-tab:hover {
     background: #333;
     color: #ccc;
@@ -1386,6 +1371,19 @@ body.amber-mode .help-back-to-top {
     border-color: #e74c3c;
     color: #fff;
     box-shadow: 0 0 0 2px #e74c3c;
+}
+
+.pf-tab.pf-en-service {
+    background: rgba(33, 150, 243, 0.25);
+    border-color: #2196F3;
+    color: #64b5f6;
+}
+
+.pf-tab.pf-en-service.active {
+    background: rgba(33, 150, 243, 0.35);
+    border-color: #2196F3;
+    color: #fff;
+    box-shadow: 0 0 0 2px #2196F3;
 }
 
 .pf-tab[draggable="true"] {
@@ -2406,6 +2404,12 @@ body.amber-mode .help-back-to-top {
 /* PF invalidé : touche de rouge */
 .dossier-pf-invalidated {
     color: #e74c3c !important;
+    font-weight: bold;
+}
+
+/* PF en service : touche de bleu */
+.dossier-pf-en-service {
+    color: #2196F3 !important;
     font-weight: bold;
 }
 

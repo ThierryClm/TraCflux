@@ -128,6 +128,12 @@ body.light-mode .validate-btn.invalidated {
     color: #c0392b;
 }
 
+body.light-mode .validate-btn.en-service {
+    background: rgba(33, 150, 243, 0.3);
+    border-color: #2196F3;
+    color: #1565c0;
+}
+
 body.light-mode .logout-btn {
     background: #d0d0d0;
     border-color: #999;
@@ -752,6 +758,18 @@ body.light-mode .pf-tab.pf-invalidated.active {
     color: #922b21;
 }
 
+body.light-mode .pf-tab.pf-en-service {
+    background: rgba(33, 150, 243, 0.2);
+    border-color: #2196F3;
+    color: #1565c0;
+}
+
+body.light-mode .pf-tab.pf-en-service.active {
+    background: rgba(33, 150, 243, 0.3);
+    border-color: #2196F3;
+    color: #0d47a1;
+}
+
 /* ProjectManager */
 body.light-mode .project-manager {
     background: #f0f0f0;
@@ -1043,6 +1061,12 @@ body.high-contrast-mode .validate-btn.invalidated {
     background: rgba(231, 76, 60, 0.35);
     border-color: #e74c3c;
     color: #e74c3c;
+}
+
+body.high-contrast-mode .validate-btn.en-service {
+    background: rgba(33, 150, 243, 0.35);
+    border-color: #2196F3;
+    color: #2196F3;
 }
 
 body.high-contrast-mode .logout-btn {
@@ -1578,6 +1602,18 @@ body.high-contrast-mode .pf-tab.pf-invalidated.active {
     color: #fff;
 }
 
+body.high-contrast-mode .pf-tab.pf-en-service {
+    background: rgba(33, 150, 243, 0.3);
+    border-color: #2196F3;
+    color: #64b5f6;
+}
+
+body.high-contrast-mode .pf-tab.pf-en-service.active {
+    background: rgba(33, 150, 243, 0.4);
+    border-color: #2196F3;
+    color: #fff;
+}
+
 /* ProjectManager */
 body.high-contrast-mode .project-manager {
     background: #0f1440;
@@ -1911,6 +1947,12 @@ body.amber-mode .validate-btn.invalidated {
     background: rgba(231, 76, 60, 0.35);
     border-color: #e74c3c;
     color: #e74c3c;
+}
+
+body.amber-mode .validate-btn.en-service {
+    background: rgba(33, 150, 243, 0.35);
+    border-color: #2196F3;
+    color: #2196F3;
 }
 
 body.amber-mode .logout-btn {
@@ -2442,6 +2484,18 @@ body.amber-mode .pf-tab.pf-invalidated.active {
     color: #fff;
 }
 
+body.amber-mode .pf-tab.pf-en-service {
+    background: rgba(33, 150, 243, 0.3);
+    border-color: #2196F3;
+    color: #64b5f6;
+}
+
+body.amber-mode .pf-tab.pf-en-service.active {
+    background: rgba(33, 150, 243, 0.4);
+    border-color: #2196F3;
+    color: #fff;
+}
+
 /* ProjectManager */
 body.amber-mode .project-manager {
     background: #222222;
@@ -2855,6 +2909,12 @@ body.daltonian-mode .validate-btn.invalidated {
     color: #f4a261;
 }
 
+body.daltonian-mode .validate-btn.en-service {
+    background: rgba(69, 123, 157, 0.4);
+    border-color: #457b9d;
+    color: #a8dadc;
+}
+
 /* ---------- Sépia (tons chauds, anti-fatigue) ---------- */
 body.sepia-mode {
     background-color: #f4ecd8;
@@ -3048,6 +3108,12 @@ body.blue-night-mode .validate-btn.invalidated {
     background: rgba(220, 50, 47, 0.35);
     border-color: #dc322f;
     color: #dc322f;
+}
+
+body.blue-night-mode .validate-btn.en-service {
+    background: rgba(38, 139, 210, 0.35);
+    border-color: #268bd2;
+    color: #268bd2;
 }
 /* Écran d'accueil (aucun projet ouvert) — Diagramme & Onde verte.
    Jusqu'ici non stylé : centrage léger + lien « projet exemple ». */

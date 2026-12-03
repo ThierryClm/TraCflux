@@ -1,3 +1,4 @@
+import { PF_EN_SERVICE, PF_INVALIDE, PF_VALIDE } from '../../utils/pfCouleurs';
 import type { Dispatch, SetStateAction } from 'react';
 import {
     OPTIONS_SCENARIO, cleScenarioImpression, scenariosAImprimer, scenariosDuPlan,
@@ -165,8 +166,9 @@ function DossierPrintDialog({
                                 Légende
                             </label>
                             {pfTabs.map(pf => {
-                                const isValidated = pf.color === '#4CAF50';
-                                const isInvalidated = pf.color === '#e74c3c';
+                                const isValidated = pf.color === PF_VALIDE;
+                                const isInvalidated = pf.color === PF_INVALIDE;
+                                const isEnService = pf.color === PF_EN_SERVICE;
                                 const pfChecked = dossierSections[`diagram_${pf.id}`] || false;
                                 // Sections vides : case en place, grisée et décochée.
                                 const variablesOk = variablesRenseignees(pf, contexteScenarios);
@@ -174,7 +176,7 @@ function DossierPrintDialog({
                                 const traficOk = trafic ? traficRenseigne(pf, trafic) : true;
                                 return (
                                 <div key={pf.id} className="dossier-pf-group">
-                                    <label className={isValidated ? 'dossier-pf-validated' : isInvalidated ? 'dossier-pf-invalidated' : ''}>
+                                    <label className={isValidated ? 'dossier-pf-validated' : isInvalidated ? 'dossier-pf-invalidated' : isEnService ? 'dossier-pf-en-service' : ''}>
                                         <input type="checkbox" checked={pfChecked}
                                             onChange={e => {
                                                 const checked = e.target.checked;

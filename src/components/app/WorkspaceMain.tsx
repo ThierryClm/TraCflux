@@ -6,11 +6,13 @@ import type useUILayout from '../../hooks/useUILayout';
 import PhasageBulle from '../PhasageBulle';
 import IntersectionImage from '../IntersectionImage';
 import type { IntersectionImageProps } from '../IntersectionImage';
+import CustomTooltip from '../CustomTooltip';
 import ActionTable from '../ActionTable';
 import type { ActionTableProps } from '../ActionTable';
 import { toast } from '../../utils/toast';
 import { ECRAN_MOBILE } from '../../utils/ecranMobile';
 import { ZoneVerrouSaisie } from '../../utils/verrouSaisie';
+import { etatPlanTexte, PF_EN_SERVICE, PF_INVALIDE, PF_VALIDE } from '../../utils/pfCouleurs';
 import type {
     CSSProperties,
     Dispatch,
@@ -212,9 +214,13 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                     {/* PF Tabs */}
                     <div className="pf-tabs-bar">
                         {pfTabs.map((pf, index) => (
+                            <CustomTooltip key={pf.id} delay={3000}
+                                text={tip(pf.readOnly
+                                    ? '🔒 Importé — lecture seule (référence de comparaison)'
+                                    : [etatPlanTexte(pf.color), 'Glissez pour réordonner, double-cliquez pour renommer']
+                                        .filter(Boolean).join('. '))}>
                             <div
-                                key={pf.id}
-                                className={`pf-tab ${activePFId === pf.id ? 'active' : ''} ${draggedTabIndex === index ? 'dragging' : ''} ${pf.color === '#4CAF50' ? 'pf-validated' : ''} ${pf.color === '#e74c3c' ? 'pf-invalidated' : ''}`}
+                                className={`pf-tab ${activePFId === pf.id ? 'active' : ''} ${draggedTabIndex === index ? 'dragging' : ''} ${pf.color === PF_VALIDE ? 'pf-validated' : ''} ${pf.color === PF_INVALIDE ? 'pf-invalidated' : ''} ${pf.color === PF_EN_SERVICE ? 'pf-en-service' : ''}`}
                                 style={{}}
                                 draggable="true"
                                 onDragStart={(e) => {
@@ -247,16 +253,13 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                                         renamePF(pf.id, newName.trim());
                                     }
                                 }}
-                                // Bulle CSS (App.css) : sans l'attribut, rien ne s'affiche.
-                                data-pf-tooltip={tip(pf.readOnly
-                                    ? '🔒 Importé — lecture seule (référence de comparaison)'
-                                    : 'Glissez pour réordonner, double-cliquez pour renommer')}
                             >
                                 <span className="pf-tab-name">
                                     {pf.readOnly && <span className="pf-tab-lock">🔒</span>}
                                     {pf.name}
                                 </span>
                             </div>
+                            </CustomTooltip>
                         ))}
                         <div
                             className={`pf-tab simulation-tab ${simulationEnabled && !phasageBulleEnabled ? 'active' : ''}`}
