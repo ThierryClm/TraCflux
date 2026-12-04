@@ -55,6 +55,32 @@ export const createEmptyActionRow = (id: number): ActionMicro => ({
     actGf1Gf4: ''
 });
 
+/** Une case de matrice vaut-elle la même chose qu'une autre (vide = contrainte absente) ? */
+const memeCase = (a: unknown, b: unknown): boolean => {
+    const norme = (v: unknown) => (v === null || v === undefined ? '' : String(v).trim());
+    return norme(a) === norme(b);
+};
+
+/**
+ * Deux matrices portent-elles exactement les mêmes valeurs ? La comparaison
+ * porte sur la grille des groupes : une case absente vaut une case vide, et
+ * une ligne manquante (fichier plus ancien, groupe ajouté) vaut des cases
+ * vides. Sert à ne pas recopier dans le fichier la matrice d'un plan quand
+ * elle est identique à celle du projet.
+ */
+export const memesMatrices = (a?: Matrice | null, b?: Matrice | null): boolean => {
+    const lignes = Math.max(Array.isArray(a) ? a.length : 0, Array.isArray(b) ? b.length : 0);
+    for (let i = 0; i < lignes; i++) {
+        const ra = Array.isArray(a) ? (a[i] ?? []) : [];
+        const rb = Array.isArray(b) ? (b[i] ?? []) : [];
+        const colonnes = Math.max(ra.length, rb.length);
+        for (let j = 0; j < colonnes; j++) {
+            if (!memeCase(ra[j], rb[j])) return false;
+        }
+    }
+    return true;
+};
+
 /** Une ligne de la table d'actions contient-elle une saisie ? */
 export const ligneActionRemplie = (row: ActionMicro): boolean => Boolean(
     row.gf || row.action || row.description || row.deb !== '' || row.fin !== '' ||
@@ -73,13 +99,35 @@ export const conditionMicroRenseignee = (row: ActionMicro): boolean => {
 };
 
 /** Nombre de lignes de la table d'actions d'un plan. */
-export const LIGNES_ACTIONS_MAX = 30;
+export const LIGNES_ACTIONS_MAX = 60;
 
 /**
- * Create an array of 30 empty action rows (default PF data).
+ * Table neuve : une seule ligne vide à pré-remplir. Les suivantes sont
+ * ajoutées au fil de la saisie (assurerLigneDeSaisie), dans la limite de
+ * LIGNES_ACTIONS_MAX : le fichier ne contient pas de lignes vides inutiles.
  */
-export const createEmptyActionData = (): ActionMicro[] =>
-    Array.from({ length: LIGNES_ACTIONS_MAX }, (_, i) => createEmptyActionRow(i + 1));
+export const createEmptyActionData = (): ActionMicro[] => [createEmptyActionRow(1)];
+
+/**
+ * Garantit une ligne vide en bas du tableau, pour la prochaine saisie : si la
+ * dernière ligne est remplie (ou s'il n'y en a aucune), une ligne vide est
+ * ajoutée dans la limite de LIGNES_ACTIONS_MAX. Renvoie la table d'origine
+ * quand rien ne change.
+ */
+export const assurerLigneDeSaisie = (data: ActionMicro[]): ActionMicro[] => {
+    if (data.length === 0) return createEmptyActionData();
+    if (data.length >= LIGNES_ACTIONS_MAX) return data;
+    if (!ligneActionRemplie(data[data.length - 1])) return data;
+    const idMax = data.reduce((m, row) => Math.max(m, row.id), 0);
+    return [...data, createEmptyActionRow(idMax + 1)];
+};
+
+/**
+ * Table telle qu'on l'enregistre : les seules lignes renseignées, plus la
+ * ligne vide de saisie en bas. Les identifiants sont conservés.
+ */
+export const compacterActionData = (data: ActionMicro[]): ActionMicro[] =>
+    assurerLigneDeSaisie(data.filter(ligneActionRemplie));
 
 /**
  * Inscrit des conditions dans les lignes libres d'une table d'actions, après
@@ -207,7 +255,7 @@ export const ensurePFIntegrity = (
             ...pf,
             id: pf.id,
             name: pf.name || `PF${pf.id}`,
-            data: Array.isArray(pf.data) && pf.data.length > 0 ? pf.data : createEmptyActionData(),
+            data: assurerLigneDeSaisie(Array.isArray(pf.data) && pf.data.length > 0 ? pf.data : createEmptyActionData()),
             diagram: hasDiagram
                 ? pf.diagram.map(d => ({
                     ...d,

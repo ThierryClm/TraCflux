@@ -103,7 +103,8 @@ export interface PlanDeFeu {
     name: string;
     data: ActionMicro[];
     diagram: LigneDiagramme[];
-    conflictMatrix?: Matrice;
+    /** Matrice du plan ; null dans le fichier quand elle est identique à celle du projet. */
+    conflictMatrix?: Matrice | null;
     cycleLength?: number;
     remarques?: string;
     microCustomFields?: string[];

@@ -4,6 +4,11 @@ import {
     createEmptyActionRow,
     inscrireActions,
     createEmptyActionData,
+    assurerLigneDeSaisie,
+    compacterActionData,
+    memesMatrices,
+    ligneActionRemplie,
+    LIGNES_ACTIONS_MAX,
     conditionMicroRenseignee,
     buildDiagramFromGroups,
     buildEmptyMatrix,
@@ -33,14 +38,39 @@ describe('createEmptyActionRow', () => {
 });
 
 describe('createEmptyActionData', () => {
-    it('creates 30 rows', () => {
-        expect(createEmptyActionData()).toHaveLength(30);
+    it('crée une seule ligne vide de saisie', () => {
+        const data = createEmptyActionData();
+        expect(data).toHaveLength(1);
+        expect(data[0].id).toBe(1);
+    });
+});
+
+describe('ligne de saisie et compaction', () => {
+    const remplie = (id) => ({ ...createEmptyActionRow(id), gf: '1', action: 'Escamotage' });
+
+    it('ajoute une ligne vide en bas dès que la dernière est remplie', () => {
+        const data = assurerLigneDeSaisie([remplie(1), remplie(2)]);
+        expect(data).toHaveLength(3);
+        expect(data[2].id).toBe(3);
+        expect(ligneActionRemplie(data[2])).toBe(false);
     });
 
-    it('assigns sequential ids from 1 to 30', () => {
-        const data = createEmptyActionData();
-        expect(data[0].id).toBe(1);
-        expect(data[29].id).toBe(30);
+    it('ne touche pas à une table qui finit déjà par une ligne vide', () => {
+        const data = [remplie(1), createEmptyActionRow(2)];
+        expect(assurerLigneDeSaisie(data)).toBe(data);
+    });
+
+    it("s'arrête à la limite de 60 lignes", () => {
+        const data = Array.from({ length: LIGNES_ACTIONS_MAX }, (_, i) => remplie(i + 1));
+        expect(assurerLigneDeSaisie(data)).toBe(data);
+    });
+
+    it("n'enregistre que les lignes renseignées, plus la ligne de saisie", () => {
+        const data = [remplie(1), createEmptyActionRow(2), remplie(3), createEmptyActionRow(4)];
+        const compacte = compacterActionData(data);
+        expect(compacte.map(r => r.id)).toEqual([1, 3, 4]);
+        expect(ligneActionRemplie(compacte[0])).toBe(true);
+        expect(ligneActionRemplie(compacte[2])).toBe(false);
     });
 });
 
@@ -118,7 +148,7 @@ describe('createEmptyPF', () => {
         const pf = createEmptyPF();
         expect(pf.id).toBe(1);
         expect(pf.name).toBe('PF1');
-        expect(pf.data).toHaveLength(30);
+        expect(pf.data).toHaveLength(1);
         expect(pf.diagram).toEqual([]);
         expect(pf.cycleLength).toBe(DEFAULT_CYCLE);
         expect(pf.microCustomFields).toEqual([]);
@@ -175,7 +205,7 @@ describe('ensurePFIntegrity', () => {
     it('fills missing fields with defaults', () => {
         const incomplete = [{ id: 1, name: 'PF1' }];
         const result = ensurePFIntegrity(incomplete, [], []);
-        expect(result[0].data).toHaveLength(30);
+        expect(result[0].data).toHaveLength(1);
         expect(result[0].diagram).toEqual([]);
         expect(result[0].cycleLength).toBe(DEFAULT_CYCLE);
         expect(result[0].microCustomFields).toEqual([]);
@@ -196,7 +226,8 @@ describe('ensurePFIntegrity', () => {
         const result = ensurePFIntegrity(complete, [], []);
         expect(result[0].id).toBe(2);
         expect(result[0].name).toBe('Special');
-        expect(result[0].data).toEqual(complete[0].data);
+        expect(result[0].data[0]).toEqual(complete[0].data[0]);
+        expect(result[0].data).toHaveLength(2); // ligne de saisie ajoutée en bas
         expect(result[0].cycleLength).toBe(90);
         expect(result[0].microCustomFields).toEqual(['a', 'b']);
         expect(result[0].remarques).toBe('hello');
@@ -498,7 +529,7 @@ describe('ensurePFIntegrity — champs hors liste', () => {
         const [pf] = ensurePFIntegrity([{ id: 3, phasageBulleCount: 6 }], [], []);
         expect(pf.name).toBe('PF3');
         expect(pf.cycleLength).toBe(60);
-        expect(pf.data.length).toBe(30);
+        expect(pf.data.length).toBe(1);
         expect(pf.phasageBulleCount).toBe(6);
     });
 });
@@ -535,5 +566,23 @@ describe('inscrireActions', () => {
         expect(conditionMicroRenseignee({ id: 1, action: 'Adaptatif vertical', gf: '2', deb: '' })).toBe(false);
         expect(conditionMicroRenseignee({ id: 1, action: 'Adaptatif vertical', gf: '', deb: '10' })).toBe(false);
         expect(conditionMicroRenseignee({ id: 1, action: '', gf: '2', deb: '10' })).toBe(false);
+    });
+});
+
+describe('memesMatrices', () => {
+    it('compare les valeurs, case par case', () => {
+        expect(memesMatrices([['', 3], [4, '']], [['', '3'], ['4', '']])).toBe(true);
+        expect(memesMatrices([['', 3]], [['', 4]])).toBe(false);
+    });
+
+    it('tolère les grilles de tailles différentes', () => {
+        // Fichier plus ancien : la case manquante vaut une contrainte absente.
+        expect(memesMatrices([['', 3]], [['', 3], ['', '']])).toBe(true);
+        expect(memesMatrices([['', 3], ['', '']], [['', 3]])).toBe(true);
+    });
+
+    it('deux matrices absentes sont identiques', () => {
+        expect(memesMatrices(null, undefined)).toBe(true);
+        expect(memesMatrices([], [])).toBe(true);
     });
 });
