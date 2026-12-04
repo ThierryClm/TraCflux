@@ -3205,7 +3205,13 @@ body.amber-mode .example-banner strong { color: #fff; }
    agrandissables d'un clic. Les images ne sont pas précachées (WebP absent des
    globs du service worker) : elles ne se chargent qu'à l'ouverture de l'aide. */
 .help-section .aide-figure {
+    /* Moitié de la largeur du texte : des vignettes qui aèrent la page sans la
+       envahir. Le clic ouvre l'image en grand. */
+    width: 50%;
     margin: 12px 0 14px;
+}
+@media (max-width: 620px) {
+    .help-section .aide-figure { width: 100%; }
 }
 .help-section .aide-figure-image {
     display: block;
