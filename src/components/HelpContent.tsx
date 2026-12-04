@@ -40,6 +40,31 @@ interface ChapitreAide {
     title: string;
     sections: { id: string; title: string }[];
 }
+/**
+ * Figure de l'aide : une capture du carrefour exemple, légendée et agrandissable.
+ * L'adresse est absolue (à partir de la page), pour rester valide dans la
+ * fenêtre détachée de l'aide, dont le document est vide.
+ */
+const AideFigure = ({ nom, legende }: { nom: string; legende: string }) => {
+    const [agrandie, setAgrandie] = useState(false);
+    const src = new URL(`aide/${nom}`, window.location.href).href;
+    return (
+        <figure className="aide-figure">
+            <button type="button" className="aide-figure-image" onClick={() => setAgrandie(true)}
+                title="Cliquez pour agrandir">
+                <img src={src} alt={legende} loading="lazy" />
+            </button>
+            <figcaption>{legende} <span className="aide-figure-agrandir">(cliquez pour agrandir)</span></figcaption>
+            {agrandie && (
+                <div className="aide-figure-voile" role="dialog" aria-modal="true" aria-label={legende}
+                    onClick={() => setAgrandie(false)}>
+                    <img src={src} alt="" />
+                </div>
+            )}
+        </figure>
+    );
+};
+
 
 const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }: HelpContentProps) => {
     const helpContentRef = useRef<HTMLDivElement>(null);
@@ -334,6 +359,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             <section id="help-config-groupes" className="help-section">
                 <h4>Formulaire</h4>
                 <p>Champs du formulaire (panneau de configuration), dans l'ordre des colonnes :</p>
+                <AideFigure nom="formulaire.webp" legende="Le formulaire des groupes du carrefour exemple : GF, nom, type, signal, courant, vert mini et jaune." />
                 <ul>
                     <li><strong>GF :</strong> Numéro du groupe de feux (1, 2, 3…), attribué automatiquement. Sert de référence dans la matrice et les actions de micro-régulation.</li>
                     <li><strong>Nom :</strong> Libellé descriptif libre (ex. <em>« rue Tabaga »</em>). Affiché dans le diagramme.</li>
@@ -395,6 +421,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
                 <h4>Matrice des temps interverts</h4>
                 <p>Définit les temps de dégagement (intervert) entre groupes conflictuels.
                 Valeurs acceptées : 3 à 20 secondes.</p>
+                <AideFigure nom="matrice.webp" legende="La matrice des temps interverts du carrefour exemple ; les écarts d'un plan à l'autre y sont colorés." />
                 <p>Dans les différents plans de feux, les valeurs de la matrice sont affichées selon un code couleur :</p>
                 <ul>
                     <li><strong style={{ color: '#fff' }}>Blanc :</strong> Valeur de base, telle que définie dans le plan de feux de référence : le <em>premier onglet</em> de la barre des plans, quel que soit son nom. Déplacer un plan en première position en fait la référence.</li>
@@ -414,6 +441,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             <section id="help-trafic" className="help-section">
                 <h4>Données Trafic</h4>
                 <p>L'onglet Trafic permet de saisir les données de trafic par groupe :</p>
+                <AideFigure nom="trafic.webp" legende="Les données de trafic : coefficient, volume, V.Utile, capacité utilisée (verte, orange, rouge), retard et file maximum." />
                 <ul>
                     <li><strong>Coef :</strong> Coefficient de voie correspondant aux courants de circulation du groupe de feu (partagé entre tous les jeux de données)</li>
                     <li><strong>Trafic :</strong> Volume de trafic (véh/h) - spécifique à chaque jeu de données. Appuyez sur la touche <em>c</em> pour indiquer un trafic coordonné : les véhicules arrivent en peloton pendant le vert, grâce à la coordination avec le carrefour amont (onde verte par exemple), et n'attendent pas au feu. Un petit "c" apparaît à côté de la valeur ; le Retard et la File d'attente du groupe sont mis à 0, tandis que le V.Utile et la capacité utilisée restent calculés sur le volume saisi. Appuyez à nouveau sur <em>c</em> pour retirer la coordination. Une infobulle le rappelle après 2,5 s de survol du champ.</li>
@@ -442,6 +470,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
 
             <section id="help-diagramme" className="help-section">
                 <h4>Champs de saisie</h4>
+                <AideFigure nom="diagramme.webp" legende="Le diagramme espace-temps du plan PF1_120 : verts, jaunes et zones d'adaptatif vertical." />
                 <ul>
                     <li><strong>DA :</strong> Correspond au code trajet d'une ligne de bus en délai d'approche, communément noté T0, T1, T2... Il identifie la ligne : l'assistant conception y reconnaît les groupes à reposer (chapitre « Points de repos bus ») et indicera les variables de la condition d'attente (T1 donne DA1, TMAB1), et l'animation des boucles s'en sert pour le suivi du bus. Un groupe de bus sans code trajet n'est donc proposé à aucun repos.</li>
                     <li><strong>Déb (Début de vert) :</strong> Position de départ du vert dans le cycle (en secondes depuis le début du cycle)</li>
@@ -509,6 +538,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
 
             <section id="help-actions" className="help-section">
                 <h4>Tableau des conditions de micro-régulation</h4>
+                <AideFigure nom="conditions.webp" legende="Une condition de fermeture anticipée et son action micro, variables comprises." />
                 <ul>
                     <li><strong>GF :</strong> Groupe fonctionnel concerné par l'action</li>
                     <li><strong>Action :</strong> Type d'action (liste déroulante)</li>
@@ -1066,6 +1096,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             <section className="help-section">
                 <h4>Assistant conception</h4>
                 <p>L'<strong>assistant de conception de diagramme</strong> sert à <strong>dégrossir rapidement un plan de feux</strong> à partir des trafics. En quelques minutes, il pose une base cohérente et chiffrée — chemin critique, durée de cycle, répartition des verts, placement des groupes, premières conditions de micro-régulation — que l'on affine ensuite plutôt que de partir d'une page blanche. Le menu <strong><VoirMenu chemin="Diagramme → Nouveau plan de feu…" /></strong> crée un plan vierge (verts, débuts et fins vides, sans micro-régulation) et invite à lui associer un jeu de trafic, ou à en saisir un dans l'onglet <em>Trafic</em>.</p>
+                <AideFigure nom="assistant.webp" legende="L'assistant conception : groupes déterminants, capacité prévue, cycle proposé et chapitres de micro-régulation." />
                 <p>Sur le carrefour du TD « croix avec couloir bus d'approche », l'assistant produit en un clic un diagramme complet, <strong>sans aucun conflit</strong> avec la matrice. Les groupes sans vert n'étant pas comptés dans les conflits, un plan en cours de construction n'est pas couvert d'alertes. Ce qu'il apporte surtout : <strong>la rigueur et le temps</strong>. Les calculs fastidieux et les vérifications mécaniques sont faits, chaque proposition est justifiée, et l'on peut consacrer son énergie aux vrais choix de conception.</p>
                 <p>Le menu <strong><VoirMenu chemin="Diagramme → Assistant conception…" /></strong> (disponible dès que le plan de feu affiché a du trafic dans son jeu de données) calcule une durée de cycle par la <strong>méthode de Webster</strong>.</p>
                 <ul>

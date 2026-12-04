@@ -3200,3 +3200,57 @@ body.amber-mode .example-banner {
 }
 body.high-contrast-mode .example-banner strong,
 body.amber-mode .example-banner strong { color: #fff; }
+
+/* Figures de l'aide en ligne : captures du carrefour exemple, légendées et
+   agrandissables d'un clic. Les images ne sont pas précachées (WebP absent des
+   globs du service worker) : elles ne se chargent qu'à l'ouverture de l'aide. */
+.help-section .aide-figure {
+    margin: 12px 0 14px;
+}
+.help-section .aide-figure-image {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--md-separator, #444);
+    border-radius: 6px;
+    background: #111;
+    cursor: zoom-in;
+    overflow: hidden;
+}
+.help-section .aide-figure-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.help-section .aide-figure-image:hover {
+    border-color: #2196f3;
+}
+.help-section .aide-figure figcaption {
+    margin-top: 4px;
+    color: var(--md-muted, #aaa);
+    font-size: 0.85em;
+    font-style: italic;
+    line-height: 1.35;
+}
+.help-section .aide-figure-agrandir {
+    font-style: normal;
+    white-space: nowrap;
+}
+.aide-figure-voile {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.78);
+    cursor: zoom-out;
+}
+.aide-figure-voile img {
+    max-width: 96vw;
+    max-height: 94vh;
+    border: 1px solid #555;
+    border-radius: 4px;
+    background: #111;
+}
