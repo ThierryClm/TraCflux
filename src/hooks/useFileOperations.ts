@@ -213,7 +213,7 @@ const useFileOperations = ({
             const projName = file.name.replace(/\.json$/i, '');
             loadFullState({
                 ...data,
-                ...nomsALOuverture(file.name, data.intersectionName)
+                ...nomsALOuverture(file.name, data.intersectionName, data.projectName)
             });
 
             // Active l'interface principale (sortie de l'écran d'accueil).
@@ -398,7 +398,7 @@ const useFileOperations = ({
             const projName = file.name.replace(/\.json$/i, '');
             loadFullState({
                 ...data,
-                ...nomsALOuverture(file.name, data.intersectionName)
+                ...nomsALOuverture(file.name, data.intersectionName, data.projectName)
             });
 
             // Mémoriser le chemin du projet

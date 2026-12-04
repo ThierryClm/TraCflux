@@ -203,7 +203,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
                 <h4>Interface principale</h4>
                 <p><strong>Pour découvrir l'application :</strong> sur l'écran d'accueil (avant d'ouvrir un projet), cliquez sur <em>« Découvrir avec un projet exemple »</em> — un carrefour exemple anonymisé s'ouvre dans une nouvelle fenêtre. Le module Onde verte propose de même une onde verte exemple. Rien n'est enregistré tant que vous ne sauvegardez pas.</p>
                 <ul>
-                    <li><strong>En-tête :</strong> Nom du carrefour (champ de 60 caractères de large), nombre de groupes, durée du cycle, zoom. Ce titre est partagé avec les Propriétés du projet ; le modifier ne renomme pas le fichier JSON. Un titre vide à l’ouverture est initialisé avec le nom du fichier. Dans les propriétés, la case <em>Carrefour coordonné</em> est décochée par défaut et enregistrée avec le projet.</li>
+                    <li><strong>En-tête :</strong> Nom du dossier (champ de 60 caractères de large), nombre de groupes, durée du cycle, zoom. Le nom du dossier est indépendant du nom du fichier JSON — affiché dans la barre de titre de la fenêtre — et du nom du carrefour, qui se saisit dans les Propriétés. Dans les propriétés, la case <em>Carrefour coordonné</em> est décochée par défaut et enregistrée avec le projet.</li>
                     <li><strong>Panneau gauche :</strong> Onglets Propriétés, Formulaire, Matrice et Trafic</li>
                     <li><strong>Zone centrale :</strong> Diagramme temporel et tableau des conditions de micro-régulation</li>
                     <li><strong>Onglets PF — la multiprogrammation :</strong> Gérez plusieurs plans de feux (PF1, PF2...). Chaque PF est un <em>programme complet et indépendant</em> du même carrefour (pointe du matin, pointe du soir, heure creuse, nuit, événementiel…) : cycle, durées de vert, offsets, matrice intervert et micro-régulation lui sont propres. Le basculement réel entre programmes (calendrier, trafic) reste assuré par le contrôleur sur le terrain ; TraCflux sert à les concevoir et les analyser.
@@ -320,7 +320,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
                 <h4>Propriétés</h4>
                 <p>L'onglet <em>Propriétés</em> du panneau de gauche rassemble l'identité du carrefour et du dossier ; ces renseignements se retrouvent dans le dossier imprimé.</p>
                 <ul>
-                    <li><strong>Nom du carrefour :</strong> titre partagé avec l'en-tête du projet. Le modifier ne renomme pas le fichier JSON ; un titre vide à l'ouverture est initialisé avec le nom du fichier. Champ de 60 caractères.</li>
+                    <li><strong>Nom du carrefour :</strong> titre propre au carrefour, saisi ici et nulle part ailleurs. Il est indépendant du nom du dossier (en-tête) et du nom du fichier JSON (barre de titre de la fenêtre) : le modifier ne renomme ni l'un ni l'autre. Champ de 60 caractères.</li>
                     <li><strong>Commune :</strong> choisie dans la liste ou saisie libre. <strong>Id. commune</strong> et <strong>Id. carrefour</strong> sont des numéros de 0 à 255.</li>
                     <li><strong>Contrôleur</strong> et <strong>Programme :</strong> type de contrôleur et nom du programme, libres.</li>
                     <li><strong>Hors agglomération :</strong> porte le jaune des groupes véhicules et bus à 5 s au lieu de 3 s. <strong>Carrefour coordonné :</strong> décochée par défaut, enregistrée avec le projet.</li>

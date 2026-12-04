@@ -21,8 +21,10 @@ test('Firefox, Safari et Brave : Ouvrir lit un fichier du poste, Sauvegarder le 
     await menuFichier(page, 'Ouvrir un projet');
     await (await selecteur).setFiles(fichier);
     await expect(ongletsPlans(page)).toHaveCount(5);
-    // Le titre reprend le nom du carrefour enregistré dans le fichier.
-    await expect(page).toHaveTitle(/Carrefour_exemple/);
+    // La barre de titre porte le nom du fichier ouvert.
+    await expect(page).toHaveTitle(/TraCflux — Mon_carrefour\.json/);
+    // Sous le menu, le nom du dossier (indépendant du carrefour).
+    await expect(page.getByRole('textbox', { name: 'Nom du dossier', exact: true })).toHaveValue('Carrefour_exemple');
 
     await page.locator('.tab-btn', { hasText: /^Propriétés$/ }).click();
     const titre = page.getByRole('textbox', { name: 'Nom du carrefour', exact: true });
@@ -34,7 +36,8 @@ test('Firefox, Safari et Brave : Ouvrir lit un fichier du poste, Sauvegarder le 
     await coordonne.check();
     await nomProprietes.fill('Place des Écoles — variante');
     await expect(titre).toHaveValue('Place des Écoles — variante');
-    await expect(page).toHaveTitle(/Place des Écoles — variante/);
+    // Le carrefour ne renomme ni le fichier ni le dossier : le titre reste celui du fichier.
+    await expect(page).toHaveTitle(/Mon_carrefour\.json/);
 
     const telechargement = page.waitForEvent('download');
     await page.mouse.click(800, 880);
@@ -43,7 +46,8 @@ test('Firefox, Safari et Brave : Ouvrir lit un fichier du poste, Sauvegarder le 
     expect(enregistre.suggestedFilename()).toBe('Mon_carrefour.json');
     const contenu = JSON.parse(readFileSync(await enregistre.path(), 'utf8'));
     expect(contenu.intersectionName).toBe('Place des Écoles — variante');
-    expect(contenu.projectName).toBe('Mon_carrefour');
+    // Le nom du dossier vient du projet, pas du nom du fichier.
+    expect(contenu.projectName).toBe('Carrefour_exemple');
     expect(contenu.projectProperties.carrefourCoordonne).toBe(true);
     expect(contenu.groups).toHaveLength(13);
     expect(contenu.pfTabs).toHaveLength(5);

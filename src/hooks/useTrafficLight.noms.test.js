@@ -27,13 +27,17 @@ describe('nom du fichier et titre du carrefour', () => {
         expect(seconde.result.current.projectProperties.carrefourCoordonne).toBe(true);
     });
 
-    it('initialise une seule fois le titre vide au premier enregistrement', async () => {
+    it('un carrefour sans titre n\'emprunte pas le nom du fichier', async () => {
         const { result } = renderHook(() => useTrafficLight());
         act(() => result.current.setIntersectionName(''));
         await act(async () => { await result.current.saveProject('Etude_initiale'); });
-        expect(result.current.intersectionName).toBe('Etude_initiale');
+        // Le dossier sans nom prend celui de la sauvegarde ; le carrefour reste vide.
+        expect(result.current.projectName).toBe('Etude_initiale');
+        expect(result.current.intersectionName).toBe('');
         act(() => result.current.setIntersectionName('Autre carrefour'));
         await act(async () => { await result.current.saveProject('Copie_etude'); });
+        // Le dossier garde son nom, le carrefour le sien : aucun ne suit le fichier.
+        expect(result.current.projectName).toBe('Etude_initiale');
         expect(result.current.intersectionName).toBe('Autre carrefour');
     });
 
