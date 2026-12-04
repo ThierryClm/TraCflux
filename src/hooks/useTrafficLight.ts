@@ -303,9 +303,10 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
             }
             const data: ProjetEnregistre = JSON.parse(raw);
 
-            // Mémoriser le nom du projet (clé de sauvegarde)
+            // Mémoriser la clé de sauvegarde ; le nom du dossier, lui, vient
+            // du projet (indépendant du fichier et du carrefour).
             currentProjectNameRef.current = name;
-            setProjectName(name);
+            setProjectName(typeof data.projectName === 'string' && data.projectName.trim() ? data.projectName : name);
             // Restaurer le nom du carrefour depuis les données (indépendant du nom du projet)
             setIntersectionName(nomsALOuverture(name, data.intersectionName).intersectionName);
 
@@ -825,7 +826,8 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
         const noms = nomsALaSauvegarde(getFullStateRef.current(), name);
         if (!intersectionName.trim() && !currentProjectNameRef.current) setIntersectionName(noms.intersectionName);
         currentProjectNameRef.current = name;
-        setProjectName(name);
+        // Le nom du dossier n'est repris du fichier que s'il n'en a pas encore.
+        setProjectName(prev => (prev && prev.trim() ? prev : noms.projectName));
         // Payload canonique (getFullState) + métadonnées de sauvegarde. Une
         // seule source de vérité, partagée avec l'autosave et l'export fichier :
         // aucun champ ne peut être oublié ici sans l'être partout.
