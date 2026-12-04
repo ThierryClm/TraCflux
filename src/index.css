@@ -3200,3 +3200,69 @@ body.amber-mode .example-banner {
 }
 body.high-contrast-mode .example-banner strong,
 body.amber-mode .example-banner strong { color: #fff; }
+
+/* Figures de l'aide en ligne : captures du carrefour exemple, légendées et
+   agrandissables d'un clic. Les images ne sont pas précachées (WebP absent des
+   globs du service worker) : elles ne se chargent qu'à l'ouverture de l'aide. */
+.help-section .aide-figure {
+    /* Moitié de la largeur du texte : des vignettes qui aèrent la page sans la
+       envahir. Le clic ouvre l'image en grand. */
+    width: 50%;
+    margin: 12px 0 14px;
+}
+@media (max-width: 620px) {
+    .help-section .aide-figure { width: 100%; }
+}
+.help-section .aide-figure-image {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--md-separator, #444);
+    border-radius: 6px;
+    background: transparent;
+    cursor: default;
+    overflow: hidden;
+}
+.help-section .aide-figure-image:not(:disabled) {
+    cursor: zoom-in;
+}
+.help-section .aide-figure-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.help-section .aide-figure-image:not(:disabled):hover {
+    border-color: #2196f3;
+}
+.help-section .aide-figure figcaption {
+    margin-top: 4px;
+    color: var(--md-muted, #aaa);
+    font-size: 0.85em;
+    font-style: italic;
+    line-height: 1.35;
+}
+.help-section .aide-figure-agrandir {
+    font-style: normal;
+    white-space: nowrap;
+}
+
+/* Figure réduite de moitié par rapport aux autres vignettes (fenêtre haute). */
+.help-section .aide-figure.aide-figure-petite { width: 25%; }
+@media (max-width: 620px) {
+    .help-section .aide-figure.aide-figure-petite { width: 50%; }
+}
+
+/* Zoom en place : l'image de détail remplace la vignette, dans le fil du
+   texte, sans voile. Sauf pour le diagramme, dont le zoom est deux fois plus
+   petit que celui des autres figures. */
+.help-section .aide-figure.aide-figure-agrandie { width: 100%; }
+.help-section .aide-figure.aide-figure-agrandie.aide-figure-demi-zoom { width: 50%; }
+
+/* Fenêtre Simulation : 30 % de moins que les autres vignettes. */
+.help-section .aide-figure.aide-figure-reduite { width: 35%; }
+
+@media (max-width: 620px) {
+    .help-section .aide-figure.aide-figure-agrandie,
+    .help-section .aide-figure.aide-figure-agrandie.aide-figure-demi-zoom,
+    .help-section .aide-figure.aide-figure-reduite { width: 100%; }
+}
