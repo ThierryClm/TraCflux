@@ -45,14 +45,14 @@ interface ChapitreAide {
  * L'adresse est absolue (à partir de la page), pour rester valide dans la
  * fenêtre détachée de l'aide, dont le document est vide.
  */
-const AideFigure = ({ nom, legende, zoom }: { nom: string; legende: string; zoom?: string }) => {
+const AideFigure = ({ nom, legende, zoom, petite = false }: { nom: string; legende: string; zoom?: string; petite?: boolean }) => {
     const [agrandie, setAgrandie] = useState(false);
     const src = new URL(`aide/${nom}`, window.location.href).href;
     // Le clic peut ouvrir un détail recadré sur le sujet de la section plutôt
     // que la même image en grand.
     const srcZoom = zoom ? new URL(`aide/${zoom}`, window.location.href).href : src;
     return (
-        <figure className="aide-figure">
+        <figure className={`aide-figure${petite ? ' aide-figure-petite' : ''}`}>
             <button type="button" className="aide-figure-image" onClick={() => setAgrandie(true)}
                 title="Cliquez pour agrandir">
                 <img src={src} alt={legende} loading="lazy" />
@@ -849,7 +849,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             <section className="help-section">
                 <h4>Impression du dossier</h4>
                 <p>Le menu <strong><VoirMenu chemin="Fichier → Imprimer le projet..." /></strong> ouvre un dialog de sélection des sections à inclure dans le dossier imprimé, et du format de page.</p>
-                <AideFigure nom="dossier.webp" legende="La fenêtre d'impression du dossier : format de page et sections à inclure, plan de feu par plan de feu." />
+                <AideFigure nom="dossier.webp" petite legende="La fenêtre d'impression du dossier : format de page et sections à inclure, plan de feu par plan de feu." />
                 <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>Format de page : paysage ou portrait</h5>
                 <p>Le sélecteur se trouve en tête du dialog. Le <strong>paysage</strong> est la valeur par défaut : c'est lui qui donne au diagramme la largeur qu'exige un cycle long. Le <strong>portrait</strong> offre 190 mm utiles au lieu de 277, mais 240 mm de hauteur au lieu de 148 — plus favorable aux pages de tableaux. Le format retenu est mémorisé avec le projet.</p>
                 <p>Le choix se fait sur la durée du cycle, par une règle simple. Chaque format a un <strong>cycle de référence</strong> : 120 secondes en paysage, 80 en portrait. En deçà de ce seuil, une seconde vaut toujours la même largeur, quel que soit le plan de feu — deux plans de durées différentes restent donc comparables à la règle. Au-delà, le diagramme est comprimé pour tenir dans la page.</p>

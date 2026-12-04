@@ -3260,3 +3260,9 @@ body.amber-mode .example-banner strong { color: #fff; }
     border-radius: 4px;
     background: #111;
 }
+
+/* Figure réduite de moitié par rapport aux autres vignettes (fenêtre haute). */
+.help-section .aide-figure.aide-figure-petite { width: 25%; }
+@media (max-width: 620px) {
+    .help-section .aide-figure.aide-figure-petite { width: 50%; }
+}
