@@ -6,6 +6,7 @@ import { writeTextToFileHandle } from '../utils/writeFileHandle';
 import { toast } from '../utils/toast';
 import { validateProject } from '../utils/projectValidator';
 import { selectPfSubset } from '../utils/pfHelpers';
+import { preparerProjetEnregistre } from '../utils/pfHelpers';
 import { stampReadOnly } from '../utils/dossierLock';
 import { bringAllPopupsToFront } from './usePopupWindow';
 import { CROP_BASIS, DEFAULT_CROP, DEFAULT_ZOOM } from '../utils/floatingImageBox';
@@ -528,7 +529,7 @@ const useFileOperations = ({
             // Ces sept clés étaient recopiées ici, dans les deux chemins
             // d'enregistrement : c'est cette duplication qui faisait diverger le
             // fichier et le cache dès qu'un réglage n'était ajouté qu'à un endroit.
-            const projectData = { ...fullState, ...nomsALaSauvegarde(fullState, fileHandle.name) };
+            const projectData = preparerProjetEnregistre({ ...fullState, ...nomsALaSauvegarde(fullState, fileHandle.name) });
 
             // Écrire le fichier
             const jsonContent = JSON.stringify(projectData, null, 2);
@@ -624,7 +625,7 @@ const useFileOperations = ({
             // Ces sept clés étaient recopiées ici, dans les deux chemins
             // d'enregistrement : c'est cette duplication qui faisait diverger le
             // fichier et le cache dès qu'un réglage n'était ajouté qu'à un endroit.
-            const projectData = { ...fullState, ...nomsALaSauvegarde(fullState, fileHandle.name) };
+            const projectData = preparerProjetEnregistre({ ...fullState, ...nomsALaSauvegarde(fullState, fileHandle.name) });
 
             // Écrire le fichier
             const jsonContent = JSON.stringify(projectData, null, 2);
