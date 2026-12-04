@@ -45,25 +45,30 @@ interface ChapitreAide {
  * L'adresse est absolue (à partir de la page), pour rester valide dans la
  * fenêtre détachée de l'aide, dont le document est vide.
  */
-const AideFigure = ({ nom, legende, zoom, petite = false }: { nom: string; legende: string; zoom?: string; petite?: boolean }) => {
+const AideFigure = ({ nom, legende, zoom, petite = false, reduite = false, demiZoom = false }: {
+    nom: string; legende: string; zoom?: string; petite?: boolean; reduite?: boolean; demiZoom?: boolean;
+}) => {
     const [agrandie, setAgrandie] = useState(false);
     const src = new URL(`aide/${nom}`, window.location.href).href;
-    // Le clic peut ouvrir un détail recadré sur le sujet de la section plutôt
-    // que la même image en grand.
+    // Le clic remplace l'image par un détail recadré sur le sujet de la section,
+    // dans le fil du texte, sans voile : l'aide reste utilisable.
     const srcZoom = zoom ? new URL(`aide/${zoom}`, window.location.href).href : src;
+    const classes = ['aide-figure'];
+    if (petite) classes.push('aide-figure-petite');
+    if (reduite) classes.push('aide-figure-reduite');
+    if (agrandie) classes.push('aide-figure-agrandie');
+    if (agrandie && demiZoom) classes.push('aide-figure-demi-zoom');
     return (
-        <figure className={`aide-figure${petite ? ' aide-figure-petite' : ''}`}>
-            <button type="button" className="aide-figure-image" onClick={() => setAgrandie(true)}
-                title="Cliquez pour agrandir">
-                <img src={src} alt={legende} loading="lazy" />
+        <figure className={classes.join(' ')}>
+            <button type="button" className="aide-figure-image" disabled={!zoom}
+                onClick={() => { if (zoom) setAgrandie(a => !a); }}
+                title={zoom ? (agrandie ? 'Revenir à l\'image' : 'Cliquez pour agrandir') : undefined}>
+                <img src={agrandie ? srcZoom : src} alt={legende} loading="lazy" />
             </button>
-            <figcaption>{legende} <span className="aide-figure-agrandir">(cliquez pour agrandir)</span></figcaption>
-            {agrandie && (
-                <div className="aide-figure-voile" role="dialog" aria-modal="true" aria-label={legende}
-                    onClick={() => setAgrandie(false)}>
-                    <img src={srcZoom} alt="" />
-                </div>
-            )}
+            <figcaption>
+                {legende}
+                {zoom && <span className="aide-figure-agrandir"> ({agrandie ? 'cliquez pour revenir' : 'cliquez pour agrandir'})</span>}
+            </figcaption>
         </figure>
     );
 };
@@ -473,7 +478,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
 
             <section id="help-diagramme" className="help-section">
                 <h4>Champs de saisie</h4>
-                <AideFigure nom="diagramme.webp" zoom="zoom-champs.webp" legende="Le diagramme espace-temps du plan PF1_120 ; le clic agrandit les champs de saisie : GF, nom, DA, début, fin et durée." />
+                <AideFigure nom="diagramme.webp" zoom="zoom-champs.webp" demiZoom legende="Le diagramme espace-temps du plan PF1_120 ; le clic agrandit les champs de saisie : GF, nom, DA, début, fin et durée." />
                 <ul>
                     <li><strong>DA :</strong> Correspond au code trajet d'une ligne de bus en délai d'approche, communément noté T0, T1, T2... Il identifie la ligne : l'assistant conception y reconnaît les groupes à reposer (chapitre « Points de repos bus ») et indicera les variables de la condition d'attente (T1 donne DA1, TMAB1), et l'animation des boucles s'en sert pour le suivi du bus. Un groupe de bus sans code trajet n'est donc proposé à aucun repos.</li>
                     <li><strong>Déb (Début de vert) :</strong> Position de départ du vert dans le cycle (en secondes depuis le début du cycle)</li>
@@ -541,7 +546,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
 
             <section id="help-actions" className="help-section">
                 <h4>Tableau des conditions de micro-régulation</h4>
-                <AideFigure nom="conditions.webp" legende="Les conditions du plan ACTUEL : actions, plages, Action GF et variables micro indicées." />
+                <AideFigure nom="conditions.webp" zoom="zoom-conditions.webp" legende="Les conditions du plan ACTUEL : actions, plages, Action GF et variables micro indicées." />
                 <ul>
                     <li><strong>GF :</strong> Groupe fonctionnel concerné par l'action</li>
                     <li><strong>Action :</strong> Type d'action (liste déroulante)</li>
@@ -1062,7 +1067,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             <section className="help-section">
                 <h4>Simulation</h4>
                 <p>L'onglet Simulation permet de tester l'effet des actions de micro-régulation sur le diagramme, <strong>sans modifier le projet original</strong>. Vous cochez les actions à activer, le diagramme se redessine avec le cycle simulé, et vous visualisez conflits et décalages. Décocher les cases revient instantanément à l'état initial.</p>
-                <AideFigure nom="simulation.webp" legende="L'onglet Simulation : scénario choisi et actions du plan, à cocher pour voir leur effet." />
+                <AideFigure nom="simulation.webp" reduite legende="L'onglet Simulation : scénario choisi et actions du plan, à cocher pour voir leur effet." />
                 <p><strong>Les actions se combinent :</strong> chacune s'applique au cycle déjà transformé par les précédentes. Un point de repos décale la suite pour tous les groupes, un adaptatif partiel seulement pour les groupes de sa plage. Une action dont la zone chevauche la fin du cycle (de 102 à 8 s sur un cycle de 120 s, par exemple) est prise en compte de part et d'autre. Le vert escamotable est barré d'un <strong>bandeau hachuré</strong> sur sa moitié basse, le vert restant visible au-dessus ; l'escamotage coché le fait disparaître. Survoler une action dans la liste allume ses flèches dans l'image du carrefour.</p>
                 <p><strong>Un scénario</strong> est une combinaison d'actions cochées, sous un titre. Chaque <strong>plan de feu</strong> peut en porter plusieurs : ils sont enregistrés avec le projet et se retrouvent à la réouverture. La liste <em>Scénario</em>, en tête du panneau, propose dans l'ordre les deux scénarios fixes <em>Tout coché</em> et <em>Tout décoché</em>, les scénarios du plan (par ordre alphabétique, avec leur nombre d'actions), puis <em>+ Nouveau scénario…</em>, qui demande un titre et retient les cases cochées à cet instant. Les scénarios fixes ne se modifient ni ne se suppriment, et leurs titres sont réservés : des cases changées à partir de l'un d'eux s'enregistrent sous un nouveau scénario. Le titre du scénario choisi titre la section correspondante du dossier imprimé.</p>
                 <p>Cocher ou décocher une action ne modifie pas le scénario enregistré : un <strong>●</strong> orange signale l'écart, et le bouton <em>Enregistrer…</em> le met à jour. Dans sa fenêtre, changer le titre propose de <em>Renommer</em> le scénario ou d'en <em>Créer une copie</em>. <em>Supprimer…</em> retire le scénario de la liste, après confirmation, en laissant les cases cochées. Ouvrir un scénario alors que le ● est affiché demande quoi faire des modifications : <em>Annuler</em> reste sur le scénario modifié sans rien perdre, <em>Abandonner</em> ouvre le scénario demandé en oubliant les modifications, <em>Enregistrer</em> les garde avant de l'ouvrir. Rechoisir le scénario modifié lui-même permet ainsi de revenir à sa version enregistrée.</p>
@@ -1120,7 +1125,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
                     <li><strong>Points de repos bus (proposition) :</strong> pour chaque groupe porteur d'un <strong>code trajet</strong> dans la colonne DA, un point de repos dans les 5 dernières secondes de son vert, à l'instant où le plus de groupes sont au vert (ils profitent tous de l'attente), le plus tard possible à égalité. <em>Appliquer le cycle</em> l'inscrit : abréviation « Att bus », description « attente bus théorique maxi 10 secondes » (la valeur de TMABx, qui fixe la durée du repos en simulation), condition « Attente quittée si TPPh_L<em>n</em> + DAx &gt; N + TMABx », N étant le temps passé dans la phase bus à l'instant du repos, moins 1. Le code trajet du groupe est conservé et sert d'indice aux variables : pour un code T1, la condition utilise DA1 et TMAB1 (et AVert1 lorsqu'elle y figure), et la variable micro « TMAB1 = 10 » est ajoutée si le plan ne l'a pas. Sans chiffre dans le code, x reste à remplacer. Seuls les repos « attente bus théorique » d'un passage précédent sont remplacés ; un repos écrit à la main n'est pas touché.</li>
                     <li><strong>Phasage bulle :</strong> une fois le diagramme saisi, le bouton <em>Initialiser depuis les groupes déterminants</em> du panneau de réglage du phasage bulle crée une bulle par phase, au milieu du vert de son groupe déterminant.</li>
                 </ul>
-                <AideFigure nom="zoom-phasage.webp" legende="Le taux de saturation visé et le bouton « Enregistrer le phasage », à droite du tableau des groupes déterminants." />
+                <AideFigure nom="phasage.webp" legende="Le cadre du phasage bulle : les groupes affichés, et les boutons Tout cocher et Tout décocher." />
                 <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>Ce que l'assistant laisse au concepteur</h5>
                 <p>L'assistant est un <strong>excellent point de départ</strong>, pas une conception clé en main. Il est d'autant plus utile qu'on sait ce qu'il fait et ce qu'il laisse à l'utilisateur :</p>
                 <ul>
