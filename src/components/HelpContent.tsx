@@ -45,9 +45,12 @@ interface ChapitreAide {
  * L'adresse est absolue (à partir de la page), pour rester valide dans la
  * fenêtre détachée de l'aide, dont le document est vide.
  */
-const AideFigure = ({ nom, legende }: { nom: string; legende: string }) => {
+const AideFigure = ({ nom, legende, zoom }: { nom: string; legende: string; zoom?: string }) => {
     const [agrandie, setAgrandie] = useState(false);
     const src = new URL(`aide/${nom}`, window.location.href).href;
+    // Le clic peut ouvrir un détail recadré sur le sujet de la section plutôt
+    // que la même image en grand.
+    const srcZoom = zoom ? new URL(`aide/${zoom}`, window.location.href).href : src;
     return (
         <figure className="aide-figure">
             <button type="button" className="aide-figure-image" onClick={() => setAgrandie(true)}
@@ -58,7 +61,7 @@ const AideFigure = ({ nom, legende }: { nom: string; legende: string }) => {
             {agrandie && (
                 <div className="aide-figure-voile" role="dialog" aria-modal="true" aria-label={legende}
                     onClick={() => setAgrandie(false)}>
-                    <img src={src} alt="" />
+                    <img src={srcZoom} alt="" />
                 </div>
             )}
         </figure>
@@ -359,7 +362,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             <section id="help-config-groupes" className="help-section">
                 <h4>Formulaire</h4>
                 <p>Champs du formulaire (panneau de configuration), dans l'ordre des colonnes :</p>
-                <AideFigure nom="formulaire.webp" legende="Le formulaire des groupes du carrefour exemple : GF, nom, type, signal, courant, vert mini et jaune." />
+                <AideFigure nom="formulaire.webp" legende="Les cinq premiers groupes du formulaire exemple : GF, nom, type, signal, courant, vert mini et jaune." />
                 <ul>
                     <li><strong>GF :</strong> Numéro du groupe de feux (1, 2, 3…), attribué automatiquement. Sert de référence dans la matrice et les actions de micro-régulation.</li>
                     <li><strong>Nom :</strong> Libellé descriptif libre (ex. <em>« rue Tabaga »</em>). Affiché dans le diagramme.</li>
@@ -430,7 +433,6 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
                     <li><strong style={{ color: '#fff', background: 'rgba(255,0,0,0.3)', padding: '0 4px', borderRadius: '2px' }}>Fond rouge :</strong> Conflit détecté — le temps de dégagement requis n'est pas respecté dans le diagramme.</li>
                     <li><strong style={{ color: '#fff', background: 'rgba(255,165,0,0.3)', padding: '0 4px', borderRadius: '2px' }}>Fond orange :</strong> Valeur manquante — une case symétrique (GFx→GFy / GFy→GFx) n'est pas renseignée, ce qui compromet la symétrie de la matrice.</li>
                 </ul>
-                <AideFigure nom="zoom-matrice.webp" legende="Détail : les valeurs modifiées par le plan PF_90, en vert (moins contraignantes) et en rouge (plus contraignantes)." />
                 <p>Au survol stable d'une case pendant <strong>une demi-seconde</strong>, une infobulle apparaît si elle a quelque chose à dire :</p>
                 <ul>
                     <li>la valeur diffère du plan de référence → l'écart est précisé, avec le nom de ce plan : <em>« Augmentée / Réduite de X s vs PF de base (PF1_120) : a → b »</em> ;</li>
@@ -471,7 +473,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
 
             <section id="help-diagramme" className="help-section">
                 <h4>Champs de saisie</h4>
-                <AideFigure nom="diagramme.webp" legende="Le diagramme espace-temps du plan PF1_120 : verts, jaunes et zones d'adaptatif vertical." />
+                <AideFigure nom="diagramme.webp" zoom="zoom-champs.webp" legende="Le diagramme espace-temps du plan PF1_120 ; le clic agrandit les champs de saisie : GF, nom, DA, début, fin et durée." />
                 <ul>
                     <li><strong>DA :</strong> Correspond au code trajet d'une ligne de bus en délai d'approche, communément noté T0, T1, T2... Il identifie la ligne : l'assistant conception y reconnaît les groupes à reposer (chapitre « Points de repos bus ») et indicera les variables de la condition d'attente (T1 donne DA1, TMAB1), et l'animation des boucles s'en sert pour le suivi du bus. Un groupe de bus sans code trajet n'est donc proposé à aucun repos.</li>
                     <li><strong>Déb (Début de vert) :</strong> Position de départ du vert dans le cycle (en secondes depuis le début du cycle)</li>
