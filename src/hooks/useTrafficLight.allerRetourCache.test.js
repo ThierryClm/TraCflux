@@ -3,7 +3,7 @@ import { renderHook, act } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { useTrafficLight } from './useTrafficLight';
-import { compacterActionData } from '../utils/pfHelpers';
+import { compacterActionData, preparerProjetEnregistre, selectPfSubset } from '../utils/pfHelpers';
 
 /**
  * Aller-retour par le cache du navigateur avec le carrefour exemple :
@@ -46,14 +46,32 @@ describe('useTrafficLight — aller-retour par le cache', () => {
         expect(seconde.result.current.projectName).toBe('Aller_retour');
     });
 
-    it('n\'écrit pas la matrice d\'un plan identique à celle du projet', async () => {
+    it('n\'écrit la matrice nulle qu\'à l\'enregistrement, jamais dans l\'état partagé', () => {
         const { result } = renderHook(() => useTrafficLight());
         act(() => { result.current.loadFullState(exemple); });
-        const { pfTabs, conflictMatrix } = result.current.getFullState();
+        const etat = result.current.getFullState();
+        // L'état partagé garde toutes les matrices : exports et fusions sont sûrs.
+        expect(etat.pfTabs.every(pf => Array.isArray(pf.conflictMatrix))).toBe(true);
+        const ecrit = preparerProjetEnregistre(etat);
         // Le premier plan porte la matrice du projet : elle n'est pas recopiée.
-        expect(pfTabs[0].conflictMatrix).toBeNull();
+        expect(ecrit.pfTabs[0].conflictMatrix).toBeNull();
         // Les plans corrigés gardent la leur, et le projet garde la référence.
-        expect(pfTabs.slice(1).some(pf => pf.conflictMatrix !== null)).toBe(true);
-        expect(conflictMatrix.length).toBeGreaterThan(0);
+        expect(ecrit.pfTabs.slice(1).some(pf => pf.conflictMatrix !== null)).toBe(true);
+        expect(ecrit.conflictMatrix.length).toBeGreaterThan(0);
+        // La référence implicite est celle du projet : elle se relit à l'identique.
+        expect(ecrit.pfTabs[0].conflictMatrix ?? ecrit.conflictMatrix).toEqual(etat.pfTabs[0].conflictMatrix);
+    });
+
+    it('un export de plans garde toutes les matrices, même sans le plan actif', () => {
+        const { result } = renderHook(() => useTrafficLight());
+        act(() => { result.current.loadFullState(exemple); });
+        const etat = result.current.getFullState();
+        const ids = etat.pfTabs.filter(pf => pf.id !== etat.activePFId).map(pf => pf.id);
+        const extrait = selectPfSubset(etat, ids);
+        expect(extrait).not.toBeNull();
+        extrait.pfTabs.forEach(pf => {
+            const origine = etat.pfTabs.find(o => o.id === pf.id);
+            expect(pf.conflictMatrix).toEqual(origine.conflictMatrix);
+        });
     });
 });

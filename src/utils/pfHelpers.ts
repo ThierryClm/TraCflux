@@ -284,6 +284,25 @@ export const ensurePFIntegrity = (
 };
 
 /**
+ * Projet tel qu'on l'écrit dans un fichier ou dans le cache : la matrice d'un
+ * plan identique, case pour case, à celle du projet n'est pas recopiée, elle
+ * vaut null. Le lecteur la complète avec celle du projet.
+ *
+ * Cette mise en forme ne s'applique QU'À l'écriture : l'état partagé, les
+ * exports de sous-ensembles et les fusions gardent toutes les matrices. Une
+ * référence implicite qui voyagerait dans l'état serait faussée dès qu'une
+ * transformation change le plan actif.
+ */
+export const preparerProjetEnregistre = (projet: Projet): Projet => ({
+    ...projet,
+    pfTabs: (projet.pfTabs || []).map(pf => (
+        memesMatrices(pf.conflictMatrix, projet.conflictMatrix)
+            ? { ...pf, conflictMatrix: null }
+            : pf
+    ))
+});
+
+/**
  * Restreint un état de projet complet (issu de getFullState) à un sous-ensemble
  * de plans de feux, pour l'export sélectif. Fonction PURE : ne modifie pas
  * l'entrée, ne touche à rien d'autre (pas de cache, pas de projet courant).

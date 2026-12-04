@@ -6,7 +6,7 @@ import {
     createEmptyActionData,
     assurerLigneDeSaisie,
     compacterActionData,
-    memesMatrices,
+    preparerProjetEnregistre,
     buildDiagramFromGroups,
     createEmptyPF,
     ensurePFIntegrity,
@@ -647,14 +647,7 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
         groups,
         cycleLength,
         conflictMatrix,
-        pfTabs: pfTabs.map(pf => ({
-            ...pf,
-            data: compacterActionData(pf.data),
-            // Matrice identique à celle du projet : null plutôt qu'une copie.
-            // Le lecteur comble une matrice absente avec celle du projet, et
-            // les versions antérieures faisaient déjà de même.
-            ...(memesMatrices(pf.conflictMatrix, conflictMatrix) ? { conflictMatrix: null } : {}),
-        })),
+        pfTabs: pfTabs.map(pf => ({ ...pf, data: compacterActionData(pf.data) })),
         activePFId,
         intersectionImage,
         intersectionArrows,
@@ -837,13 +830,13 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
         // seule source de vérité, partagée avec l'autosave et l'export fichier :
         // aucun champ ne peut être oublié ici sans l'être partout.
         const nowIso = new Date().toISOString();
-        const projectData = {
+        const projectData = preparerProjetEnregistre({
             ...getFullStateRef.current(),
             ...noms,
             projectProperties: { ...projectProperties, dateModification: nowIso },
             savedAt: nowIso
             // Note: simulation state is NOT saved with project (per user request)
-        };
+        });
         // Mettre à jour la date de modification dans l'état
         setProjectProperties(prev => ({ ...prev, dateModification: new Date().toISOString() }));
 
@@ -1166,10 +1159,10 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
                 // Même payload canonique que la sauvegarde explicite et l'export
                 // fichier (getFullState) : garantit qu'un aller-retour par le
                 // cache ne perd aucun champ.
-                const projectData = {
+                const projectData = preparerProjetEnregistre({
                     ...getFullStateRef.current(),
                     savedAt: new Date().toISOString()
-                };
+                });
                 const jsonData = JSON.stringify(projectData);
 
                 // Faire de la place AVANT d'écrire : la sauvegarde explicite le
