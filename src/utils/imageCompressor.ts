@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 /**
  * Compression des images de fond de carrefour à l'import.
  *
@@ -26,8 +27,8 @@ export function dataUrlBytes(dataUrl: unknown): number {
 
 /** Formate un nombre d'octets en Ko ou Mo lisible. */
 export function formatBytes(bytes: number): string {
-    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
-    return `${Math.round(bytes / 1024)} Ko`;
+    if (bytes >= 1024 * 1024) return t('{n} Mo', { n: (bytes / (1024 * 1024)).toFixed(1) });
+    return t('{n} Ko', { n: Math.round(bytes / 1024) });
 }
 
 export interface CompressedImage {

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import usePopupWindow from './usePopupWindow';
+import { t } from '../i18n';
 
 /**
  * Gère l'état et la fenêtre popup des Remarques flottantes du plan de feu.
@@ -16,7 +17,7 @@ const useFloatingRemarks = (activePFName = '') => {
     }, [showFloatingRemarks]);
 
     const pf = activePFName.trim();
-    const popupTitle = pf ? `Remarques du diagramme — ${pf}` : 'Remarques du diagramme';
+    const popupTitle = pf ? t('Remarques du diagramme — {pf}', { pf }) : t('Remarques du diagramme');
 
     const remarquesPopup = usePopupWindow({
         geometryKey: 'remarques',

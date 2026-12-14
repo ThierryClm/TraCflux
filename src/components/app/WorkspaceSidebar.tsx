@@ -15,6 +15,7 @@ import type { ConflictInfo, HoveredConflict } from '../ConflictList';
 import type { ProjectProperties } from '../PropertiesPanel';
 import { LARGEUR_CONFIGURATION } from '../../hooks/useUILayout';
 import { MentionVerrou, ZoneVerrouSaisie } from '../../utils/verrouSaisie';
+import { t } from '../../i18n';
 
 type ActiveTab = 'properties' | 'config' | 'detecteurs' | 'matrix' | 'traffic';
 type GroupUpdates = Omit<Partial<Groupe>, 'durations'> & {
@@ -240,8 +241,8 @@ export default function WorkspaceSidebar({ model }: WorkspaceSidebarProps) {
                     {phasageBulleEnabled ? (
                         <ZoneVerrouSaisie section="phasages"><div className="phasage-bulle-sidebar">
                             <div className="sidebar-header">
-                                <h3>Groupe de feux <MentionVerrou section="phasages" /></h3>
-                                <p className="sidebar-subtitle">Sélectionnez les groupes à afficher</p>
+                                <h3>{t('Groupe de feux')} <MentionVerrou section="phasages" /></h3>
+                                <p className="sidebar-subtitle">{t('Sélectionnez les groupes à afficher')}</p>
                             </div>
                             <div className="phasage-group-list">
                                 {groups.map(g => {
@@ -264,7 +265,7 @@ export default function WorkspaceSidebar({ model }: WorkspaceSidebarProps) {
                                             <span className="phasage-group-name">{g.name || '-'}</span>
                                             <span className="phasage-group-courant">{g.courant || '-'}</span>
                                             {!hasArrow && (
-                                                <span className="phasage-no-arrow-hint" title={tip("Aucune flèche définie pour ce groupe")}>∅</span>
+                                                <span className="phasage-no-arrow-hint" title={tip(t("Aucune flèche définie pour ce groupe"))}>∅</span>
                                             )}
                                         </label>
                                     );
@@ -278,13 +279,13 @@ export default function WorkspaceSidebar({ model }: WorkspaceSidebarProps) {
                                         setPhasageBulleVisibleGroups(allArrowGroups);
                                     }}
                                 >
-                                    Tout cocher
+                                    {t('Tout cocher')}
                                 </button>
                                 <button
                                     className="phasage-btn-deselect-all"
                                     onClick={() => setPhasageBulleVisibleGroups(new Set())}
                                 >
-                                    Tout décocher
+                                    {t('Tout décocher')}
                                 </button>
                             </div>
                         </div></ZoneVerrouSaisie>
@@ -351,7 +352,7 @@ export default function WorkspaceSidebar({ model }: WorkspaceSidebarProps) {
                                         setSidebarWidth(450);
                                     }}
                                 >
-                                    Propriétés
+                                    {t('Propriétés')}
                                 </button>
                                 <button
                                     className={`tab-btn ${activeTab === 'config' ? 'active' : ''}`}
@@ -360,9 +361,9 @@ export default function WorkspaceSidebar({ model }: WorkspaceSidebarProps) {
                                         setSidebarWidth(LARGEUR_CONFIGURATION);
                                     }}
                                 >
-                                    Formulaire
+                                    {t('Formulaire')}
                                     {groups.length > 0 && groups.every(g => !g.type) && (
-                                        <span className="tab-warning-icon" title={tipConfig("Formulaire non renseigné")} role="img" aria-label="Formulaire non renseigné"> ⚠</span>
+                                        <span className="tab-warning-icon" title={tipConfig(t("Formulaire non renseigné"))} role="img" aria-label={t("Formulaire non renseigné")}> ⚠</span>
                                     )}
                                 </button>
                                 {detecteurModule && (
@@ -373,7 +374,7 @@ export default function WorkspaceSidebar({ model }: WorkspaceSidebarProps) {
                                             setSidebarWidth(560);
                                         }}
                                     >
-                                        Détecteurs
+                                        {t('Détecteurs')}
                                     </button>
                                 )}
                                 <button
@@ -389,7 +390,7 @@ export default function WorkspaceSidebar({ model }: WorkspaceSidebarProps) {
                                         setSidebarWidth(Math.min(1200, Math.max(300, matrixWidth)));
                                     }}
                                 >
-                                    Matrice
+                                    {t('Matrice')}
                                 </button>
                                 <button
                                     className={`tab-btn ${activeTab === 'traffic' ? 'active' : ''}`}
@@ -400,7 +401,7 @@ export default function WorkspaceSidebar({ model }: WorkspaceSidebarProps) {
                                         setSidebarWidth(520);
                                     }}
                                 >
-                                    Trafic
+                                    {t('Trafic')}
                                 </button>
                             </div>
 
@@ -539,22 +540,22 @@ export default function WorkspaceSidebar({ model }: WorkspaceSidebarProps) {
                             {/* Répertoires mémorisés */}
                             {(recentOpenDirs.length > 0 || recentSaveDirs.length > 0) && (
                                 <div className="directories-info">
-                                    <h4>Répertoires mémorisés</h4>
+                                    <h4>{t('Répertoires mémorisés')}</h4>
                                     {recentOpenDirs.length > 0 && (
                                         <div className="dir-row">
-                                            <span className="dir-label">Ouvrir:</span>
+                                            <span className="dir-label">{t('Ouvrir:')}</span>
                                             <span className="dir-value" title={tip(recentOpenDirs[0].name)}>{recentOpenDirs[0].name}</span>
                                         </div>
                                     )}
                                     {recentSaveDirs.length > 0 && (
                                         <div className="dir-row">
-                                            <span className="dir-label">Enregistrer:</span>
+                                            <span className="dir-label">{t('Enregistrer:')}</span>
                                             <span className="dir-value" title={tip(recentSaveDirs[0].name)}>{recentSaveDirs[0].name}</span>
                                         </div>
                                     )}
                                     {recentImportDirs.length > 0 && (
                                         <div className="dir-row">
-                                            <span className="dir-label">Importer:</span>
+                                            <span className="dir-label">{t('Importer:')}</span>
                                             <span className="dir-value" title={tip(recentImportDirs[0].name)}>{recentImportDirs[0].name}</span>
                                         </div>
                                     )}

@@ -5,7 +5,8 @@ import type { PermissionFlag } from '../hooks/useAuth';
 import type { ModeAffichage } from '../utils/modeAffichage';
 import type { PrefsInfobulles } from '../hooks/usePreferencesEspaceTravail';
 import { SECTIONS_VERROU, usePrefsVerrou } from '../utils/verrouSaisie';
-import { definirOuvertureMenu, libelleMenu, trouverEntreeMenu } from '../utils/renvoiMenu';
+import { definirOuvertureMenu, memeLibelle, trouverEntreeMenu } from '../utils/renvoiMenu';
+import { t } from '../i18n';
 import { toast } from '../utils/toast';
 import './MenuBar.css';
 import LanguageSwitch from './LanguageSwitch';
@@ -47,7 +48,7 @@ interface Menu {
 
 /** Où conduit un chemin de l'aide : sous-menus à déplier et entrée à signaler. */
 const resoudreCheminMenu = (menus: Record<string, Menu>, [tete, ...suite]: string[]) => {
-    const trouve = Object.entries(menus).find(([, menu]) => libelleMenu(menu.label) === libelleMenu(tete));
+    const trouve = Object.entries(menus).find(([, menu]) => memeLibelle(menu.label, tete));
     if (!trouve) return null;
     const [cle, menu] = trouve;
     const sousMenus: string[] = [];
@@ -240,11 +241,11 @@ const MenuBar = ({
     useEffect(() => {
         if (!repere) return;
         const entrees = menuRef.current?.querySelectorAll<HTMLElement>('.menu-item') ?? [];
-        const entree = [...entrees].reverse().find(el => libelleMenu(el.textContent ?? '') === libelleMenu(repere.libelle));
+        const entree = [...entrees].reverse().find(el => memeLibelle(el.textContent ?? '', repere.libelle));
         entree?.classList.add('menu-repere');
         entree?.scrollIntoView?.({ block: 'nearest' });
-        const t = setTimeout(() => entree?.classList.remove('menu-repere'), 2500);
-        return () => { clearTimeout(t); entree?.classList.remove('menu-repere'); };
+        const minuteur = setTimeout(() => entree?.classList.remove('menu-repere'), 2500);
+        return () => { clearTimeout(minuteur); entree?.classList.remove('menu-repere'); };
     }, [repere]);
 
     // Close menu when clicking outside
@@ -294,10 +295,10 @@ const MenuBar = ({
 
     // Build recent open directories submenu
     const recentOpenDirsSubmenu: ElementMenu[] = [
-        { label: 'Parcourir...', action: 'open' },
+        { label: t('Parcourir...'), action: 'open' },
         ...(recentOpenDirs.length > 0 ? [
             { type: 'separator' },
-            { label: 'Répertoires récents', type: 'header' },
+            { label: t('Répertoires récents'), type: 'header' },
             ...recentOpenDirs.map((dir, idx) => ({
                 label: dir.name,
                 action: `openFromRecentDir:${idx}`
@@ -309,10 +310,10 @@ const MenuBar = ({
 
     // Build recent save directories submenu
     const recentSaveDirsSubmenu: ElementMenu[] = [
-        { label: 'Parcourir...', action: 'save' },
+        { label: t('Parcourir...'), action: 'save' },
         ...(recentSaveDirs.length > 0 ? [
             { type: 'separator' },
-            { label: 'Répertoires récents', type: 'header' },
+            { label: t('Répertoires récents'), type: 'header' },
             ...recentSaveDirs.map((dir, idx) => ({
                 label: dir.name,
                 action: `saveToRecentDir:${idx}`
@@ -330,162 +331,162 @@ const MenuBar = ({
         return plans.flatMap(plan => plan.scenarios.map(nom => ({
             label: plusieursPlans ? `${plan.nom} — ${nom}` : nom,
             action: `scenario:${plan.id}:${nom}`,
-            title: `Ouvrir « ${nom} » dans le plan de feu ${plan.nom} et rendre ce plan actif`
+            title: t('Ouvrir « {nom} » dans le plan de feu {plan} et rendre ce plan actif', { nom, plan: plan.nom })
         })));
     }, [scenariosPlans]);
 
     const menus: Record<string, Menu> = {
         fichier: {
-            label: 'Fichier',
+            label: t('Fichier'),
             items: [
                 // Grisé seulement si un projet est ouvert et non modifié.
                 // Sur l'écran d'accueil (aucun projet), l'entrée reste active
                 // pour permettre de démarrer un projet.
-                { label: 'Nouveau projet', action: 'new', disabled: hasActiveProject && !layoutOptions.projectModified },
+                { label: t('Nouveau projet'), action: 'new', disabled: hasActiveProject && !layoutOptions.projectModified },
                 ...(recentOpenDirs.length > 0 ? [{
-                    label: 'Ouvrir un projet...',
+                    label: t('Ouvrir un projet...'),
                     type: 'submenu',
                     submenuId: 'openRecent',
                     submenu: recentOpenDirsSubmenu
-                }] : [{ label: 'Ouvrir un projet...', action: 'open' }]),
-                { label: 'Restaurer un projet récent...', action: 'openLocalStorage' },
+                }] : [{ label: t('Ouvrir un projet...'), action: 'open' }]),
+                { label: t('Restaurer un projet récent...'), action: 'openLocalStorage' },
                 ...(recentSaveDirs.length > 0 ? [{
-                    label: 'Sauvegarder...',
+                    label: t('Sauvegarder...'),
                     type: 'submenu',
                     submenuId: 'saveRecent',
                     submenu: recentSaveDirsSubmenu,
                     disabled: !hasPermission('canSave') || !hasActiveProject || layoutOptions.isExampleProject || layoutOptions.dossierReadOnly,
-                    title: layoutOptions.dossierReadOnly ? 'Dossier en lecture seule : non enregistrable' : (layoutOptions.isExampleProject ? 'Projet exemple : non enregistrable' : (!hasActiveProject ? 'Aucun projet ouvert' : ''))
+                    title: layoutOptions.dossierReadOnly ? t('Dossier en lecture seule : non enregistrable') : (layoutOptions.isExampleProject ? t('Projet exemple : non enregistrable') : (!hasActiveProject ? t('Aucun projet ouvert') : ''))
                 }] : [{
-                    label: 'Sauvegarder',
+                    label: t('Sauvegarder'),
                     action: 'save',
                     disabled: !hasPermission('canSave') || !hasActiveProject || layoutOptions.isExampleProject || layoutOptions.dossierReadOnly,
-                    title: layoutOptions.dossierReadOnly ? 'Dossier en lecture seule : non enregistrable' : (layoutOptions.isExampleProject ? 'Projet exemple : non enregistrable' : (!hasActiveProject ? 'Aucun projet ouvert' : ''))
+                    title: layoutOptions.dossierReadOnly ? t('Dossier en lecture seule : non enregistrable') : (layoutOptions.isExampleProject ? t('Projet exemple : non enregistrable') : (!hasActiveProject ? t('Aucun projet ouvert') : ''))
                 }]),
                 { type: 'separator' },
                 {
-                    label: 'Importer',
+                    label: t('Importer'),
                     type: 'submenu',
                     submenuId: 'importer',
                     submenu: [
                         {
-                            label: 'Projet TraCflux externe...',
+                            label: t('Projet TraCflux externe...'),
                             action: 'importProjectPf',
                             disabled: !hasActiveProject,
-                            title: !hasActiveProject ? 'Aucun projet ouvert' : 'Ajouter les plans de feux d\'un autre projet TraCflux (même carrefour) pour comparer. Ils sont renommés « _ext ».'
+                            title: !hasActiveProject ? t('Aucun projet ouvert') : t('Ajouter les plans de feux d\'un autre projet TraCflux (même carrefour) pour comparer. Ils sont renommés « _ext ».')
                         },
                         {
-                            label: 'Projet DiagFeux (.dfe)... (ébauche)',
+                            label: t('Projet DiagFeux (.dfe)... (ébauche)'),
                             action: 'importDiagfeux',
-                            title: 'Importer le plan de feux d\'un projet DiagFeux (CEREMA). Fichier .dfe (contenu XML ouvert). La géométrie n\'est pas reprise. Fonction en cours de développement : jamais confrontée à un fichier réel, le résultat demande vérification.'
+                            title: t('Importer le plan de feux d\'un projet DiagFeux (CEREMA). Fichier .dfe (contenu XML ouvert). La géométrie n\'est pas reprise. Fonction en cours de développement : jamais confrontée à un fichier réel, le résultat demande vérification.')
                         },
                         {
-                            label: 'Projet Excel...',
+                            label: t('Projet Excel...'),
                             action: 'import',
                             disabled: !hasPermission('canImportExcel') || !excelImportEnabled,
-                            title: !excelImportEnabled ? 'Fonctionnalité envisageable selon modèle — non opérationnelle dans cette version' : 'Importation sur mesure pour une collectivité.'
+                            title: !excelImportEnabled ? t('Fonctionnalité envisageable selon modèle — non opérationnelle dans cette version') : t('Importation sur mesure pour une collectivité.')
                         },
                         {
-                            label: 'Fichier contrôleur...',
+                            label: t('Fichier contrôleur...'),
                             disabled: true,
-                            title: 'À venir : import d\'un fichier de programmation de contrôleur de carrefour. Évolution prévue pour l\'interopérabilité — non opérationnelle dans cette version.'
+                            title: t('À venir : import d\'un fichier de programmation de contrôleur de carrefour. Évolution prévue pour l\'interopérabilité — non opérationnelle dans cette version.')
                         }
                     ]
                 },
                 {
-                    label: 'Exporter',
+                    label: t('Exporter'),
                     type: 'submenu',
                     submenuId: 'exporter',
                     disabled: !hasActiveProject,
                     submenu: [
                         {
-                            label: 'Projet TraCflux...',
+                            label: t('Projet TraCflux...'),
                             action: 'exportPfSubset',
-                            title: 'Exporter une copie du projet ne contenant que les plans de feux sélectionnés. Le projet courant n\'est pas modifié.'
+                            title: t('Exporter une copie du projet ne contenant que les plans de feux sélectionnés. Le projet courant n\'est pas modifié.')
                         },
                         {
-                            label: 'Projet DiagFeux (.dfe)...',
+                            label: t('Projet DiagFeux (.dfe)...'),
                             action: 'exportDiagfeux',
                             disabled: true,
-                            title: 'À venir : export au format DiagFeux. Nécessite de reconstruire un modèle par phases (2 à 3 phases) depuis le modèle par groupes de TraCflux, plus général — chantier dédié, après validation de l\'import sur un fichier réel.'
+                            title: t('À venir : export au format DiagFeux. Nécessite de reconstruire un modèle par phases (2 à 3 phases) depuis le modèle par groupes de TraCflux, plus général — chantier dédié, après validation de l\'import sur un fichier réel.')
                         }
                     ]
                 },
-                { label: 'Liens externes...', action: 'externalLinks', disabled: !hasActiveProject, title: !hasActiveProject ? 'Aucun projet ouvert' : '' },
+                { label: t('Liens externes...'), action: 'externalLinks', disabled: !hasActiveProject, title: !hasActiveProject ? t('Aucun projet ouvert') : '' },
                 { type: 'separator' },
-                { label: 'Imprimer le projet...', action: 'printDossier', disabled: !hasActiveProject, title: !hasActiveProject ? 'Aucun projet ouvert' : '' },
+                { label: t('Imprimer le projet...'), action: 'printDossier', disabled: !hasActiveProject, title: !hasActiveProject ? t('Aucun projet ouvert') : '' },
                 {
-                    label: 'Exporter en PNG',
+                    label: t('Exporter en PNG'),
                     disabled: !hasActiveProject,
-                    title: !hasActiveProject ? 'Aucun projet ouvert' : '',
+                    title: !hasActiveProject ? t('Aucun projet ouvert') : '',
                     type: 'submenu',
                     submenuId: 'exportPng',
                     submenu: ((): ElementMenu[] => {
                         const inEditMode = !layoutOptions.phasageBulleEnabled && !layoutOptions.simulationEnabled;
                         return [
                             {
-                                label: 'Formulaire',
+                                label: t('Formulaire'),
                                 action: 'exportPngFormulaire',
                                 disabled: layoutOptions.activeTab !== 'config',
-                                title: layoutOptions.activeTab !== 'config' ? 'Activez l\'onglet Configuration pour rendre cet export disponible' : ''
+                                title: layoutOptions.activeTab !== 'config' ? t('Activez l\'onglet Configuration pour rendre cet export disponible') : ''
                             },
                             {
-                                label: 'Diagramme',
+                                label: t('Diagramme'),
                                 action: 'exportPngDiagramme',
                                 disabled: !inEditMode,
-                                title: !inEditMode ? 'Désactivez le mode Phasage bulle / Simulation pour afficher le diagramme' : ''
+                                title: !inEditMode ? t('Désactivez le mode Phasage bulle / Simulation pour afficher le diagramme') : ''
                             },
                             {
-                                label: 'Matrice interverts',
+                                label: t('Matrice interverts'),
                                 action: 'exportPngMatrice',
                                 disabled: layoutOptions.activeTab !== 'matrix',
-                                title: layoutOptions.activeTab !== 'matrix' ? 'Activez l\'onglet Matrice pour rendre cet export disponible' : ''
+                                title: layoutOptions.activeTab !== 'matrix' ? t('Activez l\'onglet Matrice pour rendre cet export disponible') : ''
                             },
                             {
-                                label: 'Conditions de micro-régulation',
+                                label: t('Conditions de micro-régulation'),
                                 action: 'exportPngMicroRegulation',
                                 disabled: !inEditMode,
-                                title: !inEditMode ? 'Désactivez le mode Phasage bulle / Simulation pour afficher la table' : ''
+                                title: !inEditMode ? t('Désactivez le mode Phasage bulle / Simulation pour afficher la table') : ''
                             },
                             {
-                                label: 'Image du carrefour',
+                                label: t('Image du carrefour'),
                                 action: 'exportPngImageCarrefour',
                                 disabled: !layoutOptions.simulationEnabled,
-                                title: !layoutOptions.simulationEnabled ? 'Activez le mode Simulation pour afficher l\'image' : ''
+                                title: !layoutOptions.simulationEnabled ? t('Activez le mode Simulation pour afficher l\'image') : ''
                             },
                             {
-                                label: 'Capacité utilisée',
+                                label: t('Capacité utilisée'),
                                 action: 'exportPngCapaciteUtilisee',
                                 disabled: layoutOptions.activeTab !== 'traffic',
-                                title: layoutOptions.activeTab !== 'traffic' ? 'Activez l\'onglet Trafic pour rendre cet export disponible' : ''
+                                title: layoutOptions.activeTab !== 'traffic' ? t('Activez l\'onglet Trafic pour rendre cet export disponible') : ''
                             },
                             {
-                                label: 'Phasage bulle',
+                                label: t('Phasage bulle'),
                                 action: 'exportPngPhasageBulle',
                                 disabled: !layoutOptions.phasageBulleEnabled,
-                                title: !layoutOptions.phasageBulleEnabled ? 'Activez le mode Phasage bulle pour rendre cet export disponible' : ''
+                                title: !layoutOptions.phasageBulleEnabled ? t('Activez le mode Phasage bulle pour rendre cet export disponible') : ''
                             }
                         ];
                     })()
                 },
                 { type: 'separator' },
-                { label: 'Fermer', action: 'close' }
+                { label: t('Fermer'), action: 'close' }
             ]
         },
         miseEnPage: {
-            label: 'Mise en page',
+            label: t('Mise en page'),
             disabled: !hasActiveProject,
             items: [
                 {
                     // Masque d'un coup les éléments de confort (commentaires,
                     // remarques, réserve, noms GF, détecteurs, conditions micro,
                     // variables) sans rien changer aux données.
-                    label: 'Mode essentiel',
+                    label: t('Mode essentiel'),
                     action: 'toggleModeEssentiel',
                     toggle: true,
                     checked: !!layoutOptions.modeEssentiel,
                     keepSubmenuOpen: true,
-                    title: 'Allège la fenêtre de travail : masque commentaires, remarques, réserve de capacité, noms GF sur la matrice et le diagramme, détecteurs, conditions micro et variables.'
+                    title: t('Allège la fenêtre de travail : masque commentaires, remarques, réserve de capacité, noms GF sur la matrice et le diagramme, détecteurs, conditions micro et variables.')
                 },
                 { type: 'separator' },
                 /* Trois groupes, un par partie de la fenêtre : configuration
@@ -493,314 +494,314 @@ const MenuBar = ({
                    GFx », qui ne vaut que pour lui — l'ancien sous-menu à trois
                    sections obligeait à choisir section par section. */
                 {
-                    label: 'Configuration',
+                    label: t('Configuration'),
                     type: 'submenu',
                     submenuId: 'configuration',
                     submenu: [
-                        { label: 'Affichage', action: 'toggleParameters', checked: layoutOptions.showParameters, keepSubmenuOpen: true },
-                        { label: 'Nom des GFx', action: 'toggleGroupNamesForm', checked: layoutOptions.showGroupNamesForm, keepSubmenuOpen: true },
+                        { label: t('Affichage'), action: 'toggleParameters', checked: layoutOptions.showParameters, keepSubmenuOpen: true },
+                        { label: t('Nom des GFx'), action: 'toggleGroupNamesForm', checked: layoutOptions.showGroupNamesForm, keepSubmenuOpen: true },
                         ...(layoutOptions.modeEssentiel ? [] : [
-                            { label: 'Réserve de capacité', action: 'toggleCapacityReserve', checked: layoutOptions.showCapacityReserve, keepSubmenuOpen: true },
-                            { label: 'Détecteur', action: 'toggleDetecteurModule', checked: layoutOptions.detecteurModule, keepSubmenuOpen: true }
+                            { label: t('Réserve de capacité'), action: 'toggleCapacityReserve', checked: layoutOptions.showCapacityReserve, keepSubmenuOpen: true },
+                            { label: t('Détecteur'), action: 'toggleDetecteurModule', checked: layoutOptions.detecteurModule, keepSubmenuOpen: true }
                         ])
                     ]
                 },
                 {
-                    label: 'Diagramme',
+                    label: t('Diagramme'),
                     type: 'submenu',
                     submenuId: 'diagramme',
                     submenu: [
                         ...(layoutOptions.modeEssentiel ? [] : [
-                        { label: 'Nom des GFx', action: 'toggleGroupNamesDiagram', checked: layoutOptions.showGroupNamesDiagram, keepSubmenuOpen: true },
+                        { label: t('Nom des GFx'), action: 'toggleGroupNamesDiagram', checked: layoutOptions.showGroupNamesDiagram, keepSubmenuOpen: true },
                         {
-                            label: 'Commentaires',
+                            label: t('Commentaires'),
                             type: 'submenu',
                             submenuId: 'commentaires',
                             submenu: [
-                                { label: 'Afficher', action: 'commentsShow', checked: layoutOptions.commentsMode === 'afficher', keepSubmenuOpen: true },
-                                { label: 'Masquer', action: 'commentsHide', checked: layoutOptions.commentsMode === 'masquer', keepSubmenuOpen: true },
-                                { label: 'Automatique (plans qui en ont)', action: 'commentsAuto', checked: layoutOptions.commentsMode === 'auto', keepSubmenuOpen: true }
+                                { label: t('Afficher'), action: 'commentsShow', checked: layoutOptions.commentsMode === 'afficher', keepSubmenuOpen: true },
+                                { label: t('Masquer'), action: 'commentsHide', checked: layoutOptions.commentsMode === 'masquer', keepSubmenuOpen: true },
+                                { label: t('Automatique (plans qui en ont)'), action: 'commentsAuto', checked: layoutOptions.commentsMode === 'auto', keepSubmenuOpen: true }
                             ]
                         },
                         {
-                            label: 'Remarques',
+                            label: t('Remarques'),
                             type: 'submenu',
                             submenuId: 'remarques',
                             submenu: [
-                                { label: 'Afficher', action: 'remarksShow', checked: layoutOptions.remarksMode === 'afficher', keepSubmenuOpen: true },
-                                { label: 'Masquer', action: 'remarksHide', checked: layoutOptions.remarksMode === 'masquer', keepSubmenuOpen: true },
-                                { label: 'Automatique (plans qui en ont)', action: 'remarksAuto', checked: layoutOptions.remarksMode === 'auto', keepSubmenuOpen: true }
+                                { label: t('Afficher'), action: 'remarksShow', checked: layoutOptions.remarksMode === 'afficher', keepSubmenuOpen: true },
+                                { label: t('Masquer'), action: 'remarksHide', checked: layoutOptions.remarksMode === 'masquer', keepSubmenuOpen: true },
+                                { label: t('Automatique (plans qui en ont)'), action: 'remarksAuto', checked: layoutOptions.remarksMode === 'auto', keepSubmenuOpen: true }
                             ]
                         },
                         {
-                            label: 'Description des conditions micro',
+                            label: t('Description des conditions micro'),
                             type: 'submenu',
                             submenuId: 'descriptionConditions',
                             submenu: [
-                                { label: 'Afficher', action: 'descriptionShow', checked: layoutOptions.descriptionMode === 'afficher', keepSubmenuOpen: true },
-                                { label: 'Masquer', action: 'descriptionHide', checked: layoutOptions.descriptionMode === 'masquer', keepSubmenuOpen: true },
-                                { label: 'Automatique (plans qui en ont)', action: 'descriptionAuto', checked: layoutOptions.descriptionMode === 'auto', keepSubmenuOpen: true }
+                                { label: t('Afficher'), action: 'descriptionShow', checked: layoutOptions.descriptionMode === 'afficher', keepSubmenuOpen: true },
+                                { label: t('Masquer'), action: 'descriptionHide', checked: layoutOptions.descriptionMode === 'masquer', keepSubmenuOpen: true },
+                                { label: t('Automatique (plans qui en ont)'), action: 'descriptionAuto', checked: layoutOptions.descriptionMode === 'auto', keepSubmenuOpen: true }
                             ]
                         }
                         ]),
                         {
-                            label: 'Dilatation (zoom)',
+                            label: t('Dilatation (zoom)'),
                             type: 'submenu',
                             submenuId: 'dilatation',
                             submenu: [
-                                { type: 'slider', label: 'Zoom', min: 4, max: 20, value: pixelsPerSecond, unit: 'px/s', sliderId: 'pixelsPerSecond' }
+                                { type: 'slider', label: t('Zoom'), min: 4, max: 20, value: pixelsPerSecond, unit: 'px/s', sliderId: 'pixelsPerSecond' }
                             ]
                         }
                     ]
                 },
                 ...(layoutOptions.modeEssentiel ? [] : [{
-                    label: 'Matrice',
+                    label: t('Matrice'),
                     type: 'submenu',
                     submenuId: 'matrice',
                     submenu: [
-                        { label: 'Nom des GFx', action: 'toggleGroupNamesMatrix', checked: layoutOptions.showGroupNamesMatrix, keepSubmenuOpen: true }
+                        { label: t('Nom des GFx'), action: 'toggleGroupNamesMatrix', checked: layoutOptions.showGroupNamesMatrix, keepSubmenuOpen: true }
                     ]
                 }]),
                 { type: 'separator' },
                 {
-                    label: 'Détachement',
+                    label: t('Détachement'),
                     type: 'submenu',
                     submenuId: 'detachement',
                     submenu: [
-                        { label: 'Propriétés', action: 'toggleFloatingProperties', checked: layoutOptions.showFloatingProperties, keepSubmenuOpen: true },
-                        { label: 'Formulaire', action: 'toggleFloatingForm', checked: layoutOptions.showFloatingForm, keepSubmenuOpen: true },
+                        { label: t('Propriétés'), action: 'toggleFloatingProperties', checked: layoutOptions.showFloatingProperties, keepSubmenuOpen: true },
+                        { label: t('Formulaire'), action: 'toggleFloatingForm', checked: layoutOptions.showFloatingForm, keepSubmenuOpen: true },
                         ...(layoutOptions.modeEssentiel ? [] : [
-                            { label: 'Détecteurs', action: 'toggleFloatingDetecteurs', checked: layoutOptions.showFloatingDetecteurs, disabled: !layoutOptions.detecteurModule, keepSubmenuOpen: true }
+                            { label: t('Détecteurs'), action: 'toggleFloatingDetecteurs', checked: layoutOptions.showFloatingDetecteurs, disabled: !layoutOptions.detecteurModule, keepSubmenuOpen: true }
                         ]),
-                        { label: 'Matrice interverts', action: 'toggleFloatingMatrix', checked: layoutOptions.showFloatingMatrix, keepSubmenuOpen: true },
-                        { label: 'Conflits', action: 'toggleFloatingConflicts', checked: layoutOptions.showFloatingConflicts, keepSubmenuOpen: true },
-                        { label: 'Données trafic', action: 'toggleFloatingTraffic', checked: layoutOptions.showFloatingTraffic, keepSubmenuOpen: true },
+                        { label: t('Matrice interverts'), action: 'toggleFloatingMatrix', checked: layoutOptions.showFloatingMatrix, keepSubmenuOpen: true },
+                        { label: t('Conflits'), action: 'toggleFloatingConflicts', checked: layoutOptions.showFloatingConflicts, keepSubmenuOpen: true },
+                        { label: t('Données trafic'), action: 'toggleFloatingTraffic', checked: layoutOptions.showFloatingTraffic, keepSubmenuOpen: true },
                         ...(layoutOptions.modeEssentiel ? [] : [
-                            { label: 'Réserve de capacité', action: 'toggleFloatingDiagnostic', checked: layoutOptions.showFloatingDiagnostic, keepSubmenuOpen: true }
+                            { label: t('Réserve de capacité'), action: 'toggleFloatingDiagnostic', checked: layoutOptions.showFloatingDiagnostic, keepSubmenuOpen: true }
                         ]),
-                        { label: 'Diagramme (miroir lecture seule)', action: 'toggleFloatingDiagram', checked: layoutOptions.showFloatingDiagram, keepSubmenuOpen: true },
+                        { label: t('Diagramme (miroir lecture seule)'), action: 'toggleFloatingDiagram', checked: layoutOptions.showFloatingDiagram, keepSubmenuOpen: true },
                         ...(layoutOptions.modeEssentiel ? [] : [
-                            { label: 'Conditions de micro-régulation', action: 'toggleFloatingConditions', checked: layoutOptions.showFloatingConditions, keepSubmenuOpen: true },
-                            { label: 'Variables micro', action: 'toggleFloatingVariables', checked: layoutOptions.showFloatingVariables, keepSubmenuOpen: true }
+                            { label: t('Conditions de micro-régulation'), action: 'toggleFloatingConditions', checked: layoutOptions.showFloatingConditions, keepSubmenuOpen: true },
+                            { label: t('Variables micro'), action: 'toggleFloatingVariables', checked: layoutOptions.showFloatingVariables, keepSubmenuOpen: true }
                         ]),
-                        { label: 'Légende', action: 'toggleLegend', checked: layoutOptions.showFloatingLegend, keepSubmenuOpen: true },
+                        { label: t('Légende'), action: 'toggleLegend', checked: layoutOptions.showFloatingLegend, keepSubmenuOpen: true },
                         ...(layoutOptions.modeEssentiel ? [] : [
-                            { label: 'Remarques du diagramme', action: 'toggleFloatingRemarks', checked: layoutOptions.showFloatingRemarks, disabled: !layoutOptions.showRemarks, keepSubmenuOpen: true }
+                            { label: t('Remarques du diagramme'), action: 'toggleFloatingRemarks', checked: layoutOptions.showFloatingRemarks, disabled: !layoutOptions.showRemarks, keepSubmenuOpen: true }
                         ]),
-                        { label: 'Image du carrefour', action: 'toggleFloatingImage', checked: layoutOptions.showFloatingImage, disabled: !layoutOptions.hasIntersectionImage, keepSubmenuOpen: true }
+                        { label: t('Image du carrefour'), action: 'toggleFloatingImage', checked: layoutOptions.showFloatingImage, disabled: !layoutOptions.hasIntersectionImage, keepSubmenuOpen: true }
                     ]
                 },
                 { type: 'separator' },
                 {
-                    label: 'Options de contraste',
+                    label: t('Options de contraste'),
                     type: 'submenu',
                     submenuId: 'contraste',
                     submenu: [
-                        { label: 'Blanc sur fond noir', action: 'themeDark', themeId: 'dark', keepSubmenuOpen: true },
-                        { label: 'Noir sur fond blanc', action: 'themeLight', themeId: 'light', keepSubmenuOpen: true },
-                        { label: 'Haut contraste', action: 'themeHighContrast', themeId: 'high-contrast', keepSubmenuOpen: true },
-                        { label: 'Contraste ambre', action: 'themeAmber', themeId: 'amber', keepSubmenuOpen: true },
-                        { label: 'Daltonien', action: 'themeDaltonian', themeId: 'daltonian', keepSubmenuOpen: true },
-                        { label: 'Sépia', action: 'themeSepia', themeId: 'sepia', keepSubmenuOpen: true },
-                        { label: 'Bleu nuit', action: 'themeBlueNight', themeId: 'blue-night', keepSubmenuOpen: true }
+                        { label: t('Blanc sur fond noir'), action: 'themeDark', themeId: 'dark', keepSubmenuOpen: true },
+                        { label: t('Noir sur fond blanc'), action: 'themeLight', themeId: 'light', keepSubmenuOpen: true },
+                        { label: t('Haut contraste'), action: 'themeHighContrast', themeId: 'high-contrast', keepSubmenuOpen: true },
+                        { label: t('Contraste ambre'), action: 'themeAmber', themeId: 'amber', keepSubmenuOpen: true },
+                        { label: t('Daltonien'), action: 'themeDaltonian', themeId: 'daltonian', keepSubmenuOpen: true },
+                        { label: t('Sépia'), action: 'themeSepia', themeId: 'sepia', keepSubmenuOpen: true },
+                        { label: t('Bleu nuit'), action: 'themeBlueNight', themeId: 'blue-night', keepSubmenuOpen: true }
                     ]
                 },
                 {
                     // Utile surtout sur smartphone : toucher un champ ouvre le clavier.
-                    label: 'Verrouillage saisie...',
+                    label: t('Verrouillage saisie...'),
                     type: 'submenu',
                     submenuId: 'verrouSaisie',
                     submenu: [
-                        { label: toutVerrouille ? 'Tout déverrouiller' : 'Tout verrouiller', action: 'verrouSaisie:tout', keepSubmenuOpen: true },
+                        { label: toutVerrouille ? t('Tout déverrouiller') : t('Tout verrouiller'), action: 'verrouSaisie:tout', keepSubmenuOpen: true },
                         { type: 'separator' },
-                        { label: 'Propriétés',    action: 'verrouSaisie:proprietes',    checked: verrou.proprietes,    keepSubmenuOpen: true },
-                        { label: 'Formulaire',    action: 'verrouSaisie:configuration', checked: verrou.configuration, keepSubmenuOpen: true },
-                        { label: 'Détecteurs',    action: 'verrouSaisie:detecteurs',    checked: verrou.detecteurs,    keepSubmenuOpen: true },
-                        { label: 'Matrice',       action: 'verrouSaisie:matrice',       checked: verrou.matrice,       keepSubmenuOpen: true },
-                        { label: 'Trafic',        action: 'verrouSaisie:trafic',        checked: verrou.trafic,        keepSubmenuOpen: true },
-                        { label: 'Diagramme',     action: 'verrouSaisie:diagramme',     checked: verrou.diagramme,     keepSubmenuOpen: true },
-                        { label: 'Conditions de micro-régulation', action: 'verrouSaisie:conditions', checked: verrou.conditions, keepSubmenuOpen: true },
-                        { label: 'Variables micro', action: 'verrouSaisie:variables', checked: verrou.variables, keepSubmenuOpen: true },
-                        { label: 'Image du carrefour', action: 'verrouSaisie:image', checked: verrou.image, keepSubmenuOpen: true },
-                        { label: 'Scénarios', action: 'verrouSaisie:scenarios', checked: verrou.scenarios, keepSubmenuOpen: true },
-                        { label: 'Phasages bulles', action: 'verrouSaisie:phasages', checked: verrou.phasages, keepSubmenuOpen: true }
+                        { label: t('Propriétés'),    action: 'verrouSaisie:proprietes',    checked: verrou.proprietes,    keepSubmenuOpen: true },
+                        { label: t('Formulaire'),    action: 'verrouSaisie:configuration', checked: verrou.configuration, keepSubmenuOpen: true },
+                        { label: t('Détecteurs'),    action: 'verrouSaisie:detecteurs',    checked: verrou.detecteurs,    keepSubmenuOpen: true },
+                        { label: t('Matrice'),       action: 'verrouSaisie:matrice',       checked: verrou.matrice,       keepSubmenuOpen: true },
+                        { label: t('Trafic'),        action: 'verrouSaisie:trafic',        checked: verrou.trafic,        keepSubmenuOpen: true },
+                        { label: t('Diagramme'),     action: 'verrouSaisie:diagramme',     checked: verrou.diagramme,     keepSubmenuOpen: true },
+                        { label: t('Conditions de micro-régulation'), action: 'verrouSaisie:conditions', checked: verrou.conditions, keepSubmenuOpen: true },
+                        { label: t('Variables micro'), action: 'verrouSaisie:variables', checked: verrou.variables, keepSubmenuOpen: true },
+                        { label: t('Image du carrefour'), action: 'verrouSaisie:image', checked: verrou.image, keepSubmenuOpen: true },
+                        { label: t('Scénarios'), action: 'verrouSaisie:scenarios', checked: verrou.scenarios, keepSubmenuOpen: true },
+                        { label: t('Phasages bulles'), action: 'verrouSaisie:phasages', checked: verrou.phasages, keepSubmenuOpen: true }
                     ]
                 },
                 {
-                    label: 'Infobulles',
+                    label: t('Infobulles'),
                     type: 'submenu',
                     submenuId: 'tooltips',
                     submenu: [
-                        { label: 'Menu', action: 'toggleTooltipsMenu', checked: layoutOptions.tooltipPrefs?.menu !== false, keepSubmenuOpen: true },
-                        { label: 'Page principale',                 action: 'toggleTooltipsMain',    checked: !!layoutOptions.tooltipPrefs?.main,    keepSubmenuOpen: true },
-                        { label: 'Configuration',                   action: 'toggleTooltipsConfig',  checked: !!layoutOptions.tooltipPrefs?.config,  keepSubmenuOpen: true },
-                        { label: 'Formulaire',                      action: 'toggleTooltipsForm',    checked: layoutOptions.tooltipPrefs?.form !== false, keepSubmenuOpen: true },
-                        { label: 'Diagramme',                       action: 'toggleTooltipsDiagram', checked: !!layoutOptions.tooltipPrefs?.diagram, keepSubmenuOpen: true },
-                        { label: 'Matrice',                         action: 'toggleTooltipsMatrix',  checked: !!layoutOptions.tooltipPrefs?.matrix,  keepSubmenuOpen: true },
-                        { label: 'Trafic',                          action: 'toggleTooltipsTraffic', checked: !!layoutOptions.tooltipPrefs?.traffic, keepSubmenuOpen: true },
-                        { label: 'Conditions de micro-régulation',  action: 'toggleTooltipsMicro',   checked: !!layoutOptions.tooltipPrefs?.micro,   keepSubmenuOpen: true },
-                        { label: 'Actions micro',                   action: 'toggleTooltipsActions', checked: !!layoutOptions.tooltipPrefs?.actions, keepSubmenuOpen: true },
-                        { label: 'Assistant conception',            action: 'toggleTooltipsAssistant', checked: !!layoutOptions.tooltipPrefs?.assistant, keepSubmenuOpen: true },
-                        { label: 'Image du carrefour',              action: 'toggleTooltipsImage',   checked: !!layoutOptions.tooltipPrefs?.image, keepSubmenuOpen: true }
+                        { label: t('Menu'), action: 'toggleTooltipsMenu', checked: layoutOptions.tooltipPrefs?.menu !== false, keepSubmenuOpen: true },
+                        { label: t('Page principale'),                 action: 'toggleTooltipsMain',    checked: !!layoutOptions.tooltipPrefs?.main,    keepSubmenuOpen: true },
+                        { label: t('Configuration'),                   action: 'toggleTooltipsConfig',  checked: !!layoutOptions.tooltipPrefs?.config,  keepSubmenuOpen: true },
+                        { label: t('Formulaire'),                      action: 'toggleTooltipsForm',    checked: layoutOptions.tooltipPrefs?.form !== false, keepSubmenuOpen: true },
+                        { label: t('Diagramme'),                       action: 'toggleTooltipsDiagram', checked: !!layoutOptions.tooltipPrefs?.diagram, keepSubmenuOpen: true },
+                        { label: t('Matrice'),                         action: 'toggleTooltipsMatrix',  checked: !!layoutOptions.tooltipPrefs?.matrix,  keepSubmenuOpen: true },
+                        { label: t('Trafic'),                          action: 'toggleTooltipsTraffic', checked: !!layoutOptions.tooltipPrefs?.traffic, keepSubmenuOpen: true },
+                        { label: t('Conditions de micro-régulation'),  action: 'toggleTooltipsMicro',   checked: !!layoutOptions.tooltipPrefs?.micro,   keepSubmenuOpen: true },
+                        { label: t('Actions micro'),                   action: 'toggleTooltipsActions', checked: !!layoutOptions.tooltipPrefs?.actions, keepSubmenuOpen: true },
+                        { label: t('Assistant conception'),            action: 'toggleTooltipsAssistant', checked: !!layoutOptions.tooltipPrefs?.assistant, keepSubmenuOpen: true },
+                        { label: t('Image du carrefour'),              action: 'toggleTooltipsImage',   checked: !!layoutOptions.tooltipPrefs?.image, keepSubmenuOpen: true }
                     ]
                 },
                 {
-                    label: 'Notifications',
+                    label: t('Notifications'),
                     type: 'submenu',
                     submenuId: 'notifications',
                     submenu: [
-                        { label: 'Messages de succès', action: 'toggleToastSuccess', checked: !!layoutOptions.toastPrefs?.success, keepSubmenuOpen: true },
-                        { label: 'Messages d\'erreur', action: 'toggleToastError', checked: !!layoutOptions.toastPrefs?.error, keepSubmenuOpen: true },
-                        { label: 'Messages d\'info', action: 'toggleToastInfo', checked: !!layoutOptions.toastPrefs?.info, keepSubmenuOpen: true },
-                        { label: 'Nouveau projet', action: 'toggleOpenPropertiesOnNewProject', checked: !!layoutOptions.openPropertiesOnNewProject, keepSubmenuOpen: true },
-                        { label: 'Valeur hors cycle dans le diagramme', action: 'toggleShowWrapFlash', checked: !!layoutOptions.showWrapFlash, keepSubmenuOpen: true },
-                        { label: 'Rappel de sauvegarde', action: 'toggleSaveReminder', checked: !!layoutOptions.showSaveReminder, keepSubmenuOpen: true }
+                        { label: t('Messages de succès'), action: 'toggleToastSuccess', checked: !!layoutOptions.toastPrefs?.success, keepSubmenuOpen: true },
+                        { label: t('Messages d\'erreur'), action: 'toggleToastError', checked: !!layoutOptions.toastPrefs?.error, keepSubmenuOpen: true },
+                        { label: t('Messages d\'info'), action: 'toggleToastInfo', checked: !!layoutOptions.toastPrefs?.info, keepSubmenuOpen: true },
+                        { label: t('Nouveau projet'), action: 'toggleOpenPropertiesOnNewProject', checked: !!layoutOptions.openPropertiesOnNewProject, keepSubmenuOpen: true },
+                        { label: t('Valeur hors cycle dans le diagramme'), action: 'toggleShowWrapFlash', checked: !!layoutOptions.showWrapFlash, keepSubmenuOpen: true },
+                        { label: t('Rappel de sauvegarde'), action: 'toggleSaveReminder', checked: !!layoutOptions.showSaveReminder, keepSubmenuOpen: true }
                     ]
                 }
             ]
         },
         diagramme: {
-            label: 'Diagramme',
+            label: t('Diagramme'),
             disabled: !hasActiveProject,
             items: [
                 {
-                    label: 'Nouveau plan de feu...',
+                    label: t('Nouveau plan de feu...'),
                     action: 'newPF',
                     disabled: !hasPermission('canDuplicate'),
-                    title: 'Plan vierge (verts, DA, conditions et variables micro vides), puis choix du jeu de trafic'
+                    title: t('Plan vierge (verts, DA, conditions et variables micro vides), puis choix du jeu de trafic')
                 },
-                { label: 'Dupliquer le diagramme actif', action: 'duplicate', disabled: !hasPermission('canDuplicate') },
+                { label: t('Dupliquer le diagramme actif'), action: 'duplicate', disabled: !hasPermission('canDuplicate') },
                 {
-                    label: 'Supprimer le diagramme actif',
+                    label: t('Supprimer le diagramme actif'),
                     action: 'deleteActiveDiagram',
                     disabled: !hasPermission('canModifyDiagram') || pfCount < 2,
-                    title: pfCount < 2 ? 'Il faut au moins deux plans de feu pour en supprimer un' : undefined
+                    title: pfCount < 2 ? t('Il faut au moins deux plans de feu pour en supprimer un') : undefined
                 },
                 {
                     // Opérations qui remanient la structure du diagramme, regroupées.
-                    label: 'Modification du diagramme',
+                    label: t('Modification du diagramme'),
                     type: 'submenu',
                     submenuId: 'modificationDiagramme',
                     submenu: [
-                        { label: 'Déplacer un groupe de feu...', action: 'moveGroup', disabled: !hasPermission('canModifyDiagram') },
-                        { label: 'Glisser...', action: 'slide', disabled: !hasPermission('canModifyDiagram') },
-                        { label: 'Insérer...', action: 'insert', disabled: !hasPermission('canModifyDiagram') },
-                        { label: 'Réduire...', action: 'reduce', disabled: !hasPermission('canModifyDiagram') },
+                        { label: t('Déplacer un groupe de feu...'), action: 'moveGroup', disabled: !hasPermission('canModifyDiagram') },
+                        { label: t('Glisser...'), action: 'slide', disabled: !hasPermission('canModifyDiagram') },
+                        { label: t('Insérer...'), action: 'insert', disabled: !hasPermission('canModifyDiagram') },
+                        { label: t('Réduire...'), action: 'reduce', disabled: !hasPermission('canModifyDiagram') },
                         biCarrefourSeparator
-                            ? { label: 'Rétablir en uni-carrefour', labelAlterne: 'Intégrer un bi-Carrefour', action: 'uniCarrefour', disabled: !hasPermission('canModifyDiagram') }
-                            : { label: 'Intégrer un bi-Carrefour...', labelAlterne: 'Rétablir en uni-carrefour', action: 'biCarrefour', disabled: !hasPermission('canModifyDiagram') }
+                            ? { label: t('Rétablir en uni-carrefour'), labelAlterne: t('Intégrer un bi-Carrefour'), action: 'uniCarrefour', disabled: !hasPermission('canModifyDiagram') }
+                            : { label: t('Intégrer un bi-Carrefour...'), labelAlterne: t('Rétablir en uni-carrefour'), action: 'biCarrefour', disabled: !hasPermission('canModifyDiagram') }
                     ]
                 },
                 {
-                    label: 'Matrice',
+                    label: t('Matrice'),
                     type: 'submenu',
                     submenuId: 'matrice',
                     disabled: matriceVide,
-                    title: matriceVide ? 'Matrice vide : renseignez les temps interverts dans l\'onglet Matrice' : 'Matrice des temps interverts',
+                    title: matriceVide ? t('Matrice vide : renseignez les temps interverts dans l\'onglet Matrice') : t('Matrice des temps interverts'),
                     submenu: [
-                        { label: 'Verrouiller les matrices', action: 'lockMatrices', toggle: true, checked: layoutOptions.matricesLocked, keepSubmenuOpen: true },
+                        { label: t('Verrouiller les matrices'), action: 'lockMatrices', toggle: true, checked: layoutOptions.matricesLocked, keepSubmenuOpen: true },
                         {
-                            label: 'Copier la matrice depuis...',
+                            label: t('Copier la matrice depuis...'),
                             action: 'copyMatrixFromPf',
                             disabled: !layoutOptions.hasMultiplePf || !hasPermission('canModifyDiagram'),
-                            title: !layoutOptions.hasMultiplePf ? 'Nécessite au moins deux plans de feux (une source à copier)' : 'Copier la matrice d\'interverts d\'un autre plan de feux dans le plan actif.'
+                            title: !layoutOptions.hasMultiplePf ? t('Nécessite au moins deux plans de feux (une source à copier)') : t('Copier la matrice d\'interverts d\'un autre plan de feux dans le plan actif.')
                         }
                     ]
                 },
                 { type: 'separator' },
                 {
-                    label: 'Capacité des plans de feu...',
+                    label: t('Capacité des plans de feu...'),
                     action: 'compareCapacity',
                     disabled: pfCount < 2,
-                    title: pfCount < 2 ? 'Nécessite au moins 2 plans de feu' : 'Tableau comparatif du vert utile et de la capacité utilisée'
+                    title: pfCount < 2 ? t('Nécessite au moins 2 plans de feu') : t('Tableau comparatif du vert utile et de la capacité utilisée')
                 },
                 {
                     // Accès direct aux scénarios de simulation préparés, sans
                     // passer par l'onglet Simulation. Grisé par défaut : tant
                     // qu'aucun plan de feu n'a de scénario enregistré, il n'y
                     // a rien à lister.
-                    label: scenariosEnregistres.length === 0 ? 'Scénarios — aucun enregistré' : 'Scénarios',
+                    label: scenariosEnregistres.length === 0 ? t('Scénarios — aucun enregistré') : t('Scénarios'),
                     type: 'submenu',
                     submenuId: 'scenariosEnregistres',
                     disabled: scenariosEnregistres.length === 0,
                     title: scenariosEnregistres.length === 0
-                        ? 'Aucun scénario enregistré : créez-en un dans l’onglet Simulation (Enregistrer…), il apparaîtra ici.'
-                        : 'Choisir un scénario préparé ; le plan de feu qui le porte devient le plan actif.',
+                        ? t('Aucun scénario enregistré : créez-en un dans l’onglet Simulation (Enregistrer…), il apparaîtra ici.')
+                        : t('Choisir un scénario préparé ; le plan de feu qui le porte devient le plan actif.'),
                     submenu: scenariosEnregistres
                 },
                 {
-                    label: 'Assistant conception...',
+                    label: t('Assistant conception...'),
                     action: 'cycleSuggestion',
                     disabled: !traficRenseigne || !assistantPret,
-                    title: [INFOBULLE_ASSISTANT, assistantBlocage, !traficRenseigne ? 'Renseignez le trafic du plan de feu (onglet Trafic).' : ''].filter(Boolean).join('\n\n')
+                    title: [INFOBULLE_ASSISTANT, assistantBlocage, !traficRenseigne ? t('Renseignez le trafic du plan de feu (onglet Trafic).') : ''].filter(Boolean).join('\n\n')
                 },
                 {
                     // Annonce de la future expertise IA : la ligne est là pour
                     // réserver sa place, sans action tant que le module n'existe pas.
-                    label: 'Expertise IA',
+                    label: t('Expertise IA'),
                     action: 'expertiseIA',
                     disabled: true,
-                    title: 'En cours de développement'
+                    title: t('En cours de développement')
                 },
                 {
                     // Règles et recommandations (ISR, guide Certu, règles de
                     // conception) que le plan de feu actif n'applique pas.
-                    label: 'Analyse du diagramme...',
+                    label: t('Analyse du diagramme...'),
                     action: 'analyseDiagramme',
                     disabled: diagrammeSansValeur,
                     title: diagrammeSansValeur
-                        ? 'Le diagramme n’a pas encore de valeurs : renseignez le formulaire (type, vert, début) pour lancer l’analyse.'
-                        : 'Liste les règles et recommandations que le plan de feu actif n’applique pas : durées, attentes, piétons, matrice, signaux, image (flèches) et capacité.'
+                        ? t('Le diagramme n’a pas encore de valeurs : renseignez le formulaire (type, vert, début) pour lancer l’analyse.')
+                        : t('Liste les règles et recommandations que le plan de feu actif n’applique pas : durées, attentes, piétons, matrice, signaux, image (flèches) et capacité.')
                 },
                 { type: 'separator' },
                 {
-                    label: 'Options',
+                    label: t('Options'),
                     type: 'submenu',
                     submenuId: 'options',
                     submenu: [
-                        { label: 'Condition micro au survol', action: 'toggleMicroOnHover', checked: showMicroOnHover },
+                        { label: t('Condition micro au survol'), action: 'toggleMicroOnHover', checked: showMicroOnHover },
                         ...(layoutOptions.modeEssentiel ? [] : [
-                            { label: 'Variables Priorité Bus...', action: 'microVariables' }
+                            { label: t('Variables Priorité Bus...'), action: 'microVariables' }
                         ]),
                         { type: 'separator' },
                         {
                             // Seuils que l'analyse du diagramme compare aux données
                             // du projet, enregistrés pour l'application entière.
-                            label: 'Réglage des seuils...',
+                            label: t('Réglage des seuils...'),
                             action: 'reglageSeuils',
-                            title: 'Modifier les seuils de l’analyse du diagramme (vert minimum, attentes, retard piéton, refuge, capacité…).'
+                            title: t('Modifier les seuils de l’analyse du diagramme (vert minimum, attentes, retard piéton, refuge, capacité…).')
                         }
                     ]
                 }
             ]
         },
         ondeVerte: {
-            label: 'Onde verte',
+            label: t('Onde verte'),
             // Action directe (sans sous-menu) : un clic lance le module Onde
             // verte dans un nouvel onglet, vide. La création/ouverture d'une
             // onde verte se fait depuis le menu Fichier de cette nouvelle fenêtre.
             action: 'launchGreenWave'
         },
         apropos: {
-            label: 'A propos',
+            label: t('A propos'),
             items: [
-                { label: 'Aide', action: 'help' },
-                { label: 'Questions fréquentes (FAQ)', action: 'faq' },
-                { label: 'Rapport de diagnostic...', action: 'diagnosticReport' },
-                { label: 'À propos', action: 'credit' },
+                { label: t('Aide'), action: 'help' },
+                { label: t('Questions fréquentes (FAQ)'), action: 'faq' },
+                { label: t('Rapport de diagnostic...'), action: 'diagnosticReport' },
+                { label: t('À propos'), action: 'credit' },
                 // Les comptes sont un dispositif pour poste partagé, éteint par
                 // défaut : on propose de l'activer plutôt que de le subir.
                 ...(currentUser?.isAdmin ? [
                     { type: 'separator' },
-                    { label: 'Utilisateurs', type: 'submenu', submenuId: 'utilisateurs', submenu: (
+                    { label: t('Utilisateurs'), type: 'submenu', submenuId: 'utilisateurs', submenu: (
                         accountsEnabled
                             ? [
-                                { label: 'Gérer les utilisateurs...', action: 'manageUsers' },
+                                { label: t('Gérer les utilisateurs...'), action: 'manageUsers' },
                                 { type: 'separator' },
-                                { label: 'Désactiver les comptes...', action: 'disableAccounts' }
+                                { label: t('Désactiver les comptes...'), action: 'disableAccounts' }
                               ]
                             : [
-                                { label: 'Activer les comptes...', action: 'enableAccounts' }
+                                { label: t('Activer les comptes...'), action: 'enableAccounts' }
                               ]
                     )}
                 ] : [])
@@ -817,7 +818,7 @@ const MenuBar = ({
             const resolu = resoudreCheminMenu(menusRef.current, chemin);
             if (!resolu) return false;
             if (menusRef.current[resolu.cle].disabled) {
-                toast.info(`Le menu ${chemin[0]} s'active une fois un projet ouvert.`);
+                toast.info(t('Le menu {menu} s\'active une fois un projet ouvert.', { menu: menusRef.current[resolu.cle].label }));
                 return false;
             }
             setOpenMenu(resolu.cle);
@@ -991,8 +992,8 @@ const MenuBar = ({
                 type="button"
                 className="menu-bar-logo-btn"
                 onClick={() => handleItemClick('credit')}
-                title={tip("À propos de TraCflux")}
-                aria-label="À propos"
+                title={tip(t('À propos de TraCflux'))}
+                aria-label={t('À propos')}
             >
                 <img src="./logo.svg" className="menu-bar-logo" alt="TraCflux" />
             </button>
@@ -1026,7 +1027,7 @@ const MenuBar = ({
                             // toute barre de menus.
                         }}
                         disabled={menu.disabled}
-                        title={tip(menu.disabled && !hasActiveProject ? 'Aucun projet ouvert' : undefined)}
+                        title={tip(menu.disabled && !hasActiveProject ? t('Aucun projet ouvert') : undefined)}
                     >
                         {menu.label}
                     </button>

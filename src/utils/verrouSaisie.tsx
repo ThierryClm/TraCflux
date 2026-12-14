@@ -14,6 +14,7 @@
  */
 import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import type { ReactNode, SyntheticEvent } from 'react';
+import { t } from '../i18n';
 import './verrouSaisie.css';
 
 export type SectionVerrou = 'proprietes' | 'configuration' | 'matrice' | 'trafic' | 'diagramme' | 'conditions' | 'variables' | 'image' | 'scenarios' | 'phasages' | 'detecteurs';
@@ -71,7 +72,7 @@ export const MentionVerrou = ({ section, verrouille = false, title }: {
     const prefs = usePrefsVerrou();
     if (!prefs[section] && !verrouille) return null;
     return <span className="mention-verrou" title={title}
-        style={{ color: '#aaa', fontWeight: 'normal', fontSize: '0.85em', whiteSpace: 'nowrap' }}>(verrouillé)</span>;
+        style={{ color: '#aaa', fontWeight: 'normal', fontSize: '0.85em', whiteSpace: 'nowrap' }}>{t('(verrouillé)')}</span>;
 };
 
 // Marque posée sur les contrôles verrouillés ici, pour ne rendre au

@@ -1,5 +1,34 @@
 import { entier } from './entier';
 import type { ActionMicro, Groupe } from '../types/projet';
+import { t } from '../i18n';
+
+/**
+ * Libellés affichés des actions de micro-régulation. Le nom français reste la
+ * valeur enregistrée dans le projet et comparée par le code : seul l'affichage
+ * passe par cette table.
+ */
+const LIBELLES_ACTIONS: Record<string, string> = {
+    'Adaptatif vertical': t('Adaptatif vertical'),
+    'Contrôle de flot': t('Contrôle de flot'),
+    'Début de bande passante': t('Début de bande passante'),
+    'Escamotage': t('Escamotage'),
+    'Escamotage de phase': t('Escamotage de phase'),
+    'Fermeture anticipée': t('Fermeture anticipée'),
+    'Fin de bande passante': t('Fin de bande passante'),
+    "Flèche d'anticipation": t("Flèche d'anticipation"),
+    'Instant Co': t('Instant Co'),
+    'Instant CO': t('Instant Co'),
+    'Ouverture anticipée': t('Ouverture anticipée'),
+    'Point de repos': t('Point de repos'),
+    'Priorité piétons': t('Priorité piétons'),
+    'Seconde lucarne': t('Seconde lucarne'),
+    'Signal aide conduite': t('Signal aide conduite'),
+    'Synchro BTS': t('Synchro BTS'),
+};
+
+/** Libellé affiché d'une action (nom enregistré inchangé s'il est inconnu). */
+export const libelleAction = (nom: string | null | undefined): string =>
+    nom ? (LIBELLES_ACTIONS[nom] ?? nom) : '';
 
 /** Numéro de groupe lu dans un champ de condition (« 9 », « G9 », 9) ; NaN sinon. */
 const numeroGf = (v: unknown) => entier(String(v ?? '').replace(/[Gg]/g, '').trim());

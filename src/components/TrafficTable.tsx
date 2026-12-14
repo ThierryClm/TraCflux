@@ -8,6 +8,7 @@ import type { ActionMicro, Groupe } from '../types/projet';
 import type { SimulationResult } from '../simulation';
 import './TrafficTable.css';
 import { ZoneVerrouSaisie, MentionVerrou, usePrefsVerrou } from '../utils/verrouSaisie';
+import { t } from '../i18n';
 
 interface TrafficData {
     trafficVol?: number | string;
@@ -98,12 +99,12 @@ const TrafficTable = ({
     }, []);
 
     const handleAddDataset = useCallback(() => {
-        const defaultName = `${activeTrafficDataset} - copie`;
-        const name = prompt('Nom du nouveau jeu de données (17 car. max) :', defaultName.slice(0, 17));
+        const defaultName = t('{nom} - copie', { nom: activeTrafficDataset });
+        const name = prompt(t('Nom du nouveau jeu de données (17 car. max) :'), defaultName.slice(0, 17));
         if (name && name.trim()) {
             const trimmed = name.trim().slice(0, 17);
             if (trafficDatasetNames.includes(trimmed)) {
-                showAlert({ title: 'Nom déjà utilisé', message: 'Ce nom de jeu de données existe déjà.' });
+                showAlert({ title: t('Nom déjà utilisé'), message: t('Ce nom de jeu de données existe déjà.') });
                 return;
             }
             addCustomTrafficDataset(trimmed);
@@ -119,16 +120,18 @@ const TrafficTable = ({
         const nom = activeTrafficDataset;
         const { refus, plans, remplacement } = infoSuppressionJeu(nom);
         if (refus) {
-            await showAlert({ title: 'Suppression impossible', message: refus });
+            await showAlert({ title: t('Suppression impossible'), message: refus });
             return;
         }
         const usage = plans.length === 0
-            ? `Aucun plan de feux ne l'utilise ; l'affichage passera sur « ${remplacement} ».`
-            : `${plans.length > 1 ? 'Les plans' : 'Le plan'} ${plans.join(', ')} ${plans.length > 1 ? "l'utilisent : ils passeront" : "l'utilise : il passera"} sur « ${remplacement} ».`;
+            ? t("Aucun plan de feux ne l'utilise ; l'affichage passera sur « {jeu} ».", { jeu: remplacement })
+            : plans.length > 1
+                ? t("Les plans {plans} l'utilisent : ils passeront sur « {jeu} ».", { plans: plans.join(', '), jeu: remplacement })
+                : t("Le plan {plans} l'utilise : il passera sur « {jeu} ».", { plans: plans.join(', '), jeu: remplacement });
         const ok = await confirmer({
-            title: 'Supprimer le jeu de données',
-            message: `Supprimer le jeu de données « ${nom} » ?\nSes volumes de trafic seront effacés.\n\n${usage}`,
-            confirmLabel: 'Supprimer',
+            title: t('Supprimer le jeu de données'),
+            message: `${t('Supprimer le jeu de données « {nom} » ?\nSes volumes de trafic seront effacés.', { nom })}\n\n${usage}`,
+            confirmLabel: t('Supprimer'),
             danger: true
         });
         if (ok) supprimerJeu(nom);
@@ -340,14 +343,14 @@ const TrafficTable = ({
         <div className="traffic-table-container">
             <div className="traffic-header">
                 <h3 style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    Données Trafic
+                    {t('Données Trafic')}
                     {onDetach && (
                         <button
                             className="detach-btn"
                             onClick={onDetach}
-                            title={tip("Détacher dans une fenêtre séparée")}
+                            title={tip(t("Détacher dans une fenêtre séparée"))}
                         >
-                            Détacher
+                            {t('Détacher')}
                         </button>
                     )}
                 </h3>
@@ -357,13 +360,13 @@ const TrafficTable = ({
                         checked={showAllGroups}
                         onChange={(e) => setShowAllGroups(e.target.checked)}
                     />
-                    Tous les Grp
+                    {t('Tous les Grp')}
                 </label>}
                 <div className="traffic-dataset-group" onMouseEnter={handleDatasetMouseEnter} onMouseLeave={handleDatasetMouseLeave}>
                     <span
                         className="traffic-dataset-label"
-                        title={tip("Jeu de données de trafic à associer")}
-                    >Donnée</span>
+                        title={tip(t("Jeu de données de trafic à associer"))}
+                    >{t('Donnée')}</span>
                     {readOnly ? (
                         <span className="traffic-dataset-nom">{activeTrafficDataset}</span>
                     ) : (
@@ -380,7 +383,9 @@ const TrafficTable = ({
                     {/* Infobulles maison : elles suivent aussi la case « Trafic ». */}
                     {tooltipsEnabled && datasetTooltip && (
                         <div className="traffic-dataset-tooltip">
-                            Appuyez sur + pour ajouter un jeu de données personnalisé{supprimerJeu ? ', sur − pour supprimer le jeu affiché' : ''}
+                            {supprimerJeu
+                                ? t('Appuyez sur + pour ajouter un jeu de données personnalisé, sur − pour supprimer le jeu affiché')
+                                : t('Appuyez sur + pour ajouter un jeu de données personnalisé')}
                         </div>
                     )}
                 </div>
@@ -390,8 +395,8 @@ const TrafficTable = ({
                 <div className="empty-state-overlay" style={{ alignItems: 'flex-start', paddingTop: '120px' }}>
                     <EmptyState
                         icon="traffic"
-                        title="Données trafic non renseignées"
-                        hint={`Saisissez les volumes de trafic (véh/h) dans la colonne "${activeTrafficDataset}" pour les groupes véhicules. Les coefficients de voie permettent d'affiner le calcul de capacité.`}
+                        title={t('Données trafic non renseignées')}
+                        hint={t("Saisissez les volumes de trafic (véh/h) dans la colonne \"{jeu}\" pour les groupes véhicules. Les coefficients de voie permettent d'affiner le calcul de capacité.", { jeu: activeTrafficDataset })}
                     />
                 </div>
             )}
@@ -399,8 +404,8 @@ const TrafficTable = ({
                 <thead>
                     <tr>
                         <th className="col-grp">GF</th>
-                        <th className="col-nom">Nom</th>
-                        <th title={tip("Coefficient de voie correspondant aux courants de circulation du groupe de feu")}>Coef</th>
+                        <th className="col-nom">{t('Nom')}</th>
+                        <th title={tip(t("Coefficient de voie correspondant aux courants de circulation du groupe de feu"))}>{t('Coef')}</th>
                         <th className="col-trafic-header">
                             {!readOnly && isDatasetEmpty && otherDatasetsWithData.length > 0 ? (
                                 <div className="paste-button-container">
@@ -408,7 +413,7 @@ const TrafficTable = ({
                                         className="paste-button"
                                         onClick={() => setShowPasteDropdown(!showPasteDropdown)}
                                     >
-                                        Coller...
+                                        {t('Coller...')}
                                     </button>
                                     {showPasteDropdown && (
                                         <div className="paste-dropdown">
@@ -425,13 +430,13 @@ const TrafficTable = ({
                                     )}
                                 </div>
                             ) : (
-                                <>Trafic<br/>UVP</>
+                                <>{t('Trafic')}<br/>{t('UVP')}</>
                             )}
                         </th>
-                        <th title={tip("Durée de vert nécessaire pour passer le trafic")}>V.<br/>Utile</th>
-                        <th title={tip("Capacité utilisée pour passer le trafic affecté au groupe de feu")}>Cap.<br/>U</th>
-                        <th title={tip("Retard uniforme par véhicule, hors saturation : terme 1 de Webster seul. Le panneau Capacité affiche l'attente moyenne, qui ajoute le terme aléatoire et donne donc une valeur plus élevée.")}>Retard<br/>unif.</th>
-                        <th title={tip("File d'attente théorique MAXIMALE hors saturation. Le panneau Capacité affiche la file moyenne, plus faible.")}>File<br/>max</th>
+                        <th title={tip(t("Durée de vert nécessaire pour passer le trafic"))}>{t('V.')}<br/>{t('Utile')}</th>
+                        <th title={tip(t("Capacité utilisée pour passer le trafic affecté au groupe de feu"))}>{t('Cap.')}<br/>{t('U')}</th>
+                        <th title={tip(t("Retard uniforme par véhicule, hors saturation : terme 1 de Webster seul. Le panneau Capacité affiche l'attente moyenne, qui ajoute le terme aléatoire et donne donc une valeur plus élevée."))}>{t('Retard')}<br/>{t('unif.')}</th>
+                        <th title={tip(t("File d'attente théorique MAXIMALE hors saturation. Le panneau Capacité affiche la file moyenne, plus faible."))}>{t('File')}<br/>{t('max')}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -523,7 +528,7 @@ const TrafficTable = ({
                                                 {/* Rien à saisir en lecture seule : la touche « c » n'y agit pas. */}
                                                 {tooltipsEnabled && !readOnly && tooltipGroupId === g.id && (
                                                     <div className="trafic-custom-tooltip">
-                                                        Touche « c » : trafic coordonné (retard et file d'attente à 0) — « c » de nouveau pour l'annuler
+                                                        {t("Touche « c » : trafic coordonné (retard et file d'attente à 0) — « c » de nouveau pour l'annuler")}
                                                     </div>
                                                 )}
                                             </div>

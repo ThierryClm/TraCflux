@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import usePopupWindow from './usePopupWindow';
+import { t } from '../i18n';
 
 /** Gère l'état et la fenêtre popup du formulaire flottant. */
 const useFloatingForm = (groupCount: number, activePFName = '') => {
@@ -12,7 +13,7 @@ const useFloatingForm = (groupCount: number, activePFName = '') => {
     }, [showFloatingForm]);
 
     const pf = activePFName.trim();
-    const popupTitle = pf ? `Formulaire — ${pf}` : 'Formulaire';
+    const popupTitle = pf ? t('Formulaire — {pf}', { pf }) : t('Formulaire');
 
     const formPopup = usePopupWindow({
         geometryKey: 'form',

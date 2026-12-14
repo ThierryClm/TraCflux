@@ -16,6 +16,7 @@ import type { FloatingCrop, ImageDimensions } from './useFloatingImage';
 import type { IntersectionDisplayOptions } from './useIntersectionDisplayOptions';
 import usePopupWindow, { caracteristiquesFenetre, nomFenetre } from './usePopupWindow';
 import useDetectorClock from './useDetectorClock';
+import { t } from '../i18n';
 
 interface IntersectionArrow {
     id: number | string;
@@ -34,7 +35,7 @@ interface FloatingImagePopup {
     popupOpen?: boolean;
 }
 
-const TITRE_REGLAGES = 'Réglages — Image du carrefour';
+const TITRE_REGLAGES = t('Réglages — Image du carrefour');
 const LARGEUR_REGLAGES = 340;
 const HAUTEUR_REGLAGES = 520;
 
@@ -409,11 +410,11 @@ const useFloatingImageRenderer = ({
         };
 
         const reglagesFleche = flecheSelectionnee && (
-                    <section aria-label="Réglages de la flèche sélectionnée">
+                    <section aria-label={t('Réglages de la flèche sélectionnée')}>
                         <fieldset className="arrow-editor">
-                            <h4>Modifier la flèche</h4>
+                            <h4>{t('Modifier la flèche')}</h4>
                             <div className="editor-row">
-                                <label>Groupe:</label>
+                                <label>{t('Groupe:')}</label>
                                 <select
                                     value={flecheSelectionnee.groupId || ''}
                                     onChange={(e) => modifierFleche(flecheSelectionnee.id, a => ({ ...a, groupId: parseInt(e.target.value, 10) }))}
@@ -426,7 +427,7 @@ const useFloatingImageRenderer = ({
                                 </select>
                             </div>
                             <div className="editor-row">
-                                <label>Rotation:</label>
+                                <label>{t('Rotation:')}</label>
                                 <div className="rotation-controls">
                                     <button type="button" className="slider-btn minus"
                                         onClick={() => modifierFleche(flecheSelectionnee.id, a => ({ ...a, rotation: tournerDe(a.rotation || 0, -1) }))}
@@ -444,7 +445,7 @@ const useFloatingImageRenderer = ({
                                 </div>
                             </div>
                             <div className="editor-row">
-                                <label>Zoom:</label>
+                                <label>{t('Zoom:')}</label>
                                 <div className="scale-controls">
                                     <button type="button" className="slider-btn minus"
                                         onClick={() => modifierFleche(flecheSelectionnee.id, a => ({ ...a, scale: Math.max(0.5, Number(((a.scale || 1) - 0.1).toFixed(1))) }))}
@@ -463,7 +464,7 @@ const useFloatingImageRenderer = ({
                             </div>
                             {AVEC_LONGUEUR.includes(courantFlecheSelectionnee) && (
                                 <div className="editor-row">
-                                    <label>Longueur:</label>
+                                    <label>{t('Longueur:')}</label>
                                     <div className="length-controls">
                                         <input type="range" min="1" max="4" step="0.5" className="length-slider"
                                             value={flecheSelectionnee.length || 1}
@@ -477,7 +478,7 @@ const useFloatingImageRenderer = ({
                             )}
                             {AVEC_RETOUR.includes(courantFlecheSelectionnee) && (
                                 <div className="editor-row">
-                                    <label>Retour:</label>
+                                    <label>{t('Retour:')}</label>
                                     <div className="turn-length-controls">
                                         <input type="range" min="0" max="1" step="0.1" className="turn-length-slider"
                                             value={flecheSelectionnee.turnLength ?? 1}
@@ -490,27 +491,27 @@ const useFloatingImageRenderer = ({
                                 </div>
                             )}
                             <button type="button" className="floating-correction-dupliquer" onClick={() => dupliquerFleche(flecheSelectionnee.id)}>
-                                Dupliquer
+                                {t('Dupliquer')}
                             </button>
                             <button type="button" className="delete-arrow-btn" onClick={() => supprimerFleche(flecheSelectionnee.id)}>
-                                Supprimer
+                                {t('Supprimer')}
                             </button>
                         </fieldset>
                     </section>
         );
         const reglagesDetecteur = detecteurSelectionne && (
-                    <section aria-label="Réglages du détecteur sélectionné">
+                    <section aria-label={t('Réglages du détecteur sélectionné')}>
                         <fieldset className="detecteur-editor">
-                            <h4>Modifier le détecteur</h4>
+                            <h4>{t('Modifier le détecteur')}</h4>
                             <div className="editor-row">
-                                <label>Nom:</label>
-                                <span>{detecteurSelectionne.nom || `Détecteur ${detecteurSelectionne.id}`}</span>
+                                <label>{t('Nom:')}</label>
+                                <span>{detecteurSelectionne.nom || t('Détecteur {id}', { id: detecteurSelectionne.id })}</span>
                             </div>
                             <div className="editor-row">
-                                <label>Type:</label>
+                                <label>{t('Type:')}</label>
                                 <select
                                     className="detecteur-editor-select"
-                                    aria-label="Type du détecteur dans la fenêtre détachée"
+                                    aria-label={t('Type du détecteur dans la fenêtre détachée')}
                                     value={detecteurSelectionne.categorie}
                                     onChange={(e) => modifierDetecteur(detecteurSelectionne.id, d => changerCategorie(d, e.target.value as CategorieDetecteur))}
                                 >
@@ -520,7 +521,7 @@ const useFloatingImageRenderer = ({
                                 </select>
                             </div>
                             <div className="editor-row">
-                                <label>Rotation:</label>
+                                <label>{t('Rotation:')}</label>
                                 <div className="rotation-controls">
                                     <button type="button" className="slider-btn minus"
                                         onClick={() => modifierDetecteur(detecteurSelectionne.id, d => ({ ...d, orientation: tournerDe(d.orientation || 0, -1) }))}
@@ -539,25 +540,25 @@ const useFloatingImageRenderer = ({
                             </div>
                             {dimensionSaisissable(detecteurSelectionne.categorie) && (
                                 <div className="editor-row">
-                                    <label>Longueur:</label>
+                                    <label>{t('Longueur:')}</label>
                                     <input
                                         type="number"
                                         className="detecteur-editor-dimension"
-                                        aria-label="Longueur du détecteur dans la fenêtre détachée"
+                                        aria-label={t('Longueur du détecteur dans la fenêtre détachée')}
                                         value={detecteurSelectionne.dimension ?? ''}
                                         onChange={(e) => modifierDetecteur(detecteurSelectionne.id, d => ({ ...d, dimension: dimensionDepuisSaisie(e.target.value, d.categorie) }))}
                                     />
-                                    <span className="detecteur-editor-unit">m (largeur 1 m)</span>
+                                    <span className="detecteur-editor-unit">{t('m (largeur 1 m)')}</span>
                                 </div>
                             )}
                             {retraitSaisissable(detecteurSelectionne.categorie) && detecteurSelectionne.categorie !== 'bouclePiedFeu' && (
                                 <div className="editor-row">
-                                    <label>Retrait de la boucle:</label>
+                                    <label>{t('Retrait de la boucle:')}</label>
                                     <input
                                         type="number"
                                         className="detecteur-editor-dimension"
-                                        aria-label="Retrait de la boucle dans la fenêtre détachée"
-                                        placeholder="mesuré sur l'image"
+                                        aria-label={t('Retrait de la boucle dans la fenêtre détachée')}
+                                        placeholder={t("mesuré sur l'image")}
                                         value={detecteurSelectionne.retrait ?? ''}
                                         onChange={(e) => modifierDetecteur(detecteurSelectionne.id, d => ({ ...d, retrait: retraitDepuisSaisie(e.target.value, d.categorie) }))}
                                     />
@@ -565,19 +566,19 @@ const useFloatingImageRenderer = ({
                                 </div>
                             )}
                             <button type="button" className="delete-arrow-btn" onClick={() => retirerDetecteurDeImage(detecteurSelectionne.id)}>
-                                Retirer de l'image
+                                {t("Retirer de l'image")}
                             </button>
                         </fieldset>
                     </section>
         );
         const contenuReglages = reglagesFleche || reglagesDetecteur || (
             <div className="floating-correction-vide">
-                <p><strong>Aucun élément sélectionné.</strong></p>
-                <p>Dans l'image détachée, cliquez sur une flèche ou un détecteur pour le régler ici.</p>
+                <p><strong>{t('Aucun élément sélectionné.')}</strong></p>
+                <p>{t("Dans l'image détachée, cliquez sur une flèche ou un détecteur pour le régler ici.")}</p>
                 <ul>
-                    <li>Glisser : déplacer l'élément.</li>
-                    <li>Flèches du clavier : ajuster sa position.</li>
-                    <li>Double-clic : tourner de 45°.</li>
+                    <li>{t("Glisser : déplacer l'élément.")}</li>
+                    <li>{t('Flèches du clavier : ajuster sa position.')}</li>
+                    <li>{t('Double-clic : tourner de 45°.')}</li>
                 </ul>
             </div>
         );
@@ -588,14 +589,14 @@ const useFloatingImageRenderer = ({
             <ZoneVerrouSaisie section="image"><div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
                 <div style={{ padding: '6px 12px', background: '#2a2a2a', borderBottom: '1px solid #444', display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                     <div className="floating-zoom-control">
-                        <button className="floating-zoom-btn" onClick={() => setFloatingZoom(z => Math.max(0.3, z - 0.1))} title={tip('Réduire')}>−</button>
+                        <button className="floating-zoom-btn" onClick={() => setFloatingZoom(z => Math.max(0.3, z - 0.1))} title={tip(t('Réduire'))}>−</button>
                         <span className="floating-zoom-value">{Math.round(floatingZoom * 100)}%</span>
-                        <button className="floating-zoom-btn" onClick={() => setFloatingZoom(z => Math.min(2, z + 0.1))} title={tip('Agrandir')}>+</button>
+                        <button className="floating-zoom-btn" onClick={() => setFloatingZoom(z => Math.min(2, z + 0.1))} title={tip(t('Agrandir'))}>+</button>
                     </div>
                     <button
                         className={`floating-crop-btn ${showCropControls ? 'active' : ''}`}
                         onClick={() => setShowCropControls(!showCropControls)}
-                        title={tip("Rogner l'image")}
+                        title={tip(t("Rogner l'image"))}
                     >
                         ✂
                     </button>
@@ -613,38 +614,38 @@ const useFloatingImageRenderer = ({
                             });
                         }}
                         title={tip(verrouille
-                            ? 'Image verrouillée : correction impossible'
+                            ? t('Image verrouillée : correction impossible')
                             : modeCorrection
-                                ? 'Quitter le mode correction'
-                                : 'Corriger : déplacer et régler les flèches et les détecteurs')}
+                                ? t('Quitter le mode correction')
+                                : t('Corriger : déplacer et régler les flèches et les détecteurs'))}
                     >
-                        ✎ Corriger
+                        ✎ {t('Corriger')}
                     </button>
                     <MentionVerrou section="image" />
                 </div>
                 {showCropControls && (
                     <div className="floating-crop-controls">
                         <div className="crop-control">
-                            <label>Haut</label>
+                            <label>{t('Haut')}</label>
                             <input type="range" min="0" max={maxCropY} value={cropT} onChange={(e) => setFloatingCrop(prev => ({ ...prev, top: parseInt(e.target.value) }))} />
                             <span>{cropT}px</span>
                         </div>
                         <div className="crop-control">
-                            <label>Bas</label>
+                            <label>{t('Bas')}</label>
                             <input type="range" min="0" max={maxCropY} value={cropB} onChange={(e) => setFloatingCrop(prev => ({ ...prev, bottom: parseInt(e.target.value) }))} />
                             <span>{cropB}px</span>
                         </div>
                         <div className="crop-control">
-                            <label>Gauche</label>
+                            <label>{t('Gauche')}</label>
                             <input type="range" min="0" max={maxCropX} value={cropL} onChange={(e) => setFloatingCrop(prev => ({ ...prev, left: parseInt(e.target.value) }))} />
                             <span>{cropL}px</span>
                         </div>
                         <div className="crop-control">
-                            <label>Droite</label>
+                            <label>{t('Droite')}</label>
                             <input type="range" min="0" max={maxCropX} value={cropR} onChange={(e) => setFloatingCrop(prev => ({ ...prev, right: parseInt(e.target.value) }))} />
                             <span>{cropR}px</span>
                         </div>
-                        <button className="crop-reset-btn" onClick={() => setFloatingCrop({ top: 0, bottom: 0, left: 0, right: 0 })}>Réinitialiser</button>
+                        <button className="crop-reset-btn" onClick={() => setFloatingCrop({ top: 0, bottom: 0, left: 0, right: 0 })}>{t('Réinitialiser')}</button>
                     </div>
                 )}
                 {/* data-fit-scroll : repère lu par usePopupWindow pour absorber
@@ -681,7 +682,7 @@ const useFloatingImageRenderer = ({
                                 transformOrigin: 'top left'
                             }}
                         >
-                            <img src={intersectionImage} alt="Carrefour" style={{ filter: `brightness(${imageBrightness}%) contrast(${imageContrast}%)` }} />
+                            <img src={intersectionImage} alt={t('Carrefour')} style={{ filter: `brightness(${imageBrightness}%) contrast(${imageContrast}%)` }} />
                             {showNums && Object.entries(groupMap).map(([gId, pts]) => {
                                 const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
                                 const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
@@ -806,7 +807,7 @@ const useFloatingImageRenderer = ({
                     // sinon la fenêtre, taillée pour l'image, se couvre d'ascenseurs.
                     <aside className="floating-correction-panneau en-surimpression">
                         <p className="floating-correction-bloquee">
-                            Fenêtre des réglages bloquée par le navigateur : autorisez les fenêtres pour ce site pour la détacher.
+                            {t('Fenêtre des réglages bloquée par le navigateur : autorisez les fenêtres pour ce site pour la détacher.')}
                         </p>
                         {contenuReglages}
                     </aside>

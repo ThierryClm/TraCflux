@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Modal from './Modal';
 import type { PlanDeFeu } from '../types/projet';
 import './ExportPfModal.css';
+import { selon, t } from '../i18n';
 
 interface CopyMatrixModalProps {
     pfTabs?: PlanDeFeu[];
@@ -25,12 +26,15 @@ interface CopyMatrixModalProps {
 const CopyMatrixModal = ({ pfTabs = [], activePFId, onCopy, onClose, tooltipsEnabled = true }: CopyMatrixModalProps) => {
     const sources = pfTabs.filter(p => p.id !== activePFId);
     const [sourceId, setSourceId] = useState(sources[0]?.id ?? null);
-    const activeName = pfTabs.find(p => p.id === activePFId)?.name || 'actif';
+    const activeName = pfTabs.find(p => p.id === activePFId)?.name || t('actif');
 
     return (
-        <Modal isOpen onClose={onClose} title="Copier la matrice depuis…" className="export-pf-modal">
+        <Modal isOpen onClose={onClose} title={t('Copier la matrice depuis…')} className="export-pf-modal">
             <p className="export-pf-hint">
-                Copier la <strong>matrice d'interverts</strong> d'un autre plan de feux dans «&nbsp;{activeName}&nbsp;» (plan actif). Sa matrice actuelle sera remplacée.
+                {selon(
+                    <>Copier la <strong>matrice d'interverts</strong> d'un autre plan de feux dans «&nbsp;{activeName}&nbsp;» (plan actif). Sa matrice actuelle sera remplacée.</>,
+                    <>Copy the <strong>intergreen matrix</strong> of another signal plan into “{activeName}” (active plan). Its current matrix will be replaced.</>
+                )}
             </p>
 
             <ul className="export-pf-list">
@@ -44,20 +48,20 @@ const CopyMatrixModal = ({ pfTabs = [], activePFId, onCopy, onClose, tooltipsEna
                                 onChange={() => setSourceId(p.id)}
                             />
                             <span>{p.name || `PF${p.id}`}</span>
-                            {p.readOnly && <span className="pf-tab-lock" title={tooltipsEnabled ? 'Plan importé, en lecture seule' : undefined}>🔒</span>}
+                            {p.readOnly && <span className="pf-tab-lock" title={tooltipsEnabled ? t('Plan importé, en lecture seule') : undefined}>🔒</span>}
                         </label>
                     </li>
                 ))}
             </ul>
 
             <div className="modal-actions">
-                <button className="modal-btn modal-btn-secondary" onClick={onClose}>Annuler</button>
+                <button className="modal-btn modal-btn-secondary" onClick={onClose}>{t('Annuler')}</button>
                 <button
                     className="modal-btn modal-btn-primary"
                     disabled={sourceId == null}
                     onClick={() => onCopy(sourceId)}
                 >
-                    Copier
+                    {t('Copier')}
                 </button>
             </div>
         </Modal>

@@ -1,4 +1,5 @@
 import Modal from '../Modal';
+import { t } from '../../i18n';
 
 interface AddCarrefourModalProps {
     isOpen: boolean;
@@ -19,7 +20,7 @@ const AddCarrefourModal = ({ isOpen, candidates, selected, onSelect, onConfirm, 
     <Modal
         isOpen={isOpen}
         onClose={onClose}
-        title="Ajouter un carrefour à l'onde verte"
+        title={t("Ajouter un carrefour à l'onde verte")}
     >
         {candidates.length > 0 ? (
             <>
@@ -45,14 +46,14 @@ const AddCarrefourModal = ({ isOpen, candidates, selected, onSelect, onConfirm, 
                         className="modal-btn modal-btn-secondary"
                         onClick={onClose}
                     >
-                        Annuler
+                        {t('Annuler')}
                     </button>
                     <button
                         className="modal-btn modal-btn-primary"
                         onClick={() => onConfirm()}
                         disabled={!selected}
                     >
-                        Ajouter
+                        {t('Ajouter')}
                     </button>
                 </div>
             </>

@@ -11,6 +11,7 @@ import {
     type ProjectLike,
     type RelinkReport
 } from '../utils/greenWaveRelink';
+import { t } from '../i18n';
 
 /**
  * Fenêtre « Changer de dossier… » d'un carrefour de l'onde verte.
@@ -36,15 +37,15 @@ interface Pending {
 }
 
 const MATCH_TEXT: Record<GroupReport['match'], string> = {
-    same: 'conservé',
-    byName: 'retrouvé par son nom',
-    byId: 'même numéro, nom différent : à vérifier',
-    missing: 'introuvable : premier groupe choisi, à corriger dans le tableau'
+    same: t('conservé'),
+    byName: t('retrouvé par son nom'),
+    byId: t('même numéro, nom différent : à vérifier'),
+    missing: t('introuvable : premier groupe choisi, à corriger dans le tableau')
 };
 
 const GroupLine = ({ label, group }: { label: string; group: GroupReport }) => (
     <li className={group.match === 'same' || group.match === 'byName' ? '' : 'relink-warning'}>
-        {label} : {group.before}
+        {t('{label} :', { label })} {group.before}
         {group.after !== group.before && <> → {group.after}</>} ({MATCH_TEXT[group.match]})
     </li>
 );
@@ -76,7 +77,7 @@ const RelinkDossierDialog = ({ intersection, onClose, onConfirm, listProjects, l
         if (!name) return;
         const project = loadProjectData(name);
         if (!project) {
-            showAlert({ title: 'Chargement impossible', message: `Impossible de charger le dossier « ${name} ».` });
+            showAlert({ title: t('Chargement impossible'), message: t('Impossible de charger le dossier « {name} ».', { name }) });
             return;
         }
         prepare(name, project);
@@ -85,25 +86,25 @@ const RelinkDossierDialog = ({ intersection, onClose, onConfirm, listProjects, l
     const handleBrowseFile = async () => {
         try {
             const [fileHandle] = await safeShowOpenFilePicker({
-                types: [{ description: 'Projet TraCflux (.json)', accept: { 'application/json': ['.json'] } }],
+                types: [{ description: t('Projet TraCflux (.json)'), accept: { 'application/json': ['.json'] } }],
                 multiple: false
             });
             const file = await fileHandle.getFile();
             const text = await file.text();
             if (!text || text.trim() === '') {
-                showAlert({ title: 'Fichier vide', message: 'Le fichier sélectionné est vide.' });
+                showAlert({ title: t('Fichier vide'), message: t('Le fichier sélectionné est vide.') });
                 return;
             }
             let project: ProjectLike & { projectName?: string; intersectionName?: string };
             try {
                 project = JSON.parse(text);
             } catch {
-                showAlert({ title: 'JSON invalide', message: 'Le fichier sélectionné ne contient pas un JSON valide.' });
+                showAlert({ title: t('JSON invalide'), message: t('Le fichier sélectionné ne contient pas un JSON valide.') });
                 return;
             }
             const validation = validateProject(project);
             if (!validation.ok) {
-                showAlert({ title: 'Projet non reconnu', message: validation.error });
+                showAlert({ title: t('Projet non reconnu'), message: validation.error });
                 return;
             }
 
@@ -111,9 +112,9 @@ const RelinkDossierDialog = ({ intersection, onClose, onConfirm, listProjects, l
             const storageKey = `traffic_project_${projectName}`;
             if (localStorage.getItem(storageKey)) {
                 const ok = await askConfirm({
-                    title: 'Dossier déjà en cache',
-                    message: `Un dossier « ${projectName} » existe déjà dans le cache local.\n\nLe remplacer par celui chargé depuis « ${file.name} » ?`,
-                    confirmLabel: 'Remplacer',
+                    title: t('Dossier déjà en cache'),
+                    message: t('Un dossier « {projet} » existe déjà dans le cache local.\n\nLe remplacer par celui chargé depuis « {fichier} » ?', { projet: projectName, fichier: file.name }),
+                    confirmLabel: t('Remplacer'),
                     danger: true
                 });
                 if (!ok) return;
@@ -123,13 +124,13 @@ const RelinkDossierDialog = ({ intersection, onClose, onConfirm, listProjects, l
                 const order: string[] = JSON.parse(localStorage.getItem('traffic_project_order') || '[]');
                 localStorage.setItem('traffic_project_order', JSON.stringify([projectName, ...order.filter(n => n !== projectName)]));
             } catch (storageErr) {
-                showAlert({ title: 'Stockage insuffisant', message: 'Impossible de mettre ce dossier en cache : ' + storageErr.message });
+                showAlert({ title: t('Stockage insuffisant'), message: t('Impossible de mettre ce dossier en cache : {message}', { message: storageErr.message }) });
                 return;
             }
             prepare(projectName, project);
         } catch (e) {
             if (e.name !== 'AbortError') {
-                showAlert({ title: "Erreur d'ouverture", message: "Erreur lors de l'ouverture du fichier : " + e.message });
+                showAlert({ title: t('Erreur d\'ouverture'), message: t('Erreur lors de l\'ouverture du fichier : {message}', { message: e.message }) });
             }
         }
     };
@@ -137,11 +138,11 @@ const RelinkDossierDialog = ({ intersection, onClose, onConfirm, listProjects, l
     const report = pending?.report;
 
     return (
-        <Modal isOpen onClose={onClose} title={`Changer de dossier — ${intersection.projectName}`}>
+        <Modal isOpen onClose={onClose} title={t('Changer de dossier — {nom}', { nom: intersection.projectName })}>
             {!pending ? (
                 <>
                     <p className="relink-hint">
-                        Choisissez le dossier à relier à ce carrefour. Sa place dans l'onde verte et ses distances sont conservées.
+                        {t('Choisissez le dossier à relier à ce carrefour. Sa place dans l\'onde verte et ses distances sont conservées.')}
                     </p>
                     {projects.length > 0 ? (
                         <div className="project-list-container">
@@ -156,7 +157,7 @@ const RelinkDossierDialog = ({ intersection, onClose, onConfirm, listProjects, l
                                         <span className="project-icon"></span>
                                         <div className="project-info-modal">
                                             <span className="project-name">
-                                                {name}{name === intersection.projectName ? ' (actuel)' : ''}
+                                                {name}{name === intersection.projectName ? t(' (actuel)') : ''}
                                             </span>
                                         </div>
                                     </li>
@@ -164,35 +165,39 @@ const RelinkDossierDialog = ({ intersection, onClose, onConfirm, listProjects, l
                             </ul>
                         </div>
                     ) : (
-                        <p className="relink-hint">Aucun dossier dans le cache du navigateur.</p>
+                        <p className="relink-hint">{t('Aucun dossier dans le cache du navigateur.')}</p>
                     )}
                     <div className="modal-actions">
                         <button className="modal-btn modal-btn-secondary" onClick={handleBrowseFile}>
-                            Parcourir un fichier…
+                            {t('Parcourir un fichier…')}
                         </button>
-                        <button className="modal-btn modal-btn-secondary" onClick={onClose}>Annuler</button>
+                        <button className="modal-btn modal-btn-secondary" onClick={onClose}>{t('Annuler')}</button>
                         <button className="modal-btn modal-btn-primary" onClick={() => handlePickCached(selected)} disabled={!selected}>
-                            Suivant
+                            {t('Suivant')}
                         </button>
                     </div>
                 </>
             ) : report && (
                 <>
                     <ul className="relink-summary">
-                        <li>Dossier : {report.projectBefore} → {report.projectAfter}</li>
+                        <li>{t('Dossier : {avant} → {apres}', { avant: report.projectBefore, apres: report.projectAfter })}</li>
                         <li className={report.pfKept ? '' : 'relink-warning'}>
-                            Plan de feux : {report.pfKept ? `${report.pfAfter} (conservé)` : `${report.pfBefore} introuvable, ${report.pfAfter} choisi`}
+                            {report.pfKept
+                                ? t('Plan de feux : {plan} (conservé)', { plan: report.pfAfter })
+                                : t('Plan de feux : {avant} introuvable, {apres} choisi', { avant: report.pfBefore, apres: report.pfAfter })}
                         </li>
                         <li className={report.cycleBefore === report.cycleAfter ? '' : 'relink-warning'}>
-                            Cycle : {report.cycleBefore === report.cycleAfter ? `${report.cycleAfter} s (inchangé)` : `${report.cycleBefore} s → ${report.cycleAfter} s`}
+                            {report.cycleBefore === report.cycleAfter
+                                ? t('Cycle : {cycle} s (inchangé)', { cycle: report.cycleAfter })
+                                : t('Cycle : {avant} s → {apres} s', { avant: report.cycleBefore, apres: report.cycleAfter })}
                         </li>
-                        <GroupLine label="GF descendant" group={report.descending} />
-                        <GroupLine label="GF montant" group={report.ascending} />
+                        <GroupLine label={t('GF descendant')} group={report.descending} />
+                        <GroupLine label={t('GF montant')} group={report.ascending} />
                     </ul>
                     <div className="modal-actions">
-                        <button className="modal-btn modal-btn-secondary" onClick={() => setPending(null)}>Retour</button>
+                        <button className="modal-btn modal-btn-secondary" onClick={() => setPending(null)}>{t('Retour')}</button>
                         <button className="modal-btn modal-btn-primary" onClick={() => onConfirm(pending.updated)}>
-                            Relier ce dossier
+                            {t('Relier ce dossier')}
                         </button>
                     </div>
                 </>

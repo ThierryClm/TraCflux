@@ -3,6 +3,7 @@ import type { SyntheticEvent } from 'react';
 import CustomTooltip from './CustomTooltip';
 import { resetTextFormatting } from '../utils/resetTextFormatting';
 import { ROUGE_TEXTE, VERT_TEXTE, vertFluo } from '../utils/couleursTexte';
+import { t } from '../i18n';
 
 interface RangeBookmark {
     startPath: number[];
@@ -140,7 +141,7 @@ const RemarquesEditor = ({ remarques, updateRemarques, groupCount, popupMode = f
     // groupes — et un texte plus long était coupé à l'enregistrement.
     void groupCount;
     const calculatedMaxLength = LONGUEUR_MAX_REMARQUES;
-    const tooltipText = `Remarques générales (${LONGUEUR_MAX_REMARQUES} caractères au plus) — Sélectionnez du texte puis + (vert), − (rouge), ▲ (agrandir), ▼ (réduire)`;
+    const tooltipText = t('Remarques générales ({n} caractères au plus) — Sélectionnez du texte puis + (vert), − (rouge), ▲ (agrandir), ▼ (réduire)', { n: LONGUEUR_MAX_REMARQUES });
 
 
     const docOf = (node: Node | null) => node?.ownerDocument || document;
@@ -320,37 +321,37 @@ const RemarquesEditor = ({ remarques, updateRemarques, groupCount, popupMode = f
     return (
         <div className={`timeline-remarques no-print${popupMode ? ' remarques-popup-mode' : ''}`}>
             <div className="remarques-header">
-                <span>Remarques</span>
-                <CustomTooltip text={tip('Couleur verte (+)')}><span
+                <span>{t('Remarques')}</span>
+                <CustomTooltip text={tip(t('Couleur verte (+)'))}><span
                     className="comment-color-btn comment-color-plus"
                     role="button"
-                    aria-label="Colorer le texte sélectionné en vert"
+                    aria-label={t('Colorer le texte sélectionné en vert')}
                     onMouseDown={applyColor(VERT_TEXTE)}
                 >+</span></CustomTooltip>
-                <CustomTooltip text={tip('Couleur rouge (-)')}><span
+                <CustomTooltip text={tip(t('Couleur rouge (-)'))}><span
                     className="comment-color-btn comment-color-minus"
                     role="button"
-                    aria-label="Colorer le texte sélectionné en rouge"
+                    aria-label={t('Colorer le texte sélectionné en rouge')}
                     onMouseDown={applyColor('#F44336')}
                 >−</span></CustomTooltip>
-                <CustomTooltip text={tip('Agrandir le texte sélectionné')}><span
+                <CustomTooltip text={tip(t('Agrandir le texte sélectionné'))}><span
                     className="comment-size-btn"
                     role="button"
-                    aria-label="Agrandir la taille du texte sélectionné"
+                    aria-label={t('Agrandir la taille du texte sélectionné')}
                     onMouseDown={applyResize(+2)}
                 >▲</span></CustomTooltip>
-                <CustomTooltip text={tip('Réduire le texte sélectionné')}><span
+                <CustomTooltip text={tip(t('Réduire le texte sélectionné'))}><span
                     className="comment-size-btn"
                     role="button"
-                    aria-label="Réduire la taille du texte sélectionné"
+                    aria-label={t('Réduire la taille du texte sélectionné')}
                     onMouseDown={applyResize(-2)}
                 >▼</span></CustomTooltip>
-                <CustomTooltip text={tip('Réinitialiser la couleur et la taille')}><span
+                <CustomTooltip text={tip(t('Réinitialiser la couleur et la taille'))}><span
                     className="comment-reset-btn"
                     role="button"
-                    aria-label="Réinitialiser la couleur et la taille des remarques"
+                    aria-label={t('Réinitialiser la couleur et la taille des remarques')}
                     onMouseDown={resetFormatting}
-                >Réinit.</span></CustomTooltip>
+                >{t('Réinit.')}</span></CustomTooltip>
             </div>
             <div
                 ref={editableRef}

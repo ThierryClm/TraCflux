@@ -7,6 +7,7 @@ import type {
     MouseEventHandler,
 } from 'react';
 import './NumericInput.css';
+import { t } from '../i18n';
 
 interface NumericInputProps {
     value?: string | number | null;
@@ -133,10 +134,10 @@ const NumericInput = ({
     const numValue = isEmpty ? null : parseInt(trimmed);
     let errorMsg = null;
     if (numValue !== null && !Number.isNaN(numValue)) {
-        if (min !== undefined && numValue < min) errorMsg = `Valeur minimum : ${min}`;
-        else if (max !== undefined && numValue > max) errorMsg = `Valeur maximum : ${max}`;
+        if (min !== undefined && numValue < min) errorMsg = t('Valeur minimum : {n}', { n: min });
+        else if (max !== undefined && numValue > max) errorMsg = t('Valeur maximum : {n}', { n: max });
     } else if (isEmpty && !allowEmpty) {
-        errorMsg = 'Valeur requise';
+        errorMsg = t('Valeur requise');
     }
 
     const cls = `${className} ${errorMsg ? 'numeric-input-error' : ''} ${rejected ? 'numeric-input-rejected' : ''} ${wrapped ? 'numeric-input-wrapped' : ''}`.trim();

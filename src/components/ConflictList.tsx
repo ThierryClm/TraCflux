@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Groupe } from '../types/projet';
+import { t } from '../i18n';
 
 export interface ConflictInfo {
     from: number;
@@ -77,8 +78,8 @@ const ConflictList = ({
         <button
             className="detach-btn"
             onClick={onDetach}
-            title={tip("Ouvrir la liste des conflits dans une fenêtre séparée (écran principal ou secondaire)")}
-        >Détacher</button>
+            title={tip(t("Ouvrir la liste des conflits dans une fenêtre séparée (écran principal ou secondaire)"))}
+        >{t('Détacher')}</button>
     ) : null;
 
     const renderItem = (c: ConflictInfo, i: number, potentiel: boolean) => {
@@ -97,13 +98,13 @@ const ConflictList = ({
                 style={{ cursor: 'pointer' }}
             >
                 {c.type === 'intergreen' ? (
-                    <>GF{c.from} → GF{c.to} : Dégagement insuffisant ({c.actual!.toFixed(1)}s / {c.required}s requis)</>
+                    <>{t('GF{de} → GF{vers} : Dégagement insuffisant ({reel}s / {requis}s requis)', { de: c.from, vers: c.to, reel: c.actual!.toFixed(1), requis: c.required })}</>
                 ) : (
                     <>GF{c.from} ↔ GF{c.to} : {c.message}</>
                 )}
                 {potentiel && (
                     <span className="conflict-flag">
-                        ({flagLabel === 'a' ? 'aiguillage' : 'escamotage'})
+                        ({flagLabel === 'a' ? t('aiguillage') : t('escamotage')})
                     </span>
                 )}
             </li>
@@ -114,7 +115,7 @@ const ConflictList = ({
         <div className={`conflict-list${sansMajeur ? ' conflict-list-sans-majeur' : ''}${detached ? ' conflict-list-detached' : ''}`}>
             {count === 0 ? (
                 <div className="conflict-empty-row">
-                    <p className="conflict-none">Aucun conflit détecté.</p>
+                    <p className="conflict-none">{t('Aucun conflit détecté.')}</p>
                     {detacher}
                 </div>
             ) : (
@@ -122,7 +123,7 @@ const ConflictList = ({
                     {majeurs.length > 0 && (
                         <div className="conflict-section">
                             <h4 className="conflict-section-majeurs">
-                                Conflits majeurs — {majeurs.length}
+                                {t('Conflits majeurs — {n}', { n: majeurs.length })}
                                 {detacher}
                             </h4>
                             <ul>{majeurs.map((c, i) => renderItem(c, i, false))}</ul>
@@ -133,9 +134,9 @@ const ConflictList = ({
                         <div className="conflict-section">
                             <h4
                                 className="conflict-section-potentiels"
-                                title={tip("Conflits présents dans le diagramme, mais traités par la micro-régulation (aiguillage ou escamotage)")}
+                                title={tip(t("Conflits présents dans le diagramme, mais traités par la micro-régulation (aiguillage ou escamotage)"))}
                             >
-                                Conflits potentiels — {potentiels.length}
+                                {t('Conflits potentiels — {n}', { n: potentiels.length })}
                                 {majeurs.length === 0 ? detacher : null}
                             </h4>
                             <ul>{potentiels.map((c, i) => renderItem(c, i, true))}</ul>

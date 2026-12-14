@@ -5,6 +5,7 @@ import type { EtatProjet } from './useTrafficLight';
 import type { ChangeEvent, Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { ActionMicro, Groupe, JeuTrafic, Matrice, PlanDeFeu } from '../types/projet';
 import type { RecentDirectory, RecentDirectoryType } from './useRecentDirectories';
+import { t } from '../i18n';
 
 type StateSetter<T> = Dispatch<SetStateAction<T>>;
 
@@ -103,7 +104,7 @@ const useImportOperations = ({
         try {
             const options: FilePickerOptionsLike = {
                 types: [{
-                    description: 'Fichiers Excel',
+                    description: t('Fichiers Excel'),
                     accept: {
                         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
                         'application/vnd.ms-excel': ['.xls']
@@ -160,15 +161,15 @@ const useImportOperations = ({
                 });
             }
 
-            toast.success(`Import réussi : ${importedData.groups.length} groupes, ${importedData.actionData.length} actions`);
+            toast.success(t('Import réussi : {groupes} groupes, {actions} actions', { groupes: importedData.groups.length, actions: importedData.actionData.length }));
             if (importedData.warnings && importedData.warnings.length > 0) {
-                toast.info(`${importedData.warnings.length} avertissement(s) — voir console`);
+                toast.info(t('{n} avertissement(s) — voir console', { n: importedData.warnings.length }));
                 console.warn('Avertissements import :', importedData.warnings);
             }
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur import Excel:', e);
-                toast.error('Échec de l\'import : ' + e.message);
+                toast.error(t('Échec de l\'import : {message}', { message: e.message }));
             }
         }
     };
@@ -176,7 +177,7 @@ const useImportOperations = ({
     // Import Excel depuis un répertoire récent
     const handleImportExcelFromRecentDir = async (dirIndex: number) => {
         if (!window.showOpenFilePicker) {
-            toast.error('API File System non supportée par ce navigateur');
+            toast.error(t('API File System non supportée par ce navigateur'));
             return;
         }
 
@@ -186,7 +187,7 @@ const useImportOperations = ({
 
             const options: FilePickerOptionsLike = {
                 types: [{
-                    description: 'Fichiers Excel',
+                    description: t('Fichiers Excel'),
                     accept: {
                         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
                         'application/vnd.ms-excel': ['.xls']
@@ -241,15 +242,15 @@ const useImportOperations = ({
                 });
             }
 
-            toast.success(`Import réussi : ${importedData.groups.length} groupes, ${importedData.actionData.length} actions`);
+            toast.success(t('Import réussi : {groupes} groupes, {actions} actions', { groupes: importedData.groups.length, actions: importedData.actionData.length }));
             if (importedData.warnings && importedData.warnings.length > 0) {
-                toast.info(`${importedData.warnings.length} avertissement(s) — voir console`);
+                toast.info(t('{n} avertissement(s) — voir console', { n: importedData.warnings.length }));
                 console.warn('Avertissements import :', importedData.warnings);
             }
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur import Excel:', e);
-                toast.error('Échec de l\'import : ' + e.message);
+                toast.error(t('Échec de l\'import : {message}', { message: e.message }));
             }
         }
     };
@@ -257,7 +258,7 @@ const useImportOperations = ({
     // Handle CSV/Excel import (fallback modal)
     const handleImport = async () => {
         if (!importFile) {
-            setImportError('Veuillez sélectionner un fichier');
+            setImportError(t('Veuillez sélectionner un fichier'));
             return;
         }
 
@@ -297,9 +298,9 @@ const useImportOperations = ({
                 setImportModal(false);
                 setImportFile(null);
                 setImportError('');
-                toast.success(`Import réussi : ${importedData.groups.length} groupes, ${importedData.actionData.length} actions`);
+                toast.success(t('Import réussi : {groupes} groupes, {actions} actions', { groupes: importedData.groups.length, actions: importedData.actionData.length }));
                 if (importedData.warnings && importedData.warnings.length > 0) {
-                    toast.info(`${importedData.warnings.length} avertissement(s) — voir console`);
+                    toast.info(t('{n} avertissement(s) — voir console', { n: importedData.warnings.length }));
                     console.warn('Avertissements import :', importedData.warnings);
                 }
             }
@@ -310,13 +311,13 @@ const useImportOperations = ({
                     try {
                         const content = e.target?.result;
                         if (typeof content !== 'string') {
-                            setImportError('Le contenu du fichier CSV est invalide');
+                            setImportError(t('Le contenu du fichier CSV est invalide'));
                             return;
                         }
                         const lines = content.split('\n').filter(line => line.trim());
 
                         if (lines.length < 2) {
-                            setImportError('Le fichier CSV est vide ou invalide');
+                            setImportError(t('Le fichier CSV est vide ou invalide'));
                             return;
                         }
 
@@ -351,7 +352,7 @@ const useImportOperations = ({
                         }
 
                         if (importedGroups.length === 0) {
-                            setImportError('Aucune donnée valide trouvée dans le fichier');
+                            setImportError(t('Aucune donnée valide trouvée dans le fichier'));
                             return;
                         }
 
@@ -369,15 +370,15 @@ const useImportOperations = ({
                         setImportFile(null);
                         setImportError('');
                     } catch (err) {
-                        setImportError('Erreur lors de la lecture du fichier: ' + err.message);
+                        setImportError(t('Erreur lors de la lecture du fichier: {message}', { message: err.message }));
                     }
                 };
                 reader.onerror = () => {
-                    setImportError('Erreur lors de la lecture du fichier');
+                    setImportError(t('Erreur lors de la lecture du fichier'));
                 };
                 reader.readAsText(importFile);
             } else {
-                setImportError('Format de fichier non supporté. Utilisez .xlsx, .xls ou .csv');
+                setImportError(t('Format de fichier non supporté. Utilisez .xlsx, .xls ou .csv'));
             }
         } catch (err) {
             setImportError(err.message);
@@ -396,7 +397,7 @@ const useImportOperations = ({
     // Handle HTM import
     const handleHTMImport = () => {
         if (!htmFile) {
-            setHtmImportError('Veuillez sélectionner un fichier HTM');
+            setHtmImportError(t('Veuillez sélectionner un fichier HTM'));
             return;
         }
 
@@ -405,13 +406,13 @@ const useImportOperations = ({
             try {
                 const content = e.target?.result;
                 if (typeof content !== 'string') {
-                    setHtmImportError('Le contenu du fichier HTM est invalide');
+                    setHtmImportError(t('Le contenu du fichier HTM est invalide'));
                     return;
                 }
                 const parsedGroups = parseHTMFile(content) as Groupe[];
 
                 if (parsedGroups.length === 0) {
-                    setHtmImportError('Aucune donnée de groupe de feu trouvée dans le fichier HTM');
+                    setHtmImportError(t('Aucune donnée de groupe de feu trouvée dans le fichier HTM'));
                     return;
                 }
 
@@ -447,11 +448,11 @@ const useImportOperations = ({
                 setHtmFile(null);
                 setHtmImportError('');
             } catch (err) {
-                setHtmImportError('Erreur lors de la lecture du fichier: ' + err.message);
+                setHtmImportError(t('Erreur lors de la lecture du fichier: {message}', { message: err.message }));
             }
         };
         reader.onerror = () => {
-            setHtmImportError('Erreur lors de la lecture du fichier');
+            setHtmImportError(t('Erreur lors de la lecture du fichier'));
         };
         reader.readAsText(htmFile);
     };

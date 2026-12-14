@@ -33,6 +33,7 @@ import type {
     GreenWaveIntersection, GreenWavePf, GreenWavePfParams, GreenWaveProjectSource, GreenWaveSettings, SavedGreenWave
 } from './types/greenWave';
 import './components/GreenWaveViewer.css';
+import { selon, t } from './i18n';
 
 // Bornes des distances de carrefour : [-9999 ; +9999] m. Les valeurs
 // négatives permettent de placer des carrefours au sud d'un point 0
@@ -157,7 +158,7 @@ const GreenWavePage = () => {
         geometryKey: 'greenWaveDataTable',
         isOpen: showFloatingDataTable,
         onClose: () => setShowFloatingDataTable(false),
-        title: 'Tableau des données saisies — Onde verte',
+        title: t('Tableau des données saisies — Onde verte'),
         width: 1260,
         height: 500
     });
@@ -256,7 +257,7 @@ const GreenWavePage = () => {
             const startsWithPrefix = /^ondes?\s*vertes?\b/.test(nameLower);
             document.title = startsWithPrefix
                 ? settings.name
-                : `Onde Verte - ${settings.name}`;
+                : t('Onde Verte - {nom}', { nom: settings.name });
         }
         // À la fin de l'application des settings, relâche le garde-fou et
         // marque le projet comme propre. setTimeout 0 pour laisser React
@@ -278,7 +279,7 @@ const GreenWavePage = () => {
             setShowRestoreModal(true);
         } catch (e) {
             console.error('Failed to read savedGreenWaves', e);
-            showAlert({ title: 'Erreur', message: "Impossible de lire la liste des ondes vertes récentes." });
+            showAlert({ title: t('Erreur'), message: t("Impossible de lire la liste des ondes vertes récentes.") });
         }
     };
 
@@ -289,14 +290,14 @@ const GreenWavePage = () => {
         try {
             const data = readSavedGreenWaves()[name];
             if (!data || !Array.isArray(data.intersections)) {
-                showAlert({ title: 'Entrée invalide', message: "Cet enregistrement n'est pas une onde verte exploitable." });
+                showAlert({ title: t('Entrée invalide'), message: t("Cet enregistrement n'est pas une onde verte exploitable.") });
                 return;
             }
             if (gwIsDirty) {
                 const ok = await askConfirm({
-                    title: 'Modifications non enregistrées',
-                    message: "L'onde verte courante a des modifications non enregistrées qui seront perdues.\n\nContinuer et restaurer le projet sélectionné ?",
-                    confirmLabel: 'Continuer',
+                    title: t('Modifications non enregistrées'),
+                    message: t("L'onde verte courante a des modifications non enregistrées qui seront perdues.\n\nContinuer et restaurer le projet sélectionné ?"),
+                    confirmLabel: t('Continuer'),
                     danger: true,
                 });
                 if (!ok) return;
@@ -308,7 +309,7 @@ const GreenWavePage = () => {
             applySettings(data);
         } catch (e) {
             console.error('Restore failed', e);
-            showAlert({ title: 'Erreur de restauration', message: `Erreur lors de la restauration : ${e.message}` });
+            showAlert({ title: t('Erreur de restauration'), message: t('Erreur lors de la restauration : {message}', { message: e.message }) });
         }
     };
 
@@ -318,12 +319,12 @@ const GreenWavePage = () => {
         // Onde verte exemple : non enregistrable (l'entrée de menu est
         // déjà grisée — filet de sécurité pour les autres déclencheurs).
         if (isExampleSession()) {
-            toast.info('Onde verte exemple : non enregistrable. Faites « Fichier → Nouveau » pour démarrer la vôtre.');
+            toast.info(t('Onde verte exemple : non enregistrable. Faites « Fichier → Nouveau » pour démarrer la vôtre.'));
             return;
         }
 
         if (!window.showSaveFilePicker) {
-            showAlert({ title: 'Navigateur non compatible', message: 'Votre navigateur ne supporte pas la sauvegarde de fichiers (File System Access API). Le cache navigateur est mis à jour automatiquement, mais l\'export en fichier .json n\'est pas disponible sur ce navigateur.' });
+            showAlert({ title: t('Navigateur non compatible'), message: t('Votre navigateur ne supporte pas la sauvegarde de fichiers (File System Access API). Le cache navigateur est mis à jour automatiquement, mais l\'export en fichier .json n\'est pas disponible sur ce navigateur.') });
             return;
         }
 
@@ -357,7 +358,7 @@ const GreenWavePage = () => {
             const options: FilePickerOptionsLike = {
                 suggestedName: `${suggestedFileName}.json`,
                 types: [{
-                    description: 'Fichier Onde Verte JSON',
+                    description: t('Fichier Onde Verte JSON'),
                     accept: { 'application/json': ['.json'] }
                 }]
             };
@@ -378,7 +379,7 @@ const GreenWavePage = () => {
                 const savedFile = await fileHandle.getFile();
                 const savedContent = await savedFile.text();
                 if (!savedContent || savedContent.trim() === '') {
-                    showAlert({ title: 'Sauvegarde vide', message: 'Attention : le fichier semble vide après la sauvegarde.\n\nVeuillez réessayer.' });
+                    showAlert({ title: t('Sauvegarde vide'), message: t('Attention : le fichier semble vide après la sauvegarde.\n\nVeuillez réessayer.') });
                     return;
                 }
             } catch (verifyError) {
@@ -421,11 +422,11 @@ const GreenWavePage = () => {
             setLoadedFileName(savedName);
             setGwIsDirty(false);
 
-            toast.success(`Onde verte enregistrée dans « ${fileHandle.name} »`);
+            toast.success(t('Onde verte enregistrée dans « {fichier} »', { fichier: fileHandle.name }));
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur sauvegarde fichier:', e);
-                showAlert({ title: 'Erreur de sauvegarde', message: 'Erreur lors de la sauvegarde du fichier : ' + e.message });
+                showAlert({ title: t('Erreur de sauvegarde'), message: t('Erreur lors de la sauvegarde du fichier : {message}', { message: e.message }) });
             }
         }
     };
@@ -479,21 +480,21 @@ const GreenWavePage = () => {
         // Fenêtre récapitulative : carrefours synchronisés / non synchronisés + limite
         const lines: string[] = [];
         if (synced.length > 0) {
-            lines.push(`${synced.length} carrefour(s) synchronisé(s) :`);
+            lines.push(t('{n} carrefour(s) synchronisé(s) :', { n: synced.length }));
             synced.forEach(name => lines.push(`  - ${name}`));
         }
         if (notSynced.length > 0) {
             if (lines.length) lines.push('');
-            lines.push(`${notSynced.length} carrefour(s) non synchronisé(s) :`);
+            lines.push(t('{n} carrefour(s) non synchronisé(s) :', { n: notSynced.length }));
             notSynced.forEach(name => lines.push(`  - ${name}`));
             lines.push('');
-            lines.push("Ces carrefours n'ont pas de projet disponible dans le cache du navigateur : seuls les projets récemment ouverts ou enregistrés y sont conservés. Pour les rafraîchir, ouvrez puis enregistrez leur projet dans le module principal, puis relancez la synchronisation.");
+            lines.push(t("Ces carrefours n'ont pas de projet disponible dans le cache du navigateur : seuls les projets récemment ouverts ou enregistrés y sont conservés. Pour les rafraîchir, ouvrez puis enregistrez leur projet dans le module principal, puis relancez la synchronisation."));
         }
         if (lines.length === 0) {
-            lines.push('Aucun carrefour à synchroniser.');
+            lines.push(t('Aucun carrefour à synchroniser.'));
         }
 
-        showAlert({ title: "Synchronisation de l'onde verte", message: lines.join('\n') });
+        showAlert({ title: t("Synchronisation de l'onde verte"), message: lines.join('\n') });
     };
 
     // Détection des modifications non sauvegardées : à chaque changement d'un
@@ -515,7 +516,7 @@ const GreenWavePage = () => {
             // Lancement du module sans projet pré-chargé : titre minimal
             // pour l'écran d'accueil. Sera remplacé par « Onde Verte - <nom> »
             // dès qu'un projet est chargé via Fichier > Nouveau ou Ouvrir.
-            document.title = 'Onde verte';
+            document.title = t('Onde verte');
             return;
         }
 
@@ -528,7 +529,7 @@ const GreenWavePage = () => {
                 try {
                     const data: GreenWaveIntersection[] = JSON.parse(savedData);
                     setIntersections(data);
-                    document.title = `Onde Verte - ${data.length} carrefours`;
+                    document.title = t('Onde Verte - {n} carrefours', { n: data.length });
                 } catch (e) {
                     console.error('Failed to load green wave data', e);
                 }
@@ -547,7 +548,7 @@ const GreenWavePage = () => {
                 .then(({ intersections: data, settings }) => {
                     if (data) {
                         setIntersections(data);
-                        document.title = `Onde Verte - ${data.length} carrefours`;
+                        document.title = t('Onde Verte - {n} carrefours', { n: data.length });
                     }
                     if (settings) applySettings(settings);
                 })
@@ -710,7 +711,7 @@ const GreenWavePage = () => {
         const projectKey = `traffic_project_${selectedProject}`;
         const projectRaw = localStorage.getItem(projectKey);
         if (!projectRaw) {
-            showAlert({ title: 'Chargement impossible', message: `Impossible de charger le projet « ${selectedProject} ».` });
+            showAlert({ title: t('Chargement impossible'), message: t('Impossible de charger le projet « {projet} ».', { projet: selectedProject }) });
             return;
         }
 
@@ -748,7 +749,7 @@ const GreenWavePage = () => {
             setIntersections(prev => [...(prev || []), newIntersection]);
         } catch (e) {
             console.error('Failed to load project data', e);
-            showAlert({ title: 'Erreur de chargement', message: `Erreur lors du chargement du projet « ${selectedProject} ».` });
+            showAlert({ title: t('Erreur de chargement'), message: t('Erreur lors du chargement du projet « {projet} ».', { projet: selectedProject }) });
         }
     };
 
@@ -758,7 +759,7 @@ const GreenWavePage = () => {
         const availableProjects = listCachedProjectNamesByUse();
 
         if (availableProjects.length === 0) {
-            showAlert({ title: 'Aucun projet', message: 'Aucun projet sauvegardé disponible.' });
+            showAlert({ title: t('Aucun projet'), message: t('Aucun projet sauvegardé disponible.') });
             return;
         }
 
@@ -908,9 +909,9 @@ const GreenWavePage = () => {
         gwLeaveExample(); // créer une onde verte : on quitte l'exemple
         if (gwIsDirty) {
             const ok = await askConfirm({
-                title: 'Modifications non enregistrées',
-                message: "L'onde verte courante a des modifications non enregistrées qui seront perdues.\n\nContinuer et créer une nouvelle onde verte ?",
-                confirmLabel: 'Continuer',
+                title: t('Modifications non enregistrées'),
+                message: t("L'onde verte courante a des modifications non enregistrées qui seront perdues.\n\nContinuer et créer une nouvelle onde verte ?"),
+                confirmLabel: t('Continuer'),
                 danger: true,
             });
             // L'utilisateur annule : ne ferme pas le dialogue, lui laisse
@@ -925,7 +926,7 @@ const GreenWavePage = () => {
         setSpeedLineOffsetDown(0);
         setPfParams({});
         setShowCreateDialog(false);
-        document.title = 'Onde Verte';
+        document.title = t('Onde Verte');
         setTimeout(() => {
             isApplyingSettingsRef.current = false;
             setGwIsDirty(false);
@@ -969,11 +970,11 @@ const GreenWavePage = () => {
                 }
                 gwLeaveExample(); // ouvrir un fichier : on quitte l'exemple
                 loadGreenWaveData(data, settingsFromFile(data, data.name || 'Onde verte exemple', 'Onde verte_Exemple'));
-                document.title = `Onde Verte - ${data.name || 'exemple'}`;
+                document.title = t('Onde Verte - {nom}', { nom: data.name || t('exemple') });
                 window.history.replaceState({}, '', `${window.location.pathname}?greenwave`);
             } catch (e) {
                 console.error("Échec du chargement de l'onde verte exemple", e);
-                showAlert({ title: 'Erreur', message: "Impossible de charger l'onde verte exemple." });
+                showAlert({ title: t('Erreur'), message: t("Impossible de charger l'onde verte exemple.") });
             }
         })();
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1005,23 +1006,23 @@ const GreenWavePage = () => {
     // on demande confirmation avant d'écraser.
     const handleOpenGreenWaveFile = async () => {
         if (!window.showOpenFilePicker) {
-            showAlert({ title: 'Navigateur non compatible', message: "Votre navigateur ne supporte pas l'ouverture de fichiers. Utilisez l'application principale." });
+            showAlert({ title: t('Navigateur non compatible'), message: t("Votre navigateur ne supporte pas l'ouverture de fichiers. Utilisez l'application principale.") });
             return;
         }
         try {
             const [fileHandle] = await safeShowOpenFilePicker({
-                types: [{ description: 'Fichier Onde Verte JSON', accept: { 'application/json': ['.json'] } }],
+                types: [{ description: t('Fichier Onde Verte JSON'), accept: { 'application/json': ['.json'] } }],
                 multiple: false
             });
             const file = await fileHandle.getFile();
             const content = await file.text();
             if (!content || !content.trim()) {
-                showAlert({ title: 'Fichier vide', message: 'Le fichier est vide.' });
+                showAlert({ title: t('Fichier vide'), message: t('Le fichier est vide.') });
                 return;
             }
             const data = JSON.parse(content);
             if (!data || typeof data !== 'object') {
-                showAlert({ title: 'Fichier invalide', message: 'Le fichier ne contient pas un objet JSON valide.' });
+                showAlert({ title: t('Fichier invalide'), message: t('Le fichier ne contient pas un objet JSON valide.') });
                 return;
             }
             // Détection croisée : un fichier projet de carrefour (champs
@@ -1030,11 +1031,11 @@ const GreenWavePage = () => {
             if (!Array.isArray(data.intersections)) {
                 if (looksLikeCarrefour) {
                     showAlert({
-                        title: 'Fichier incompatible',
-                        message: "Ce fichier est un projet de carrefour, pas une onde verte. Pour l'ouvrir, utilisez le module Diagramme de Feux (fenêtre principale, Fichier → Ouvrir un projet)."
+                        title: t('Fichier incompatible'),
+                        message: t("Ce fichier est un projet de carrefour, pas une onde verte. Pour l'ouvrir, utilisez le module Diagramme de Feux (fenêtre principale, Fichier → Ouvrir un projet).")
                     });
                 } else {
-                    showAlert({ title: 'Fichier invalide', message: "Le fichier ne contient pas de données d'onde verte valides." });
+                    showAlert({ title: t('Fichier invalide'), message: t("Le fichier ne contient pas de données d'onde verte valides.") });
                 }
                 return;
             }
@@ -1043,9 +1044,9 @@ const GreenWavePage = () => {
             // si le fichier choisi n'est pas exploitable.)
             if (gwIsDirty) {
                 const ok = await askConfirm({
-                    title: 'Modifications non enregistrées',
-                    message: "L'onde verte courante a des modifications non enregistrées qui seront perdues.\n\nContinuer et ouvrir le fichier sélectionné ?",
-                    confirmLabel: 'Continuer',
+                    title: t('Modifications non enregistrées'),
+                    message: t("L'onde verte courante a des modifications non enregistrées qui seront perdues.\n\nContinuer et ouvrir le fichier sélectionné ?"),
+                    confirmLabel: t('Continuer'),
                     danger: true,
                 });
                 if (!ok) return;
@@ -1056,7 +1057,7 @@ const GreenWavePage = () => {
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur ouverture fichier onde verte:', e);
-                showAlert({ title: "Erreur d'ouverture", message: "Erreur lors de l'ouverture du fichier : " + e.message });
+                showAlert({ title: t("Erreur d'ouverture"), message: t("Erreur lors de l'ouverture du fichier : {message}", { message: e.message }) });
             }
         }
     };
@@ -1133,7 +1134,7 @@ const GreenWavePage = () => {
     // Aide : modale locale qui réutilise le composant HelpContent partagé avec
     // l'app principale, focalisée sur le chapitre Onde verte à l'ouverture.
     const helpModal = (
-        <Modal isOpen={showHelpModal} onClose={() => setShowHelpModal(false)} title="Aide - TraCflux" className="modal-wide">
+        <Modal isOpen={showHelpModal} onClose={() => setShowHelpModal(false)} title={t('Aide - TraCflux')} className="modal-wide">
             <HelpContent initialAnchor="help-onde-verte" />
         </Modal>
     );
@@ -1158,7 +1159,7 @@ const GreenWavePage = () => {
             return (
                 <div className="green-wave-page">
                     <div className="green-wave-loading">
-                        Chargement des données...
+                        {t('Chargement des données...')}
                     </div>
                 </div>
             );
@@ -1168,21 +1169,27 @@ const GreenWavePage = () => {
                 {menuBar}
                 <div className="gw-welcome-screen">
                     <p className="gw-welcome-hint">
+                        {selon(<>
                         Aucune onde verte ouverte.<br/>
                         Choisissez <strong>Fichier → Nouveau</strong> pour en créer une à partir de vos projets sauvegardés,
                         ou <strong>Fichier → Ouvrir</strong> pour charger un fichier <code>.json</code> existant.
+                        </>, <>
+                        No green wave open.<br/>
+                        Choose <strong>File → New</strong> to create one from your saved projects,
+                        or <strong>File → Open</strong> to load an existing <code>.json</code> file.
+                        </>)}
                     </p>
                     {showExampleInvite && (
                     <p className="gw-welcome-hint">
-                        Première visite ?{' '}
+                        {t('Première visite ?')}{' '}
                         <button
                             type="button"
                             className="welcome-example-link"
                             onClick={() => window.open(`${window.location.pathname}?greenwave&example=ondeverte`, '_blank')}
                         >
-                            Découvrir avec une onde verte exemple
+                            {t('Découvrir avec une onde verte exemple')}
                         </button>
-                        {' '}(s'ouvre dans une nouvelle fenêtre).
+                        {' '}{t("(s'ouvre dans une nouvelle fenêtre).")}
                     </p>
                     )}
                 </div>
@@ -1202,12 +1209,13 @@ const GreenWavePage = () => {
             {menuBar}
             {gwIsExample && (
                 <div className="example-banner" role="status">
-                    🧪 Onde verte exemple — librement modifiable, mais <strong>non enregistrable</strong> (sauvegarde et stockage désactivés). Faites <strong>Fichier → Nouveau</strong> pour démarrer la vôtre.
+                    🧪 {selon(<>Onde verte exemple — librement modifiable, mais <strong>non enregistrable</strong> (sauvegarde et stockage désactivés). Faites <strong>Fichier → Nouveau</strong> pour démarrer la vôtre.</>,
+                        <>Example green wave — freely editable, but <strong>cannot be saved</strong> (saving and storage disabled). Use <strong>File → New</strong> to start your own.</>)}
                 </div>
             )}
             <div className="green-wave-page-header">
                 <h1>
-                    Onde Verte
+                    {t('Onde Verte')}
                     {greenWaveName && <span className="folder-name">- {greenWaveName}</span>}
                 </h1>
                 {intersections?.[0]?.pfTabs && intersections[0].pfTabs.length > 0 && (
@@ -1215,7 +1223,7 @@ const GreenWavePage = () => {
                         className="green-wave-pf-select"
                         value={intersections[0].selectedPfId || 1}
                         onChange={(e) => handleGlobalPfChange(parseInt(e.target.value))}
-                        title="Changer le plan de feu pour tous les carrefours (par nom ou durée de cycle)"
+                        title={t('Changer le plan de feu pour tous les carrefours (par nom ou durée de cycle)')}
                     >
                         {intersections[0].pfTabs.map(pf => (
                             <option key={pf.id} value={pf.id}>
@@ -1226,7 +1234,7 @@ const GreenWavePage = () => {
                 )}
                 <div className="green-wave-controls">
                     <label style={{ color: '#8BC34A' }}>
-                        V. mont :
+                        {t('V. mont :')}
                         <input
                             type="number"
                             value={speedUp}
@@ -1238,7 +1246,7 @@ const GreenWavePage = () => {
                         km/h
                     </label>
                     <label style={{ color: '#FF9800' }}>
-                        V. desc :
+                        {t('V. desc :')}
                         <input
                             type="number"
                             value={speedDown}

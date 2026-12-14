@@ -6,6 +6,7 @@ import { setMainOverlayOpen } from '../hooks/usePopupWindow';
 import { famillesPourType, libelleSignalIsr, signalAdmis } from '../utils/signauxIsr';
 import { usePrefsVerrou } from '../utils/verrouSaisie';
 import './SignalSelect.css';
+import { t } from '../i18n';
 
 interface SignalSelectProps {
     value: string;
@@ -108,7 +109,7 @@ const SignalSelect = ({ value, type, courant, label, title, tooltipsEnabled = tr
     const recherche = useRef({ texte: '', instant: 0 });
     const familles = famillesPourType(type);
     const horsListe = value && !signalAdmis(type, value) ? [{ code: value, libelle: libelleSignalIsr(value) ?? value }] : [];
-    const options = [{ code: '', libelle: 'Aucun signal' }, ...horsListe, ...familles.flatMap(f => f.signaux)];
+    const options = [{ code: '', libelle: t('Aucun signal') }, ...horsListe, ...familles.flatMap(f => f.signaux)];
     const documentCible = ouverture?.document;
     const modifiable = () => !verrouille && !bouton.current?.closest('.dossier-readonly');
 
@@ -217,7 +218,7 @@ const SignalSelect = ({ value, type, courant, label, title, tooltipsEnabled = tr
         </button>
         {ouvert && documentCible && createPortal(
             <div ref={liste} id={id} role="listbox" aria-label={label} className="signal-select-list" style={position}>
-                {option('', 'Aucun signal')}
+                {option('', t('Aucun signal'))}
                 {horsListe.map(o => option(o.code, o.libelle))}
                 {familles.map((f, i) => <div role="group" aria-labelledby={`${id}-famille-${i}`} key={f.famille}>
                     <div className="signal-select-family" id={`${id}-famille-${i}`}>{f.famille}</div>

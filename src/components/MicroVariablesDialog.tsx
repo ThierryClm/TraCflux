@@ -4,6 +4,7 @@ import { useMicroVariables } from './MicroVariablesProvider';
 import { DEFAULT_MICRO_VARIABLES } from '../utils/microVariables';
 import type { MicroVariable } from '../utils/microVariables';
 import './MicroVariablesDialog.css';
+import { selon, t } from '../i18n';
 
 interface MicroVariablesDialogProps {
     isOpen: boolean;
@@ -45,46 +46,53 @@ const MicroVariablesDialog = ({ isOpen, onClose, tooltipsEnabled = true }: Micro
         <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title="Variables Priorité Bus"
+            title={t('Variables Priorité Bus')}
             className="micro-variables-modal"
         >
             <p className="micro-variables-intro">
-                Ces variables sont reconnues dans les conditions de micro-régulation et
-                s'y affichent en <span className="micro-keyword">violet</span> (avec leur
-                suffixe : <span className="micro-keyword">DA2</span>,{' '}
-                <span className="micro-keyword">TMAB0</span>…). La liste est enregistrée
-                dans les réglages de l'application.
+                {selon(
+                    <>Ces variables sont reconnues dans les conditions de micro-régulation et
+                    s'y affichent en <span className="micro-keyword">violet</span> (avec leur
+                    suffixe : <span className="micro-keyword">DA2</span>,{' '}
+                    <span className="micro-keyword">TMAB0</span>…). La liste est enregistrée
+                    dans les réglages de l'application.</>,
+                    <>These variables are recognised in micro-regulation conditions and
+                    are shown in <span className="micro-keyword">purple</span> (with their
+                    suffix: <span className="micro-keyword">DA2</span>,{' '}
+                    <span className="micro-keyword">TMAB0</span>…). The list is saved
+                    in the application settings.</>
+                )}
             </p>
 
             <div className="micro-variables-table" role="table">
                 <div className="micro-variables-head" role="row">
-                    <span role="columnheader">Variable</span>
-                    <span role="columnheader">Signification</span>
-                    <span role="columnheader" aria-label="Actions" />
+                    <span role="columnheader">{t('Variable')}</span>
+                    <span role="columnheader">{t('Signification')}</span>
+                    <span role="columnheader" aria-label={t('Actions')} />
                 </div>
                 {rows.length === 0 && (
-                    <div className="micro-variables-empty">Aucune variable — ajoutez-en une ci-dessous.</div>
+                    <div className="micro-variables-empty">{t('Aucune variable — ajoutez-en une ci-dessous.')}</div>
                 )}
                 {rows.map((row, i) => (
                     <div className="micro-variables-row" role="row" key={i}>
                         <input
                             className="micro-variables-name"
                             value={row.name}
-                            placeholder="Nom"
+                            placeholder={t('Nom')}
                             onChange={(e) => updateRow(i, 'name', e.target.value)}
                         />
                         <textarea
                             className="micro-variables-desc"
                             value={row.description}
-                            placeholder="Signification (facultatif)"
+                            placeholder={t('Signification (facultatif)')}
                             rows={2}
                             onChange={(e) => updateRow(i, 'description', e.target.value)}
                         />
                         <button
                             className="micro-variables-remove"
                             onClick={() => removeRow(i)}
-                            title={tip('Supprimer cette variable')}
-                            aria-label="Supprimer cette variable"
+                            title={tip(t('Supprimer cette variable'))}
+                            aria-label={t('Supprimer cette variable')}
                         >
                             ×
                         </button>
@@ -93,23 +101,23 @@ const MicroVariablesDialog = ({ isOpen, onClose, tooltipsEnabled = true }: Micro
             </div>
 
             <button className="micro-variables-add" onClick={addRow}>
-                + Ajouter une variable
+                {t('+ Ajouter une variable')}
             </button>
 
             <div className="modal-actions">
                 <button
                     className="modal-btn modal-btn-secondary"
                     onClick={resetDefaults}
-                    title={tip('Rétablir la liste fournie par défaut')}
+                    title={tip(t('Rétablir la liste fournie par défaut'))}
                 >
-                    Réinitialiser
+                    {t('Réinitialiser')}
                 </button>
                 <span className="micro-variables-spacer" />
                 <button className="modal-btn modal-btn-secondary" onClick={onClose}>
-                    Annuler
+                    {t('Annuler')}
                 </button>
                 <button className="modal-btn modal-btn-primary" onClick={handleSave}>
-                    Enregistrer
+                    {t('Enregistrer')}
                 </button>
             </div>
         </Modal>

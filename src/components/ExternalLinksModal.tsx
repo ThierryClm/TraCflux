@@ -4,6 +4,7 @@ import { useConfirm, useAlert } from './ConfirmProvider';
 import { toast } from '../utils/toast';
 import Modal from './Modal';
 import './ExternalLinksModal.css';
+import { t } from '../i18n';
 
 export interface ExternalLink {
     id: number;
@@ -47,7 +48,7 @@ const ExternalLinksModal = ({ isOpen, onClose, links = [], onLinksChange, toolti
     // Add a new link
     const handleAddLink = () => {
         if (!newLinkName.trim() || !newLinkPath.trim()) {
-            showAlert({ title: 'Champs manquants', message: 'Veuillez remplir le nom et le chemin du lien.' });
+            showAlert({ title: t('Champs manquants'), message: t('Veuillez remplir le nom et le chemin du lien.') });
             return;
         }
 
@@ -65,9 +66,9 @@ const ExternalLinksModal = ({ isOpen, onClose, links = [], onLinksChange, toolti
     // Delete a link
     const handleDeleteLink = async (id: number) => {
         const ok = await askConfirm({
-            title: 'Supprimer le lien',
-            message: 'Supprimer ce lien ?',
-            confirmLabel: 'Supprimer',
+            title: t('Supprimer le lien'),
+            message: t('Supprimer ce lien ?'),
+            confirmLabel: t('Supprimer'),
             danger: true,
         });
         if (ok) {
@@ -85,7 +86,7 @@ const ExternalLinksModal = ({ isOpen, onClose, links = [], onLinksChange, toolti
     // Save edited link
     const handleSaveEdit = () => {
         if (!newLinkName.trim() || !newLinkPath.trim()) {
-            showAlert({ title: 'Champs manquants', message: 'Veuillez remplir le nom et le chemin du lien.' });
+            showAlert({ title: t('Champs manquants'), message: t('Veuillez remplir le nom et le chemin du lien.') });
             return;
         }
 
@@ -125,14 +126,14 @@ const ExternalLinksModal = ({ isOpen, onClose, links = [], onLinksChange, toolti
             }
         } catch (e) {
             console.error('Error opening link:', e);
-            showAlert({ title: "Erreur d'ouverture", message: `Impossible d'ouvrir le lien : ${e.message}` });
+            showAlert({ title: t("Erreur d'ouverture"), message: t("Impossible d'ouvrir le lien : {erreur}", { erreur: e.message }) });
         }
     };
 
     // Browse for a file
     const handleBrowseFile = async () => {
         if (!window.showOpenFilePicker) {
-            showAlert({ title: 'Navigateur non compatible', message: "La sélection de fichiers n'est pas supportée par ce navigateur." });
+            showAlert({ title: t('Navigateur non compatible'), message: t("La sélection de fichiers n'est pas supportée par ce navigateur.") });
             return;
         }
 
@@ -158,14 +159,14 @@ const ExternalLinksModal = ({ isOpen, onClose, links = [], onLinksChange, toolti
         <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title="Liens externes"
+            title={t('Liens externes')}
             className="external-links-modal"
             overlayClassName="modal-menu-overlay"
         >
             {/* List of existing links */}
             <div className="links-list">
                 {localLinks.length === 0 ? (
-                    <p className="no-links">Aucun lien externe configuré.</p>
+                    <p className="no-links">{t('Aucun lien externe configuré.')}</p>
                 ) : (
                     localLinks.map(link => (
                         <div key={link.id} className="link-item">
@@ -179,23 +180,23 @@ const ExternalLinksModal = ({ isOpen, onClose, links = [], onLinksChange, toolti
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         navigator.clipboard.writeText(link.path);
-                                        toast.success('Chemin copié dans le presse-papiers');
+                                        toast.success(t('Chemin copié dans le presse-papiers'));
                                     }}
-                                    title={tip('Copier le chemin')}
+                                    title={tip(t('Copier le chemin'))}
                                 >
                                     📋
                                 </button>
                                 <button
                                     className="btn-edit"
                                     onClick={(e) => { e.stopPropagation(); handleEditLink(link); }}
-                                    title={tip('Modifier')}
+                                    title={tip(t('Modifier'))}
                                 >
                                     ✎
                                 </button>
                                 <button
                                     className="btn-delete"
                                     onClick={(e) => { e.stopPropagation(); handleDeleteLink(link.id); }}
-                                    title={tip('Supprimer')}
+                                    title={tip(t('Supprimer'))}
                                 >
                                     ×
                                 </button>
@@ -207,26 +208,26 @@ const ExternalLinksModal = ({ isOpen, onClose, links = [], onLinksChange, toolti
 
             {/* Add/Edit form */}
             <div className="link-form">
-                <h4>{editingId ? 'Modifier le lien' : 'Ajouter un lien'}</h4>
+                <h4>{editingId ? t('Modifier le lien') : t('Ajouter un lien')}</h4>
                 <div className="el-form-row">
-                    <label>Nom :</label>
+                    <label>{t('Nom :')}</label>
                     <input
                         type="text"
                         value={newLinkName}
                         onChange={(e) => setNewLinkName(e.target.value)}
-                        placeholder="Nom du raccourci"
+                        placeholder={t('Nom du raccourci')}
                     />
                 </div>
                 <div className="el-form-row">
-                    <label>Chemin :</label>
+                    <label>{t('Chemin :')}</label>
                     <div className="path-input-group">
                         <input
                             type="text"
                             value={newLinkPath}
                             onChange={(e) => setNewLinkPath(e.target.value)}
-                            placeholder="Chemin du fichier ou URL"
+                            placeholder={t('Chemin du fichier ou URL')}
                         />
-                        <button className="btn-browse" onClick={handleBrowseFile} title={tip('Parcourir...')}>
+                        <button className="btn-browse" onClick={handleBrowseFile} title={tip(t('Parcourir...'))}>
                             ...
                         </button>
                     </div>
@@ -234,18 +235,18 @@ const ExternalLinksModal = ({ isOpen, onClose, links = [], onLinksChange, toolti
                 <div className="form-actions">
                     {editingId ? (
                         <>
-                            <button className="btn-save" onClick={handleSaveEdit}>Enregistrer</button>
-                            <button className="btn-cancel" onClick={handleCancelEdit}>Annuler</button>
+                            <button className="btn-save" onClick={handleSaveEdit}>{t('Enregistrer')}</button>
+                            <button className="btn-cancel" onClick={handleCancelEdit}>{t('Annuler')}</button>
                         </>
                     ) : (
-                        <button className="btn-add" onClick={handleAddLink}>Ajouter</button>
+                        <button className="btn-add" onClick={handleAddLink}>{t('Ajouter')}</button>
                     )}
                 </div>
             </div>
 
             <div className="modal-actions el-footer">
-                <p className="hint">Double-cliquez sur un lien pour l'ouvrir dans une nouvelle fenêtre.</p>
-                <button className="btn-close" onClick={onClose}>Fermer</button>
+                <p className="hint">{t("Double-cliquez sur un lien pour l'ouvrir dans une nouvelle fenêtre.")}</p>
+                <button className="btn-close" onClick={onClose}>{t('Fermer')}</button>
             </div>
         </Modal>
     );

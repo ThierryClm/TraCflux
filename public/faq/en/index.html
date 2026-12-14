@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frequently asked questions — TraCflux</title>
+<meta name="description" content="Answers to your questions about TraCflux: getting started, files, confidentiality, simulation and using signal plans.">
+<link rel="canonical" href="https://tracflux.com/faq/en/"><link rel="icon" href="../../icon.svg">
+<link rel="alternate" hreflang="fr" href="https://tracflux.com/faq/"><link rel="alternate" hreflang="en" href="https://tracflux.com/faq/en/"><link rel="alternate" hreflang="x-default" href="https://tracflux.com/faq/">
+<meta property="og:title" content="Frequently asked questions — TraCflux"><meta property="og:description" content="Find answers to your questions about TraCflux, freely and with no account."><meta property="og:type" content="website"><meta property="og:url" content="https://tracflux.com/faq/en/"><meta property="og:image" content="https://tracflux.com/social-preview.png">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#1e1e1e;color:#e6e6e6;font:17px/1.7 system-ui,sans-serif}header,main,footer{max-width:960px;margin:auto;padding:24px}nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center}a{color:#71ddd5;text-underline-offset:3px}nav a{font-weight:600}header img{width:40px;height:40px}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.2;color:#71ddd5}h2{margin-top:56px;padding-top:16px;border-top:1px solid #555}h3{margin-top:32px;line-height:1.4;color:#fff}h2,h3{scroll-margin-top:20px}p,li{overflow-wrap:anywhere}table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}th,td{padding:10px;border:1px solid #666;text-align:left}pre{overflow-x:auto;padding:16px;background:#292929}code{font-size:.9em}img{max-width:100%;height:auto}blockquote{border-left:3px solid #71ddd5;margin-left:0;padding-left:18px}.sommaire{background:#292929;border-radius:12px;padding:20px 28px}.sommaire ul{columns:2; padding-left:20px}footer{border-top:1px solid #555;margin-top:48px}:focus-visible{outline:3px solid #ffcf66;outline-offset:4px}.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:8px;background:#1e1e1e;padding:8px}@media(max-width:600px){header,main,footer{padding:20px}.sommaire ul{columns:1}}@media print{body{background:#fff;color:#000}a,h1,h3{color:#000}nav,.sommaire{display:none}}
+</style></head><body><a class="skip" href="#contenu">Skip to content</a>
+<header><nav aria-label="Main navigation"><a href="../../?lang=en"><img src="../../logo.svg" alt="TraCflux"></a><a href="../../presentation/en/">Overview</a><a href="../../faq/en/">FAQ</a><a href="../../?example=carrefour&amp;lang=en">Try TraCflux</a><a href="../" hreflang="fr" lang="fr">Français</a></nav></header>
+<main id="contenu"><h1 id="frequently-asked-questions">Frequently asked questions</h1><p>Freely available documentation, no account needed.</p><nav class="sommaire" aria-label="Contents"><ul><li><a href="#about-the-project">About the project</a></li><li><a href="#data-and-privacy">Data and privacy</a></li><li><a href="#practical-use">Practical use</a></li><li><a href="#accessibility">Accessibility</a></li><li><a href="#accounts-and-security">Accounts and security</a></li><li><a href="#licence-and-terms-of-use">Licence and terms of use</a></li><li><a href="#bugs-and-contributions">Bugs and contributions</a></li></ul></nav>
+<p>This FAQ answers common questions about <strong>TraCflux</strong>. If your question is not covered here, open a <a href="https://github.com/ThierryClm/TraCflux/issues">GitHub issue</a>.</p>
+<hr>
+<h2 id="about-the-project">About the project</h2>
+<h3 id="why-a-web-application-rather-than-installable-software">Why a web application rather than installable software?</h3>
+<p>For three reasons, in this order.</p>
+<p><strong>Longevity.</strong> A tool that runs in the browser does not depend on an operating system version, a system library or a licensed third-party component. It runs on Windows, macOS and Linux, and will keep doing so. That is a guarantee you owe your data as much as yourself: <strong>a signal plan should be able to outlive the tool that created it</strong> — which is also why TraCflux imports existing formats.</p>
+<p><strong>Deployment.</strong> Nothing to install, so nothing for an IT department to approve: you just open a page. In a local authority or an engineering consultancy, that alone often makes the difference between a tool people try and a tool they give up on trying. The application can also be <strong>installed (PWA)</strong> and works <strong>offline</strong>.</p>
+<p><strong>Privacy.</strong> Everything runs <strong>locally</strong>, with no server: your project data never leaves your computer — see <a href="#is-my-data-sent-over-the-internet">Is my data sent over the internet?</a>.</p>
+<h3 id="i-would-like-to-improve-how-the-signalised-intersections-in-my-area-work-but-the-subject-is-completely-new-to-me-will-this-application-help-me-solve-my-problem">I would like to improve how the signalised intersections in my area work, but the subject is completely new to me. Will this application help me solve my problem?</h3>
+<p>This application is a <strong>design facilitator</strong>, not a turnkey toolbox. It makes visible how safety constraints, regulations and the phasing of a signalised intersection interact, but it assumes some familiarity with the subject (cycles, intergreens, road user types, conflicts).</p>
+<p>If these notions are unfamiliar, the most practical route is through your engineering consultancy or your traffic engineer: invite them to use the tool. They can design your signal plans and hand you readable diagrams (exportable to PDF) — clear material for your committees, your investment decisions or your discussions with an operator.</p>
+<p>Either way, the application shows what happens &quot;under the bonnet&quot; of a signalised intersection and makes it easier to understand the timing choices with your technical counterpart.</p>
+<h3 id="how-can-i-get-the-most-out-of-working-with-my-partners-around-the-tool">How can I get the most out of working with my partners around the tool?</h3>
+<p>The main lever is <strong>interoperability</strong>. Encourage all your partners — engineering consultancy, operator, equipment supplier, technical departments of other local authorities — to adopt the application. You will then share a <strong>single exchange format</strong> (<code>.json</code>) and a <strong>common visual language</strong> (the diagram), independent of everyone&#39;s proprietary tools.</p>
+<p>In practice, this interoperability lets you:</p>
+<ul>
+<li><strong>exchange <code>.json</code> projects</strong> rather than frozen deliverables — each partner opens, edits or comments on them from their own computer, without depending on any particular software suite;</li>
+<li><strong>iterate quickly</strong> on phasing or cycle variants, checking live that there are no conflicts;</li>
+<li><strong>prepare decisions</strong> ahead of technical committees: diagrams become decision-making material rather than interim deliverables;</li>
+<li><strong>ensure continuity</strong> of information between stakeholders and throughout the life of the project (design, approval, operation, updates).</li>
+</ul>
+<p>As the application is free and open source, there is no financial or contractual barrier to your partners adopting it.</p>
+<h3 id="i-already-use-another-tool-that-does-not-fully-satisfy-me-but-i-do-not-want-to-re-enter-all-my-signal-plans-how-can-i-migrate-my-existing-data">I already use another tool that does not fully satisfy me, but I do not want to re-enter all my signal plans. How can I migrate my existing data?</h3>
+<p><strong>If your tool is DiagFeux, there is a way, but it is not finished yet:</strong> TraCflux offers an import of <strong><code>.dfe</code></strong> projects, still at draft stage. It has never been tested on a real file: the imported plan is a starting point to be checked, not a faithful conversion. Details, and how to help move this forward: <a href="#can-i-recover-my-old-diagfeux-studies">Can I recover my old DiagFeux studies?</a>.</p>
+<p>For other tools, native import is currently limited (partial Excel, HTM, and JSON for the application&#39;s own format). <strong>Interoperability</strong> with other signal controller programming systems — proprietary or open — is a major line of development for the tool.</p>
+<p>Because the application is <strong>free and open source</strong>, adding a parser for a given format is entirely feasible:</p>
+<ul>
+<li><strong>Report the need:</strong> open a <a href="https://github.com/ThierryClm/TraCflux/issues">GitHub issue</a> stating the source tool, the output format and a sample file (anonymised if necessary). The more widely the need is shared, the more the development effort can be prioritised.</li>
+<li><strong>Contribute, or have someone contribute:</strong> a third-party developer can propose a parser through a <em>pull request</em>. The native <code>.json</code> format serves as the target structure.</li>
+</ul>
+<p><strong>In practice, until a parser exists:</strong> the pragmatic approach is to start with <strong>one or two pilot intersections</strong> that you re-enter in full. This lets you confirm what the tool brings to your work before committing to a wider migration. Once the added value is confirmed, you can either request a parser (GitHub issue with a sample of your format) or organise a gradual re-entry of your intersections.</p>
+<h3 id="can-i-recover-my-old-diagfeux-studies">Can I recover my old DiagFeux studies?</h3>
+<p><strong>Probably — but the feature is not finished yet, and we cannot guarantee anything today.</strong></p>
+<p>The entry exists: <strong>File → Import → DiagFeux project (.dfe)</strong>. It is marked <em>(draft)</em> in the menu, and the application warns you before converting. That is not a stylistic precaution.</p>
+<p><strong>What is in place.</strong> The importer is written, and it reads the format: it was built from the <strong>official XML schema</strong> published with the DiagFeux source code, and from the software&#39;s documentation. The conversion logic — phasing to independent signal groups, rebuilding the intergreen matrix — is in place and covered by tests.</p>
+<p><strong>What is missing, and it is the main thing.</strong> This importer <strong>has never met a real <code>.dfe</code> file</strong>. It was developed against a specification, not against data. Yet a specification describes what is allowed, not what files actually contain: successive versions of the software, fields left empty, conventions specific to each consultancy. Until that test has taken place, the result must be treated as a <strong>starting point to be checked</strong>, not as a faithful conversion.</p>
+<p><strong>You can unlock this step.</strong> If you have a DiagFeux project, even anonymised, that you can share, <a href="https://github.com/ThierryClm/TraCflux/issues">open an issue</a>: a real file will make it possible to check the conversion beyond the fictitious test sets.</p>
+<p><strong>What the importer can read</strong>, according to the schema:</p>
+<ul>
+<li>the <strong>signal groups</strong> (signal lines), with the type deduced from the signal (vehicles, pedestrians, buses, trams, cyclists);</li>
+<li>their <strong>offsets</strong> and <strong>green times</strong>, deduced from the phase sequence (and from the start / end offsets);</li>
+<li>the <strong>intergreen matrix</strong> — rebuilt according to the DiagFeux rule: <em>clearance red + amber time</em>;</li>
+<li>the <strong>operating plans</strong> and their <strong>cycle</strong>, up to 15 tabs; a scenario without an operating plan is brought in as a base plan, labelled as such;</li>
+<li>the intersection <strong>properties</strong>: municipality, identifier, controller (manufacturer and type), inside or outside a built-up area, study author, dates and comments.</li>
+</ul>
+<p>DiagFeux <strong>phasing</strong> is converted to the TraCflux model, where <strong>each signal group remains independent</strong>. The operating plans provide the actual durations; their base plan provides the minimums and constraints. A line can stay green over two consecutive phases, including across the end of the cycle. Disjoint green periods, or presence in every phase, are rejected when they cannot be converted faithfully. The offsets and clearance times in the file are kept: any conflicts remain to be checked in TraCflux.</p>
+<p><strong>What is not brought in:</strong> the <strong>geometry</strong> (arms, lanes, islands, pedestrian crossings, DXF background). TraCflux does not use a geometric model: it relies on a <strong>background image</strong> (aerial photo, CAD drawing or sketch) on which you position the signal group arrows. Origin–destination <strong>traffic matrices</strong> are aggregated when the movements allow a certain assignment. A movement shared between several signal groups is not counted twice. Volumes without a certain assignment, particularly in spreadsheet mode, are kept in the project comments. Since minimum greens are shared between plans in TraCflux, the maximum is used when they differ between scenarios; the source values appear in the plan remarks.</p>
+<p>On import, TraCflux lists the points to check and the data that was not brought in.</p>
+<p><strong>The three goals for finishing the feature</strong>, in order of importance:</p>
+<ol>
+<li><strong>Validation on real files</strong> — the only one that conditions the others, and which depends solely on someone making a <code>.dfe</code> available.</li>
+<li><strong>Ambiguous traffic assignments</strong>, which still require manual rework from the preserved matrices.</li>
+<li><strong>Export to DiagFeux</strong>, in the other direction, which has not been started. The import aims to extend the use of existing studies, not to maintain a round trip between two tools, one of which is no longer maintained.</li>
+</ol>
+<h3 id="what-is-diagfeux-and-why-does-tracflux-import-it">What is DiagFeux, and why does TraCflux import it?</h3>
+<p><strong>DiagFeux</strong> is the signal timing diagram design software developed by <strong>CERTU</strong> (Centre d&#39;études sur les réseaux, les transports et l&#39;urbanisme, the former French centre for networks, transport and urban planning), now part of <strong>Cerema</strong>. Active in the 2000s, it was based on the method of CERTU&#39;s <em>Guide des carrefours à feux</em> — the French methodological reference for signalised intersections.</p>
+<p>It is <strong>no longer maintained</strong>. Originally commercial, its code was published under the <strong>GPL</strong> licence on <a href="https://github.com/CEREMA/territoires-ville.DiagFeux">GitHub</a> in 2019, for archival purposes. Cerema no longer distributes the installers.</p>
+<p>Yet many engineering consultancies and local authorities <strong>still hold studies produced with DiagFeux</strong>. The aim of the import is simple: <strong>extend the usefulness of this legacy</strong> rather than condemn it to re-entry. In that sense, TraCflux is meant as a <strong>natural successor to DiagFeux</strong> — the same calculation method (saturation flow of 1,800 pcu/h per lane, Webster&#39;s method), but a finer signal-group-based model and new capabilities (micro-regulation, green wave, capacity diagnosis, multi-screen presentation).</p>
+<p>The importer was written <strong>from the public format</strong> (XML schema in the open repository) and the software&#39;s documentation — no DiagFeux code was reused.</p>
+<h3 id="can-i-import-my-intersections-from-an-excel-file">Can I import my intersections from an Excel file?</h3>
+<p><strong>Not directly, in most cases.</strong> The Excel import built into TraCflux is designed for <strong>one specific file structure</strong> — the one the author has historically used for his own projects. It cannot be used as is on Excel files from other practices, since every organisation has its own conventions for sheets, columns and naming.</p>
+<p>A <strong>custom import is still possible</strong>, provided a <strong>specific development</strong> is carried out based on exact knowledge of the source file&#39;s structure. This becomes relevant when <strong>migrating a whole set of intersections</strong> to TraCflux, when the number of projects to bring over makes manual re-entry unrealistic.</p>
+<p>If you are in that situation, the recommended channel is the project&#39;s GitHub repository: open an <a href="https://github.com/ThierryClm/TraCflux/issues">issue</a> describing the need (number of projects concerned, an anonymised sample file, the layout of your sheets) so that an <em>open source</em> development can be discussed or contributed. TraCflux&#39;s native <code>.json</code> format serves as the target structure — the only value a parser adds is reading your source Excel format correctly.</p>
+<h3 id="is-the-excel-import-safe">Is the Excel import safe?</h3>
+<p><strong>Only import <code>.xlsx</code> files from a known source</strong> (your own sheets, or those of identified colleagues). The library used to read Excel files (<code>xlsx</code> / SheetJS) has two known vulnerabilities — <em>prototype pollution</em> and <em>regular expression denial of service</em> — with no fix published on the official npm registry. A malicious <code>.xlsx</code> file opened through the import could disrupt the browser tab.</p>
+<p>In normal use of TraCflux (a local, single-user tool, with files you produce yourself), the risk is low: an attacker would have to send you a specifically crafted file (phishing). There is no risk to the operating system or to your other saved projects. The situation is documented and accepted as is while use remains local — see the <a href="../../presentation/en/details.html#security-and-known-limitations">README</a> for details.</p>
+<p><strong>About macros:</strong> TraCflux reads an Excel file through a <strong>JavaScript library, in the browser</strong> — it only retrieves <strong>cell values</strong> and <strong>runs no macros (VBA)</strong>. The classic risk of Office documents (a malicious macro that runs when the file is opened in desktop Excel) therefore <strong>does not exist</strong> in TraCflux. Note, however, that the caution above is <strong>not</strong> about macros but about <strong>where the file comes from</strong> — a file without macros can also be deliberately malformed to exploit the reading library. Accepted formats: <code>.xls</code> and <code>.xlsx</code>.</p>
+<h3 id="who-is-this-tool-for">Who is this tool for?</h3>
+<p>For <strong>traffic engineers, engineering consultancies and local authority technicians</strong> who design or analyse traffic signal plans. It is also useful for students in urban engineering or road operations learning to size signal timing diagrams.</p>
+<h3 id="is-the-application-suited-to-my-level-of-expertise">Is the application suited to my level of expertise?</h3>
+<p>It is aimed at two profiles, who get different benefits from it:</p>
+<ul>
+<li><p><strong>Experienced signal control practitioner</strong> — the application acts as a <strong>checking and analysis aid</strong>: automatic conflict detection, visual differences in the matrices between signal plans, and the identification of overlaps and asymmetries spare you errors that no eye can keep track of over dozens of intersections. You keep control of the design choices; the application makes sure they are consistent.</p>
+</li>
+<li><p><strong>Less experienced profile or occasional use</strong> — the application acts as <strong>guided support</strong>: the matrix and fields are documented with tooltips, the diagram makes sequences visible, and an example project lets you explore a real case before entering your own. You learn as you build, without needing to master all the terminology from the start.</p>
+</li>
+</ul>
+<p>In both cases, the added value is the same: <strong>making visible what mental reasoning can no longer hold at scale</strong> — conflicts, differences between signal plans, broken symmetries. That is precisely where errors most often hide.</p>
+<h3 id="what-modules-does-the-application-consist-of">What modules does the application consist of?</h3>
+<p>The application is a <strong>solution organised into two complementary modules</strong>:</p>
+<ul>
+<li><strong>Signal Timing Diagram</strong> <em>(main module)</em> — the default window at launch. This is where you design and analyse an intersection&#39;s signal plans: signal groups, intergreen matrix, timing diagram, micro-regulation, multiple plans, simulation, etc. This module works <strong>on its own</strong>.</li>
+<li><strong>Green wave</strong> <em>(complementary module)</em> — a dedicated window, opened from the <strong>Green wave</strong> menu of the main module. It coordinates several intersections along a road corridor (time-space view, bandwidths, outbound/inbound green waves). This module <strong>necessarily relies</strong> on intersection projects previously created and saved in the main module — it cannot be used alone.</li>
+</ul>
+<p>Both modules share the same data (local storage, themes, settings) and the same portable <code>.json</code> format. You can open several windows side by side to compare or switch between projects.</p>
+<h3 id="what-can-you-do-with-it">What can you do with it?</h3>
+<p>Define signal groups (VL general traffic, TC public transport, cyclist, pedestrian), build the intergreen matrix, view the timing diagram of each signal plan, detect conflicts automatically, simulate actions (skipping, early start, rest point…), manage several signal plans per intersection, calculate a green wave, and export to PDF/PNG/Excel.</p>
+<h3 id="what-classic-pitfalls-does-the-application-help-you-avoid">What classic pitfalls does the application help you avoid?</h3>
+<p>A few situations that the application <strong>detects or makes visible immediately</strong>, and which often go unnoticed when reading or calculating by hand:</p>
+<ul>
+<li><strong>Insufficient intergreen hidden by an offset</strong> — a clearance time required in the matrix ends up shorter in the diagram because of an offset adjusted elsewhere. The cell turns red; the tooltip on hover gives the actual value versus the required value.</li>
+<li><strong>Undetected asymmetric matrix</strong> — a value entered for GF<em>x</em> → GF<em>y</em> with no counterpart GF<em>y</em> → GF<em>x</em> (or vice versa). The missing cell is highlighted in orange, and the list of asymmetric pairs is shown below the matrix.</li>
+<li><strong>Unintended difference between a signal plan and the reference plan</strong> — when switching from PF1 to another plan, a matrix value changed by mistake shows up at once (red or green text depending on the direction of the change, with a tooltip stating &quot;Increased / Reduced by X s vs base PF&quot;).</li>
+<li><strong>Overlapping greens</strong> between two conflicting signal groups — impossible to spot at a glance on a dense diagram; the application finds it and describes it (&quot;Conflict: the greens of GF<em>x</em> and GF<em>y</em> overlap&quot;).</li>
+<li><strong>Second window conflict</strong> with another signal group&#39;s main green — the list appears automatically below the matrix.</li>
+</ul>
+<p>These checks do not replace the designer&#39;s judgement — they free up thinking time by removing mechanical errors, so you can focus on the choices that deserve reflection.</p>
+<h3 id="what-are-its-current-limitations">What are its current limitations?</h3>
+<p>The application is designed for <strong>designing and optimising</strong> signal plans, not for running real installations. It does not do microscopic traffic simulation (such as AIMSUN or VISSIM), does not connect to controllers in the field, and only handles simple coordination (green wave) — not a full multi-intersection network.</p>
+<p>Its <a href="#can-tracflux-help-me-build-a-signal-timing-diagram">diagram design assistant</a> produces a first draft of a signal plan from the traffic flows — cycle, greens, signal group placement; the input data and phasing choices remain the user&#39;s (<a href="#what-are-the-limits-of-the-diagram-design-assistant">see its limits</a>).</p>
+<h3 id="do-you-offer-support-for-complex-intersections">Do you offer support for complex intersections?</h3>
+<p>A support service is <strong>being considered for a later stage</strong> of the project, but <strong>is not yet operational</strong>. The idea: to offer help with designing the timing diagram of complex intersections, making the most of the tool&#39;s combined phase-based and signal-group-based control. Two forms of service are envisaged — <strong>à la carte technical assistance</strong> or <strong>full handling of the project</strong> from data supplied by the user — with terms and contact details to be specified once the service is available. See the <a href="../../presentation/en/details.html#services--support">Services &amp; support</a> section of the README.</p>
+<h3 id="what-features-might-come-in-the-future">What features might come in the future?</h3>
+<p>Several options appear greyed out in the File menu — they correspond to lines of development that are not yet operational:</p>
+<ul>
+<li><strong>Interoperability</strong> — exchanging signal controller programming data with other systems on the market, proprietary or open. This is an important opening for the tool: bringing in and handing back signal plans without re-entry, fitting into traffic engineers&#39; existing ecosystem. The potential is significant and it is a preferred direction of development.</li>
+<li><strong>Excel import</strong> depends on the Excel file template (layouts vary from one vendor to another, sheet structures differ between agencies) — not generalised in this version. Excel export remains operational.</li>
+</ul>
+<p>These features will be worked on if the need is confirmed by several users.</p>
+<h3 id="is-it-really-free">Is it really free?</h3>
+<p>Yes, completely. The code is published under the free <a href="https://github.com/ThierryClm/TraCflux/blob/master/LICENSE">GNU AGPL v3</a> licence — you can use, modify and redistribute it at no cost and with no restriction on personal or professional use.</p>
+<hr>
+<h2 id="data-and-privacy">Data and privacy</h2>
+<h3 id="is-my-data-sent-over-the-internet">Is my data sent over the internet?</h3>
+<p><strong>No, never.</strong> The application runs entirely in your browser, with no server. No project data leaves your computer — not even an error log (the diagnostic report is downloaded locally, never sent).</p>
+<h3 id="can-i-use-it-without-an-internet-connection">Can I use it without an internet connection?</h3>
+<p>Yes. Once the page has loaded, the application works without a connection. You can download it locally (zip provided in the Releases) and use it offline indefinitely.</p>
+<h3 id="where-are-my-projects-stored">Where are my projects stored?</h3>
+<p>Active projects are kept in the browser&#39;s <strong>localStorage</strong> (≈ 5 MB available); <em>File → Restore a recent project</em> lists them, and its <strong>i</strong> button reminds you that these are the latest versions saved automatically <strong>on this computer</strong>. For lasting storage, save the project as <code>.json</code> with <strong>File → Save</strong> — in Chrome and Edge, the file goes to your disk or to a network share of your choice; in Firefox, Safari and Brave, it is downloaded (see <a href="#which-browsers-and-systems-are-supported">Which browsers and systems are supported?</a>).</p>
+<h3 id="how-do-i-share-a-project-with-a-colleague">How do I share a project with a colleague?</h3>
+<p>Export the project as <code>.json</code> and send the file (email, network share, USB stick). Your colleague opens the application and loads the file with <strong>File → Open project</strong>. No account or remote service is needed.</p>
+<hr>
+<h2 id="practical-use">Practical use</h2>
+<h3 id="i-am-new-to-the-subject-and-the-number-of-parameters-to-enter-is-daunting--how-can-i-get-guidance-while-entering-data">I am new to the subject and the number of parameters to enter is daunting — how can I get guidance while entering data?</h3>
+<p>Every field of the form, the matrix and the micro-regulation conditions table is documented by a <strong>tooltip</strong> that appears on hover and explains what it expects (meaning, format, typical order of magnitude). This lets you get familiar with the tool gradually, without having to remember everything at once.</p>
+<p>Once you are comfortable with part of the interface, you can <strong>turn tooltips off section by section</strong> (Main page, Configuration, Diagram, Matrix, Traffic, Micro-regulation conditions) from the <strong>Layout → Tooltips...</strong> menu: the interface becomes cleaner as your mastery grows. This preference is saved at application level.</p>
+<p>In addition, the welcome screen offers <strong>&quot;Explore with an example project&quot;</strong>: an intersection already filled in, freely editable but not saveable — ideal for understanding concretely what the various fields are for, without any risk of damaging your own work.</p>
+<h3 id="how-can-i-explore-the-application-without-entering-a-project-from-scratch">How can I explore the application without entering a project from scratch?</h3>
+<p>Two anonymised example projects are provided. At launch, on the welcome screen, click <strong>&quot;Explore with an example project&quot;</strong> (Diagram module) or <strong>&quot;Explore with an example green wave&quot;</strong> (Green wave module): the example opens in a <strong>new window</strong>, without touching any work in progress. It is freely editable for exploration, but <strong>cannot be saved</strong> — to start your own project, use <strong>File → New project</strong>.</p>
+<p>You can also download the files directly and open them with <strong>File → Open</strong>: <a href="../../Carrefour_Exemple.json">Carrefour_Exemple.json</a> (intersection) and <a href="../../Onde%20verte_Exemple.json">Onde verte_Exemple.json</a> (green wave).</p>
+<h3 id="where-should-i-start-on-a-new-intersection">Where should I start on a new intersection?</h3>
+<p>Follow the order of the interface: describe the signal groups (<em>Configuration</em> tab), fill in the intergreen matrix, build a first reference signal plan — the <a href="#can-tracflux-help-me-build-a-signal-timing-diagram">diagram design assistant</a> can draft it from the traffic flows —, resolve the reported conflicts, then derive the other plans and refine the micro-regulation. The <strong>example project</strong> on the welcome screen shows a fully filled-in intersection.</p>
+<p>The step-by-step approach is described in the online help (<strong>Help</strong> menu, section <em>Recommended approach for a new intersection</em>).</p>
+<h3 id="can-tracflux-help-me-build-a-signal-timing-diagram">Can TraCflux help me build a signal timing diagram?</h3>
+<p>Yes: that is the job of the <strong>diagram design assistant</strong> (<strong>Diagram → Design assistant…</strong> menu). From the traffic flows, it proposes the critical path, a cycle time (Webster&#39;s method), the split of greens and the placement of signal groups, as well as initial micro-regulation conditions: vertical actuations, early cut-offs, bus rest points. Each proposal is justified and can be undone with Ctrl+Z.</p>
+<p>It drafts the signal plan in a few minutes, so that you refine a consistent base rather than start from a blank page. How it works in detail is described in the online help (section <em>Design assistant</em>).</p>
+<h3 id="what-are-the-limits-of-the-diagram-design-assistant">What are the limits of the diagram design assistant?</h3>
+<p>It is a <strong>starting point</strong>, not a turnkey design. The input data (traffic flows, minimum greens, intergreens), the phasing, the writing of micro-regulation conditions and knowledge of the site remain the designer&#39;s. Webster&#39;s cycle minimises average vehicle delay, but on its own does not account for pedestrian waiting time, coordination or public transport priority.</p>
+<p>Designing a signal timing diagram remains a discipline for <strong>traffic engineers or experts</strong>: the assistant serves that expertise without replacing it. Details are in the online help (section <em>Design assistant</em>, &quot;What the assistant leaves to the designer&quot;).</p>
+<h3 id="which-browsers-and-systems-are-supported">Which browsers and systems are supported?</h3>
+<p><strong>Chrome, Edge, Firefox, Safari and Brave</strong> in a recent version (2 years old at most). As the application is a web page, it works equally on <strong>Windows, macOS and Linux</strong>, as well as in Citrix or remote desktop environments.</p>
+<p>One practical difference concerns files. <strong>Chrome and Edge</strong> open their own <em>Open</em> and <em>Save</em> dialogs: you choose the folder, and the application remembers the most recently used folders. <strong>Firefox and Safari</strong> do not have these dialogs, and <strong>Brave</strong> disables them to protect privacy: <em>Open project</em> uses the standard file picker, and <em>Save</em> <strong>downloads</strong> the <code>.json</code> file under the project name. It then lands in the downloads folder, unless the browser is set to ask where to save — in Firefox: <em>Settings → General → Files and Applications → Always ask you where to save files</em>; in Brave: <em>Settings → Downloads → Ask where to save each file before downloading</em>. Saving a second time under the same name may lead the browser to rename the file, for example <code>Carrefour (1).json</code>.</p>
+<p>Installing as an application (<em>Install</em> button in the address bar) is offered by Chrome, Edge and Brave.</p>
+<p><strong>Brave</strong> works like Chrome, whose engine it shares, apart from the file handling. Its <em>Shields</em> have nothing to block: TraCflux loads no advertising and no trackers.</p>
+<h3 id="can-i-use-it-on-a-smartphone-or-tablet">Can I use it on a smartphone or tablet?</h3>
+<p><strong>Yes, and without installing anything</strong>: just open <a href="https://tracflux.com/?lang=en">tracflux.com</a> in the device&#39;s browser. The application adapts — on a narrow screen, or a short one such as a phone held in landscape, the parameters panel no longer sits beside the diagram but moves <strong>above</strong> it. Everything is then reached by scrolling vertically; the diagram, wider than the screen, unrolls by <strong>scrolling the page sideways</strong>, name column included, and can be seen in full by zooming out. The micro-regulation conditions table scrolls the same way.</p>
+<p><strong>Tested in the field.</strong> Viewing a project on a phone works: horizontal and vertical scrolling respond, signal plans can be browsed, tables are readable.</p>
+<p><strong>What it is for.</strong> Checking a signal plan in the field, at the foot of the intersection, verifying an offset or a green time. Showing a phasing to someone without getting out a computer. Reopening a project received by email to look through it before a meeting.</p>
+<p><strong>What you should know.</strong> The screen is still small, and the application was designed for a workstation: data entry is <strong>more laborious</strong> than with a keyboard and mouse, and comfort decreases with the number of signal groups. Designing a 32-group intersection on a phone is possible, but hardly sensible. Detached windows, finally, serve no purpose on a device that shows only one window at a time.</p>
+<p><strong>The best compromise is a tablet</strong>, in landscape orientation: the width is often enough to keep the two-column workstation layout.</p>
+<p>As on a computer, the application can be <strong>installed</strong> from the browser (browser menu → <em>Add to Home Screen</em>): it then opens like an app and works offline.</p>
+<h3 id="how-does-the-application-update">How does the application update?</h3>
+<p>No reinstalling and no cache to clear: the application is a <strong>PWA</strong> (Progressive Web App). A new version is downloaded in the background while you work, then a <strong>&quot;New version available&quot;</strong> banner offers to reload. Nothing reloads without your consent: click <strong>Reload</strong> when you are ready — to be safe, after saving your project — or close the banner for later.</p>
+<h3 id="can-i-use-the-application-for-a-presentation-to-an-audience">Can I use the application for a presentation to an audience?</h3>
+<p>Yes, the application is designed to fit this context. Detach the <strong>Intersection image</strong> window from the <strong>Layout → Detached windows</strong> menu. In a video call, that is the only window you share; in person, drag it onto a second screen.</p>
+<p>During simulation, this pop-up is animated in sync with your working window: the arrows change colour (green / amber / red) second by second, following the cycle of the current signal plan and the effect of the micro-regulation actions you activate on demand.</p>
+<p><strong>The result for the audience</strong>: a clean, readable visual focused on what matters — the intersection &quot;living&quot; to the rhythm of the cycle.</p>
+<p><strong>For you, the presenter</strong>: you keep full control on your working screen (diagram, matrix, simulation panel, action table), which lets you comment live on the micro-regulation actions you activate (skipping, early start, second window, etc.) and immediately see their effect on the intersection&#39;s dynamics shown on screen.</p>
+<p>It is particularly well suited to technical committees, internal training, client sign-offs and explanatory sessions with elected officials.</p>
+<h3 id="how-do-i-adapt-the-display-to-my-screen-laptop-multiple-screens">How do I adapt the display to my screen (laptop, multiple screens)?</h3>
+<p>Through the <strong>Layout</strong> menu. On a small screen, hide the parameters panel and the secondary columns, and adjust the diagram zoom. On a multi-screen workstation, detach the matrix, the form, the intersection image or the micro-regulation conditions onto a second screen: these windows stay linked to the diagram, and each project gets its detached windows back when it is opened.</p>
+<p>Each option is described in detail in the online help (section <em>Interface layout and screen optimisation</em>).</p>
+<h3 id="when-i-reopen-a-project-not-all-my-detached-windows-come-back-why">When I reopen a project, not all my detached windows come back. Why?</h3>
+<p>Because your browser only allows <strong>one window per action on your part</strong>. This is a universal protection against sites that open windows in bursts, and it does not distinguish good ones from bad ones: when you open a project that remembers five, the first one opens and the other four are refused.</p>
+<p>TraCflux tells you with a message, but only once per session — it is easy to miss.</p>
+<p><strong>Permission is given once and for all</strong>, and for one site only:</p>
+<ol>
+<li>Click the icon to the left of the address in the browser bar — a padlock or a slider, depending on the version</li>
+<li>Find the <strong>&quot;Pop-ups and redirects&quot;</strong> line and set it to <em>Allow</em></li>
+<li>Reload the page</li>
+</ol>
+<p>The remembered windows will then all reopen together. In Chrome and Edge, a crossed-out window icon also appears at the right of the address bar when the blocking happens: it directly offers &quot;Always allow pop-ups and redirects from this site&quot;.</p>
+<p>One thing to know until you have done this: when a window is refused, the application considers it not detached. If you save straight afterwards, that truncated layout is what gets saved. Give the permission before you arrange your workspace.</p>
+<h3 id="which-importexport-formats-are-supported">Which import/export formats are supported?</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Import</th>
+<th>Export</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JSON (native format)</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><strong>DiagFeux <code>.dfe</code></strong> (CERTU/Cerema)</td>
+<td>draft, to be checked</td>
+<td>(planned)</td>
+</tr>
+<tr>
+<td>Excel <code>.xlsx</code></td>
+<td>(possible depending on template)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>CSV</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>HTM</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PDF (printed report)</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>PNG (diagram capture)</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+</tbody></table>
+<p>The DiagFeux import brings in the logical signal plan, not the geometry — see <a href="#can-i-recover-my-old-diagfeux-studies">Can I recover my old DiagFeux studies?</a>.</p>
+<h3 id="which-image-formats-can-i-use-as-a-background-plan">Which image formats can I use as a background plan?</h3>
+<p>The intersection background plan (&quot;Intersection image&quot;) accepts all common image formats your browser can display:</p>
+<ul>
+<li><strong>JPEG</strong> (<code>.jpg</code>, <code>.jpeg</code>) — suited to <strong>aerial photos</strong> from Géoportail, Google Maps, the land registry, IGN, drones or screenshots from GIS/CAD software.</li>
+<li><strong>PNG</strong> (<code>.png</code>) — suited to <strong>line drawings</strong> and <strong>sketches</strong> with clean flat colours, on a white or transparent background.</li>
+<li><strong>SVG</strong> (<code>.svg</code>) — vector, ideal for <strong>drawings exported from AutoCAD, Illustrator</strong> or any tool producing vector output. Stays sharp at any zoom level.</li>
+<li><strong>WebP, GIF, BMP, AVIF</strong> — also accepted.</li>
+</ul>
+<p>The specialised <strong>TIFF / GeoTIFF</strong> (<code>.tif</code>) and <strong>HEIC</strong> (iPhone photos) formats, and proprietary GIS formats, are not supported directly (browsers do not display them natively). Convert them to JPEG or PNG with your image viewer, your GIS or an online tool.</p>
+<p>The loaded image is <strong>embedded in base64 in the project&#39;s <code>.json</code> file</strong>: it travels with the project. To keep its size down, the application <strong>optimises it automatically on import</strong> (resizing + WebP re-encoding), without degrading the readability of the background — a message confirms the saving achieved. <strong>SVG</strong> (vector) images are kept as they are. Optimisation happens only once, on import (no recompression when reopening). The source image on your disk is never modified.</p>
+<h3 id="does-tracflux-handle-multiple-signal-plans">Does TraCflux handle multiple signal plans?</h3>
+<p>Yes. Each intersection can carry several signal plans (PF tabs), and <strong>each signal plan is a complete, independent programme</strong>: cycle, green times, offsets, intergreen matrix and micro-regulation are its own. You can thus set up an intersection&#39;s usual programmes within a single project — morning peak (HPM), evening peak (HPS), off-peak (HC), night (HN), bus priority variant, special events…</p>
+<p><strong>PF1 serves as the reference plan</strong>: on the other plans, any difference in the intergreen matrix is coloured (red = increased, green = reduced) and explained on hover, which makes the differences from one programme to another immediately visible.</p>
+<p>Note: TraCflux <strong>designs and analyses</strong> multiple signal plans; the <strong>actual switching</strong> between programmes (time-of-day schedule, traffic-responsive selection) is still handled by the <strong>controller in the field</strong>.</p>
+<h3 id="is-there-a-limit-to-the-number-of-signal-groups-or-signal-plans">Is there a limit to the number of signal groups or signal plans?</h3>
+<p>No strict limit. The application has been tested with around thirty signal groups and several signal plans per project. Performance remains smooth; for very complex intersections, keep an eye on localStorage usage (a warning appears in the diagnostic report above 4 MB).</p>
+<h3 id="what-is-simulation-mode-for">What is simulation mode for?</h3>
+<p>To <strong>test the effect of micro-regulation actions</strong> (skipping, early start, rest point, vertical actuation…) <strong>without modifying the project</strong>. You tick the actions you want: the diagram is redrawn with the simulated cycle, and the resulting conflicts and capacity. Unticking returns instantly to the initial state.</p>
+<p>Actions can be combined, and an option lets you compensate contractions at the BTS sync point to preserve coordination between intersections. Details are in the online help (section <em>Simulation</em>).</p>
+<h3 id="can-i-build-and-justify-a-micro-regulation-scenario">Can I build and justify a micro-regulation scenario?</h3>
+<p>Yes. A <strong>scenario</strong> is a combination of actions ticked in the Simulation tab, saved under a name with the signal plan (&quot;bus priority only&quot;, &quot;bus priority + early start&quot;…). A plan can carry several, to compare the variants.</p>
+<p>The printed report turns it into a <strong>deliverable</strong>: a comparison table per plan (simulated cycle, conflicts, critical movement, degree of saturation, spare capacity), followed by the recalculated diagram of each scenario. Enough to show a client what was kept, what was ruled out and what difference it makes. The step-by-step approach is in the online help (section <em>Simulation</em>, &quot;Building and justifying a scenario&quot;).</p>
+<hr>
+<h2 id="accessibility">Accessibility</h2>
+<h3 id="can-i-use-the-application-if-i-have-a-disability">Can I use the application if I have a disability?</h3>
+<p>It depends on the need, and here is a frank answer rather than a statement of intent.</p>
+<p><strong>What works well.</strong> Enlarging the display: because TraCflux is a web application, browser zoom enlarges the whole interface, text and fields included. Colour sensitivity and eye strain: seven themes are available, including a colour-blind mode, a high-contrast mode and two warm palettes. Keyboard navigation is visible: the active element always has a clear outline.</p>
+<p><strong>What works partially.</strong> Keyboard control: the main commands have shortcuts, but the diagram itself is handled with the mouse.</p>
+<p><strong>What does not work.</strong> Screen readers are not supported, and animations cannot be turned off. Details are given below.</p>
+<h3 id="i-need-to-enlarge-the-display--what-can-i-do">I need to enlarge the display — what can I do?</h3>
+<p>Four levers, from the most general to the most targeted.</p>
+<ul>
+<li><strong>Browser zoom</strong> — <code>Ctrl + mouse wheel</code>, or <code>Ctrl +</code> and <code>Ctrl -</code>. It enlarges the whole interface: diagram, tables, forms, menus. It is the most effective lever, and it comes from the browser, not the application. In a detached window, it applies independently of the main window.</li>
+<li><strong>Diagram stretching</strong> (<strong>Layout</strong> menu) — not to be confused with the previous one: it stretches the time scale to space out the phases, without changing the text size.</li>
+<li><strong>Detaching</strong> (<strong>Layout → Detached windows</strong> menu) — send the matrix, the traffic table or the intersection image to a separate window, which you can maximise or place on a second screen.</li>
+<li><strong>Hiding</strong> — comments, remarks, signal group names, the configuration panel and tooltips can each be turned off. Fewer elements on screen, more room for what matters.</li>
+</ul>
+<p>See also <em>How do I adapt the display to my screen</em>, in the previous section.</p>
+<h3 id="i-find-the-colours-hard-to-tell-apart">I find the colours hard to tell apart</h3>
+<p>The application offers <strong>seven themes</strong>, in the <strong>Layout → Contrast options</strong> menu:</p>
+<table>
+<thead>
+<tr>
+<th>Theme</th>
+<th>What it aims for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>White on black</strong> (default)</td>
+<td>Light text on a dark background</td>
+</tr>
+<tr>
+<td><strong>Black on white</strong></td>
+<td>Dark text on a white background</td>
+</tr>
+<tr>
+<td><strong>High contrast</strong></td>
+<td>Maximum readability: bright colours on a deep blue background, bright yellow focus outlines</td>
+</tr>
+<tr>
+<td><strong>Amber contrast</strong></td>
+<td>Amber on charcoal, warm and restful</td>
+</tr>
+<tr>
+<td><strong>Colour-blind</strong></td>
+<td>Palette built on the blue / orange axis, with no red–green opposition</td>
+</tr>
+<tr>
+<td><strong>Sepia</strong></td>
+<td>Warm tones, designed for long sessions</td>
+</tr>
+<tr>
+<td><strong>Midnight blue</strong></td>
+<td>Solarized palette, deep blue-green</td>
+</tr>
+</tbody></table>
+<p>The theme is remembered and also applies to detached windows.</p>
+<p><strong>A limitation to be aware of if you are colour-blind.</strong> The theme adapts the interface — panels, buttons, conflict highlighting. But some colour codes belong to the subject itself and stay on the red / green axis: the signal states in the diagram, and the degree of saturation in the capacity table. For traffic signals, red and green <em>are</em> the subject, not decoration. In both cases, the information is still available in another way — spelled out in the tables, and by position in the diagram.</p>
+<h3 id="can-i-work-with-the-keyboard">Can I work with the keyboard?</h3>
+<p>Partly.</p>
+<p><strong>What works.</strong> The active keyboard element is always shown by a visible 2-pixel outline, adapted to the theme — turquoise in dark mode, blue in light mode, bright yellow in high contrast and amber. <code>Tab</code> navigation goes through fields, buttons and menus. Common commands have shortcuts: <code>Ctrl+Z</code> and <code>Ctrl+Y</code> to undo and redo, <code>Ctrl+N</code>, <code>Ctrl+O</code> and <code>Ctrl+S</code> for projects, <code>Alt+A</code> and <code>Alt+E</code> to place a switch or a skip on a signal group, and the arrow keys to move an arrow on the intersection image.</p>
+<p><strong>What does not work.</strong> Adjusting the diagram — moving the start or end of a green — is done by mouse drag-and-drop, with no keyboard equivalent. Values can still be edited with the keyboard in the parameters table, which offers a workaround, though a slower one.</p>
+<h3 id="does-the-application-work-with-a-screen-reader">Does the application work with a screen reader?</h3>
+<p>No, and it is better to say so clearly than to raise false hopes.</p>
+<p>The application was neither designed nor tested for screen readers, and its accessibility markup is insufficient for real use. There is also a fundamental difficulty: the core of the tool is a timing diagram, spatial information whose spoken rendering would require a dedicated design, not simply adding labels.</p>
+<p>In the same vein, the simulation mode animations cannot be turned off: the system preference for reduced motion is not taken into account.</p>
+<p>Both points are identified gaps, not choices. If you are affected and would like to discuss it, feedback is welcome (see <em>How do I report a bug or request a feature?</em>).</p>
+<hr>
+<h2 id="accounts-and-security">Accounts and security</h2>
+<h3 id="do-i-need-to-create-an-account-to-use-the-application">Do I need to create an account to use the application?</h3>
+<p>No, it is optional. By default, the application opens without a login. The built-in account system (3 levels: read-only, partial, full) is only there to organise how several users share one computer.</p>
+<h3 id="how-do-i-really-protect-my-project-files">How do I really protect my project files?</h3>
+<p>The built-in accounts are a <strong>working convention</strong>, not cryptographic protection (see <a href="https://github.com/ThierryClm/TraCflux/blob/master/SECURITY.md">SECURITY.md</a>). For real protection, use <strong>operating system permissions</strong>: Windows / NTFS ACLs, Active Directory accounts, permissions on network shares or file servers. That level decides who can read, write or delete the <code>.json</code> files.</p>
+<hr>
+<h2 id="licence-and-terms-of-use">Licence and terms of use</h2>
+<h3 id="why-the-agpl-v3-licence">Why the AGPL v3 licence?</h3>
+<p>To ensure that <strong>any improvement made to the code remains available to everyone</strong>. If someone forks or hosts a modified version, they must publish their source code under the same licence. This protects the traffic engineering community&#39;s ecosystem from being fenced off privately.</p>
+<h3 id="can-i-use-it-in-my-local-authority-or-my-company">Can I use it in my local authority or my company?</h3>
+<p>Yes, without conditions. The AGPL v3 licence allows any internal use, public or private, free or paid. You can install the application on as many computers as needed, with nothing to declare.</p>
+<h3 id="can-i-modify-the-code-for-my-own-needs">Can I modify the code for my own needs?</h3>
+<p>Yes. You can adapt the code to your internal needs without publishing anything. The only AGPL requirement is that <strong>if you distribute your modified version</strong> (to third parties, or by hosting it as SaaS for external users), you must publish the source code of that version under AGPL v3 as well.</p>
+<h3 id="can-i-charge-for-consulting-based-on-this-tool">Can I charge for consulting based on this tool?</h3>
+<p>Yes, without any restriction. The AGPL licence covers the <strong>software</strong>, not the <strong>services</strong> you build around it: training, configuration, intersection audits, migration support… remain free for you to offer and charge for as you see fit.</p>
+<hr>
+<h2 id="bugs-and-contributions">Bugs and contributions</h2>
+<h3 id="how-do-i-report-a-bug-or-request-a-feature">How do I report a bug or request a feature?</h3>
+<p>Open a <a href="https://github.com/ThierryClm/TraCflux/issues">GitHub issue</a>. For a bug, attach the <strong>diagnostic report</strong> (<strong>About → Diagnostic report</strong> menu), which contains the necessary technical context — no data is sent over the network: you copy or download it yourself.</p>
+<h3 id="how-do-i-contribute-to-the-code">How do I contribute to the code?</h3>
+<p>See <a href="https://github.com/ThierryClm/TraCflux/blob/master/CONTRIBUTING.md">CONTRIBUTING.md</a>. In short: fork the repo, create a branch, write code, add tests, open a pull request. All contributions are accepted under the project&#39;s AGPL v3 licence.</p>
+</main>
+<footer><a href="../../presentation/en/">Discover the application</a> · <a href="../../?lang=en">Open TraCflux</a> · <a href="#contenu">Back to top</a></footer></body></html>

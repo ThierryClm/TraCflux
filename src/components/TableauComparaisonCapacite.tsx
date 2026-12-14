@@ -3,6 +3,8 @@ import type { Ref } from 'react';
 import { getCapacityColorClass } from '../utils/capacityCalc';
 import type { CelluleComparaison, ColonneComparaison } from '../utils/comparaisonCapacite';
 import type { Groupe } from '../types/projet';
+import { t } from '../i18n';
+import { libelleScenario } from '../simulation/scenarios';
 
 interface TableauComparaisonCapaciteProps {
     colonnes: ColonneComparaison[];
@@ -31,31 +33,31 @@ const TableauComparaisonCapacite = ({ colonnes, cellules, groupes, afficherVUtil
             <thead>
                 <tr>
                     <th rowSpan={2} className="cc-col-group cc-corner">
-                        <span className="cc-corner-pf">Plan de feu</span>
-                        <span className="cc-corner-gf">Groupe de feu</span>
+                        <span className="cc-corner-pf">{t('Plan de feu')}</span>
+                        <span className="cc-corner-gf">{t('Groupe de feu')}</span>
                     </th>
                     {jeuUnique && <th className="cc-trafic-spacer" aria-hidden="true"></th>}
                     {colonnes.map(c => (
                         <th key={c.cle} colSpan={parColonne} className={`cc-pf-header${c.scenario ? ' cc-scenario-header' : ''}`}>
                             {c.pf.name}
-                            {c.scenario && <span className="cc-scenario-nom">{c.scenario.nom}</span>}
-                            <span className="cc-pf-dataset" title={tip('Jeu de trafic appliqué')}>
-                                {jeuUnique ? `cycle ${c.cycle}s` : `${c.jeu || '—'} · cycle ${c.cycle}s`}
+                            {c.scenario && <span className="cc-scenario-nom">{libelleScenario(c.scenario.nom)}</span>}
+                            <span className="cc-pf-dataset" title={tip(t('Jeu de trafic appliqué'))}>
+                                {jeuUnique ? t('cycle {cycle}s', { cycle: c.cycle }) : t('{jeu} · cycle {cycle}s', { jeu: c.jeu || '—', cycle: c.cycle })}
                             </span>
                         </th>
                     ))}
                 </tr>
                 <tr className="cc-subheader">
                     {jeuUnique && (
-                        <th className="cc-col-trafic-single" title={tip('Trafic (véh/h)')}>
-                            Trafic<span className="cc-pf-dataset">{colonnes[0]?.jeu || '—'}</span>
+                        <th className="cc-col-trafic-single" title={tip(t('Trafic (véh/h)'))}>
+                            {t('Trafic')}<span className="cc-pf-dataset">{colonnes[0]?.jeu || '—'}</span>
                         </th>
                     )}
                     {colonnes.map(c => (
                         <React.Fragment key={c.cle}>
-                            {!jeuUnique && <th title={tip('Trafic (véh/h)')}>Trafic</th>}
-                            {afficherVUtile && <th title={tip('Vert utile')}>V.Utile</th>}
-                            <th title={tip('Capacité utilisée')}>Cap.U</th>
+                            {!jeuUnique && <th title={tip(t('Trafic (véh/h)'))}>{t('Trafic')}</th>}
+                            {afficherVUtile && <th title={tip(t('Vert utile'))}>{t('V.Utile')}</th>}
+                            <th title={tip(t('Capacité utilisée'))}>{t('Cap.U')}</th>
                         </React.Fragment>
                     ))}
                 </tr>

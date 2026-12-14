@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useConfirm } from './ConfirmProvider';
 import './ProjectManager.css';
+import { localeIntl, t } from '../i18n';
 
 interface SavedProject {
     name: string;
@@ -43,27 +44,27 @@ const ProjectManager = ({
 
     const handleLoad = async (name: string) => {
         const ok = await askConfirm({
-            title: 'Charger le projet',
-            message: `Charger « ${name} » ? La configuration actuelle sera perdue.`,
-            confirmLabel: 'Charger',
+            title: t('Charger le projet'),
+            message: t('Charger « {name} » ? La configuration actuelle sera perdue.', { name }),
+            confirmLabel: t('Charger'),
             danger: true,
         });
         if (ok) {
             const success = loadProject(name);
             if (success) {
-                setMessage(`Chargé: ${name}`);
+                setMessage(t('Chargé: {name}', { name }));
                 setTimeout(() => setMessage(''), 2000);
             } else {
-                setMessage('Erreur chargement');
+                setMessage(t('Erreur chargement'));
             }
         }
     };
 
     const handleDelete = async (name: string) => {
         const ok = await askConfirm({
-            title: 'Supprimer du cache',
-            message: `Supprimer « ${name} » du cache local ?`,
-            confirmLabel: 'Supprimer',
+            title: t('Supprimer du cache'),
+            message: t('Supprimer « {name} » du cache local ?', { name }),
+            confirmLabel: t('Supprimer'),
             danger: true,
         });
         if (ok) {
@@ -75,7 +76,7 @@ const ProjectManager = ({
     const formatDate = (isoString?: string) => {
         if (!isoString) return '-';
         const date = new Date(isoString);
-        return date.toLocaleDateString('fr-FR', {
+        return date.toLocaleDateString(localeIntl(), {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
@@ -87,22 +88,22 @@ const ProjectManager = ({
     const formatSize = (bytes?: number) => {
         if (!bytes) return '-';
         const kb = bytes / 1024;
-        return `${kb.toFixed(1)} Ko`;
+        return t('{n} Ko', { n: kb.toFixed(1) });
     };
 
     return (
         <div className="project-manager">
-            <h3>Projets Récents</h3>
+            <h3>{t('Projets Récents')}</h3>
 
             <p className="cache-info">
-                Cache local (projets disponibles)
+                {t('Cache local (projets disponibles)')}
             </p>
 
             {message && <div className="pm-message">{message}</div>}
 
             <div className="files-list">
                 {savedProjects.length === 0 ? (
-                    <p className="no-saves">Aucun projet récent</p>
+                    <p className="no-saves">{t('Aucun projet récent')}</p>
                 ) : (
                     <ul>
                         {savedProjects.map(project => (
@@ -114,7 +115,7 @@ const ProjectManager = ({
                                     </span>
                                 </div>
                                 <div className="actions">
-                                    <button onClick={() => handleLoad(project.name)} className="btn-load">Charger</button>
+                                    <button onClick={() => handleLoad(project.name)} className="btn-load">{t('Charger')}</button>
                                     <button onClick={() => handleDelete(project.name)} className="btn-del">X</button>
                                 </div>
                             </li>
@@ -126,10 +127,10 @@ const ProjectManager = ({
             {/* Répertoires mémorisés */}
             {(recentOpenDirs.length > 0 || recentSaveDirs.length > 0) && (
                 <div className="directories-section">
-                    <h4>Répertoires mémorisés</h4>
+                    <h4>{t('Répertoires mémorisés')}</h4>
                     {recentOpenDirs.length > 0 && (
                         <div className="directory-item">
-                            <span className="dir-label">Ouvrir:</span>
+                            <span className="dir-label">{t('Ouvrir:')}</span>
                             <span className="dir-name" title={recentOpenDirs[0].name}>
                                 {recentOpenDirs[0].name}
                             </span>
@@ -137,7 +138,7 @@ const ProjectManager = ({
                     )}
                     {recentSaveDirs.length > 0 && (
                         <div className="directory-item">
-                            <span className="dir-label">Enregistrer:</span>
+                            <span className="dir-label">{t('Enregistrer:')}</span>
                             <span className="dir-name" title={recentSaveDirs[0].name}>
                                 {recentSaveDirs[0].name}
                             </span>

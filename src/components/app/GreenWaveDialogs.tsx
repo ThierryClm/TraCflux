@@ -1,5 +1,6 @@
 import CreateGreenWaveDialog, { type CreatedIntersection, type ProjectSource } from '../CreateGreenWaveDialog';
 import GreenWaveViewer, { type ViewerIntersection } from '../GreenWaveViewer';
+import { t } from '../../i18n';
 
 interface SavedGreenWave {
     name: string;
@@ -52,8 +53,8 @@ function OpenGreenWaveDialog({
         <div className="modal-overlay" onClick={dialog.onClose}>
             <div className="modal-content open-greenwave-modal" onClick={(event) => event.stopPropagation()}>
                 <div className="modal-header">
-                    <h3>Ouvrir une onde verte</h3>
-                    <button className="modal-close" onClick={dialog.onClose} aria-label="Fermer la fenêtre">×</button>
+                    <h3>{t('Ouvrir une onde verte')}</h3>
+                    <button className="modal-close" onClick={dialog.onClose} aria-label={t('Fermer la fenêtre')}>×</button>
                 </div>
                 <div className="modal-body">
                     {dialog.savedGreenWaves.length > 0 ? (
@@ -69,7 +70,7 @@ function OpenGreenWaveDialog({
                                     <div className="project-info">
                                         <span className="project-name">{greenWave.name}</span>
                                         <span className="project-details">
-                                            {greenWave.intersections?.length || 0} carrefours • {greenWave.speedUp || greenWave.speed || 50} km/h
+                                            {t('{n} carrefours • {vitesse} km/h', { n: greenWave.intersections?.length || 0, vitesse: greenWave.speedUp || greenWave.speed || 50 })}
                                             {greenWave.savedAt && ` • ${dialog.formatDate(greenWave.savedAt)}`}
                                         </span>
                                     </div>
@@ -79,8 +80,8 @@ function OpenGreenWaveDialog({
                                             event.stopPropagation();
                                             dialog.onDelete(greenWave.name);
                                         }}
-                                        title={tip('Supprimer')}
-                                        aria-label={`Supprimer ${greenWave.name}`}
+                                        title={tip(t('Supprimer'))}
+                                        aria-label={t('Supprimer {nom}', { nom: greenWave.name })}
                                     >
                                         ×
                                     </button>
@@ -88,12 +89,12 @@ function OpenGreenWaveDialog({
                             ))}
                         </div>
                     ) : (
-                        <p className="no-projects">Aucune onde verte sauvegardée.</p>
+                        <p className="no-projects">{t('Aucune onde verte sauvegardée.')}</p>
                     )}
                 </div>
                 <div className="modal-footer">
-                    <button className="btn-cancel" onClick={dialog.onClose}>Annuler</button>
-                    <button className="btn-confirm" onClick={() => dialog.onOpen(dialog.selectedName)} disabled={!dialog.selectedName}>Ouvrir</button>
+                    <button className="btn-cancel" onClick={dialog.onClose}>{t('Annuler')}</button>
+                    <button className="btn-confirm" onClick={() => dialog.onOpen(dialog.selectedName)} disabled={!dialog.selectedName}>{t('Ouvrir')}</button>
                 </div>
             </div>
         </div>

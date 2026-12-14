@@ -15,6 +15,7 @@
  */
 import { SATURATION_FLOW } from './capacityCalc';
 import type { Matrice } from '../types/projet';
+import { t } from '../i18n';
 
 /** Phasage saisi pour le calcul, enregistré avec le plan de feu. */
 export interface PhasageCycle {
@@ -459,7 +460,7 @@ export const placerGroupesAssocies = (
             const n = parNom(toutes);
             const p = n.length ? n : parPlan(toutes);
             if (p.length) { candidats = [p[0]]; source = n.length ? 'nom' : 'plan'; aVerifier = true; }
-            else return { id: g.id, phases: [], debut: 0, fin: 0, source: null, explication: 'En conflit avec tous les groupes déterminants : à placer à la main.', aVerifier: true };
+            else return { id: g.id, phases: [], debut: 0, fin: 0, source: null, explication: t('En conflit avec tous les groupes déterminants : à placer à la main.'), aVerifier: true };
         } else if (candidats.length > 1) {
             const n = parNom(candidats);
             const p = n.length ? n : parPlan(candidats);
@@ -515,13 +516,15 @@ export const placerGroupesAssocies = (
         let duree = Math.round(fin - (milieu + ecart(milieu, debut, cycle)));
         if (duree < g.vertMini) aVerifier = true;
         duree = Math.max(0, duree);
-        const phasesTxt = run.length > 1 ? `phases ${run.map(i => i + 1).join(' et ')}` : `phase ${run[0] + 1}`;
-        const ouvre = contraintes.length ? contraintes[contraintes.length - 1] : `ouvre avec ${nomDe(premier.id)}`;
-        const ferme = finsDe.length ? finsDe[0] : `ferme avec ${nomDe(dernier.id)}`;
-        if (source === 'matrice') explication = `compatible avec ${run.map(i => nomDe(determinants[i].id)).join(', ')} (${phasesTxt}) ; ${ouvre} ; ${ferme}`;
-        else if (source === 'nom') explication = `même voie que ${nomDe(premier.id)} (${phasesTxt})`;
-        else explication = `flèche opposée à celle de ${nomDe(premier.id)} (${phasesTxt})`;
-        if (duree < g.vertMini) explication += ` — vert ${duree} s, sous le minimum (${g.vertMini} s)`;
+        const phasesTxt = run.length > 1
+            ? t('phases {liste}', { liste: run.map(i => i + 1).join(t(' et ')) })
+            : t('phase {n}', { n: run[0] + 1 });
+        const ouvre = contraintes.length ? contraintes[contraintes.length - 1] : t('ouvre avec {groupe}', { groupe: nomDe(premier.id) });
+        const ferme = finsDe.length ? finsDe[0] : t('ferme avec {groupe}', { groupe: nomDe(dernier.id) });
+        if (source === 'matrice') explication = t('compatible avec {groupes} ({phases}) ; {ouvre} ; {ferme}', { groupes: run.map(i => nomDe(determinants[i].id)).join(', '), phases: phasesTxt, ouvre, ferme });
+        else if (source === 'nom') explication = t('même voie que {groupe} ({phases})', { groupe: nomDe(premier.id), phases: phasesTxt });
+        else explication = t('flèche opposée à celle de {groupe} ({phases})', { groupe: nomDe(premier.id), phases: phasesTxt });
+        if (duree < g.vertMini) explication += t(' — vert {duree} s, sous le minimum ({mini} s)', { duree, mini: g.vertMini });
         const prop: PlacementPropose = { id: g.id, phases: run, debut, fin: debut + duree, source, explication, aVerifier };
         if (duree > 0) connus.set(g.id, { debut, fin: debut + duree });
         return prop;

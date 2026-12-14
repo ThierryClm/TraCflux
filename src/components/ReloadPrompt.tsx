@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { setSwUpdatePending, setSwRegisteredUrl } from '../utils/swStatus';
 import './ReloadPrompt.css';
+import { t } from '../i18n';
 
-const INFOBULLE_RECHARGER = 'Par sécurité, enregistrer le projet avant de recharger';
+const INFOBULLE_RECHARGER = t('Par sécurité, enregistrer le projet avant de recharger');
 
 // Le bandeau vit hors de l'application (main.tsx) : il lit directement la
 // préférence « Infobulles → Page principale » enregistrée sur le poste.
@@ -82,19 +83,19 @@ const ReloadPrompt = () => {
 
     return (
         <div className="reload-prompt" role="alert">
-            <span className="reload-prompt-msg">Nouvelle version disponible.</span>
+            <span className="reload-prompt-msg">{t('Nouvelle version disponible.')}</span>
             <button
                 className="reload-prompt-btn"
                 onClick={handleReload}
                 title={infobullesPagePrincipale() ? INFOBULLE_RECHARGER : undefined}
             >
-                Recharger
+                {t('Recharger')}
             </button>
             <button
                 className="reload-prompt-close"
                 onClick={() => setNeedRefresh(false)}
-                title={infobullesPagePrincipale() ? 'Plus tard' : undefined}
-                aria-label="Plus tard"
+                title={infobullesPagePrincipale() ? t('Plus tard') : undefined}
+                aria-label={t('Plus tard')}
             >
                 ×
             </button>

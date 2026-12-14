@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 export type ProjectValidationResult =
     | { ok: true; warnings: string[] }
     | { ok: false; error: string; warnings: string[] };
@@ -20,7 +22,7 @@ export const validateProject = (data: unknown): ProjectValidationResult => {
     if (data === null || typeof data !== 'object' || Array.isArray(data)) {
         return {
             ok: false,
-            error: 'Le fichier ne contient pas un objet de projet valide (attendu : un objet JSON).',
+            error: t('Le fichier ne contient pas un objet de projet valide (attendu : un objet JSON).'),
             warnings
         };
     }
@@ -40,32 +42,32 @@ export const validateProject = (data: unknown): ProjectValidationResult => {
         if (looksLikeGreenWave) {
             return {
                 ok: false,
-                error: "Ce fichier est une onde verte, pas un projet de carrefour. Pour l'ouvrir, utilisez le module Onde verte (menu Onde verte de la fenêtre principale, puis Fichier → Ouvrir).",
+                error: t('Ce fichier est une onde verte, pas un projet de carrefour. Pour l\'ouvrir, utilisez le module Onde verte (menu Onde verte de la fenêtre principale, puis Fichier → Ouvrir).'),
                 warnings
             };
         }
         return {
             ok: false,
-            error: 'Le fichier ne ressemble pas à un projet TraCflux (aucun des champs attendus : groups, pfTabs, cycleLength, conflictMatrix).',
+            error: t('Le fichier ne ressemble pas à un projet TraCflux (aucun des champs attendus : groups, pfTabs, cycleLength, conflictMatrix).'),
             warnings
         };
     }
 
-    if (!hasGroups) warnings.push('Aucun groupe de feux trouvé (groups manquant).');
-    if (!hasCycle) warnings.push('Longueur de cycle non spécifiée — valeur par défaut utilisée.');
-    if (!hasMatrix) warnings.push('Matrice de conflits non fournie — elle sera vide.');
+    if (!hasGroups) warnings.push(t('Aucun groupe de feux trouvé (groups manquant).'));
+    if (!hasCycle) warnings.push(t('Longueur de cycle non spécifiée — valeur par défaut utilisée.'));
+    if (!hasMatrix) warnings.push(t('Matrice de conflits non fournie — elle sera vide.'));
 
     if (hasGroups) {
         groups.forEach((g: unknown, i: number) => {
             if (!g || typeof g !== 'object') {
-                warnings.push(`Groupe ${i} : format inattendu, peut être ignoré au chargement.`);
+                warnings.push(t('Groupe {i} : format inattendu, peut être ignoré au chargement.', { i }));
                 return;
             }
             const groupe = g as Record<string, unknown>;
-            if (groupe.id === undefined || groupe.id === null) warnings.push(`Groupe ${i} : identifiant manquant (id).`);
-            if (!groupe.name) warnings.push(`Groupe ${i} : nom manquant (name).`);
+            if (groupe.id === undefined || groupe.id === null) warnings.push(t('Groupe {i} : identifiant manquant (id).', { i }));
+            if (!groupe.name) warnings.push(t('Groupe {i} : nom manquant (name).', { i }));
             if (!groupe.durations || typeof groupe.durations !== 'object') {
-                warnings.push(`Groupe ${i} : durées manquantes (durations).`);
+                warnings.push(t('Groupe {i} : durées manquantes (durations).', { i }));
             }
         });
     }
@@ -73,19 +75,19 @@ export const validateProject = (data: unknown): ProjectValidationResult => {
     if (hasPfTabs) {
         pfTabs.forEach((pf: unknown, i: number) => {
             if (!pf || typeof pf !== 'object') {
-                warnings.push(`Plan de feux ${i} : format inattendu.`);
+                warnings.push(t('Plan de feux {i} : format inattendu.', { i }));
                 return;
             }
             const plan = pf as Record<string, unknown>;
-            if (plan.id === undefined || plan.id === null) warnings.push(`Plan de feux ${i} : identifiant manquant (id).`);
-            if (!plan.name) warnings.push(`Plan de feux ${i} : nom manquant (name).`);
+            if (plan.id === undefined || plan.id === null) warnings.push(t('Plan de feux {i} : identifiant manquant (id).', { i }));
+            if (!plan.name) warnings.push(t('Plan de feux {i} : nom manquant (name).', { i }));
         });
     }
 
     if (hasGroups && hasMatrix) {
         const n = groups.length;
         if (conflictMatrix.length !== n) {
-            warnings.push(`Matrice de conflits : ${conflictMatrix.length} ligne(s) pour ${n} groupe(s) — incohérence probable.`);
+            warnings.push(t('Matrice de conflits : {lignes} ligne(s) pour {n} groupe(s) — incohérence probable.', { lignes: conflictMatrix.length, n }));
         }
     }
 

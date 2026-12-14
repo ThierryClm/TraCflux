@@ -9,6 +9,8 @@ import type { ActionMicro } from '../types/projet';
 import { ligneActionRemplie, LIGNES_ACTIONS_MAX } from '../utils/pfHelpers';
 import { ZoneVerrouSaisie, MentionVerrou } from '../utils/verrouSaisie';
 import './ActionTable.css';
+import { t } from '../i18n';
+import { libelleAction } from '../utils/groupesAction';
 
 /** Champ modifiable d'une condition de micro-régulation. */
 export type ChampAction = Exclude<keyof ActionMicro, 'id'>;
@@ -191,7 +193,7 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
     // principal, rendu dans le DOM de la popup) et le redimensionnement reste
     // disponible dans la vue inline. Le projet conserve les largeurs choisies.
     const resizeHandle = (col: ColonneRedimensionnable) => showFloatingConditions ? null : (
-        <span className="col-resize-handle" title={tip("Glisser pour ajuster · double-clic : largeur par défaut")} onMouseDown={startResize(col)} onDoubleClick={resetCol(col)} />
+        <span className="col-resize-handle" title={tip(t("Glisser pour ajuster · double-clic : largeur par défaut"))} onMouseDown={startResize(col)} onDoubleClick={resetCol(col)} />
     );
     useEffect(() => () => {
         const win = (resizeRef.current && resizeRef.current.win) || window;
@@ -229,10 +231,10 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
             onClick={handleAddCondition}
             disabled={!hasEmptyRow}
             title={tip(hasEmptyRow
-                ? 'Aller à la ligne de saisie pour ajouter une condition'
-                : `Limite de ${LIGNES_ACTIONS_MAX} conditions atteinte`)}
+                ? t('Aller à la ligne de saisie pour ajouter une condition')
+                : t('Limite de {n} conditions atteinte', { n: LIGNES_ACTIONS_MAX }))}
         >
-            + Ajouter une condition
+            {t('+ Ajouter une condition')}
         </button>
     );
 
@@ -277,7 +279,7 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
         sectionVerrou: 'conditions',
         isOpen: showFloatingConditions,
         onClose: () => setShowFloatingConditions(false),
-        title: 'Conditions de micro-régulation',
+        title: t('Conditions de micro-régulation'),
         // 1220 px quand la colonne Description est affichée, 970 sinon —
         // la colonne Description fait ~250 px à elle seule.
         width: showDescription ? 1220 : 970,
@@ -289,7 +291,7 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
         sectionVerrou: 'variables',
         isOpen: showFloatingVariables,
         onClose: () => setShowFloatingVariables(false),
-        title: 'Variables micro',
+        title: t('Variables micro'),
         width: 510,
         height: 320
     });
@@ -504,15 +506,15 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
         <table className="action-table" style={{ '--col-desc-w': dispWidth('description') + 'px', '--col-micro-w': dispWidth('micro') + 'px', '--col-abrv-w': dispWidth('abrv') + 'px' } as CSSProperties}>
             <thead>
                 <tr className="header-group">
-                    <th rowSpan={2} title={tip("Groupe de feu / ligne de feu - Cliquer pour trier (croissant)")} className="sortable" onClick={() => handleSort('gf', 'asc')}>GF ↕</th>
-                    <th rowSpan={2} title={tip("Action - Cliquer pour trier (alphabétique)")} className="sortable" onClick={() => handleSort('action', 'asc')}>Action ↕</th>
-                    {showDescription && <th rowSpan={2} className="col-resizable">Description{resizeHandle('description')}</th>}
-                    <th rowSpan={2} title={tip("Début - Cliquer pour trier (croissant)")} className="sortable" onClick={() => handleSort('deb', 'asc')}>Déb ↕</th>
-                    <th rowSpan={2}>Fin</th>
-                    <th rowSpan={2} className="col-resizable">Abrv{resizeHandle('abrv')}</th>
-                    <th rowSpan={2} className="col-resizable">Action_Micro{resizeHandle('micro')}</th>
-                    <th colSpan={2} className="header-grouped">Plage</th>
-                    <th colSpan={4} className="header-grouped">Action GF</th>
+                    <th rowSpan={2} title={tip(t("Groupe de feu / ligne de feu - Cliquer pour trier (croissant)"))} className="sortable" onClick={() => handleSort('gf', 'asc')}>GF ↕</th>
+                    <th rowSpan={2} title={tip(t("Action - Cliquer pour trier (alphabétique)"))} className="sortable" onClick={() => handleSort('action', 'asc')}>{t('Action ↕')}</th>
+                    {showDescription && <th rowSpan={2} className="col-resizable">{t('Description')}{resizeHandle('description')}</th>}
+                    <th rowSpan={2} title={tip(t("Début - Cliquer pour trier (croissant)"))} className="sortable" onClick={() => handleSort('deb', 'asc')}>{t('Déb ↕')}</th>
+                    <th rowSpan={2}>{t('Fin')}</th>
+                    <th rowSpan={2} className="col-resizable">{t('Abrv')}{resizeHandle('abrv')}</th>
+                    <th rowSpan={2} className="col-resizable">{t('Action_Micro')}{resizeHandle('micro')}</th>
+                    <th colSpan={2} className="header-grouped">{t('Plage')}</th>
+                    <th colSpan={4} className="header-grouped">{t('Action GF')}</th>
                 </tr>
                 <tr className="header-sub">
                     <th>1</th><th>2</th><th>1</th><th>2</th><th>3</th><th>4</th>
@@ -522,7 +524,7 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
                 {visibleRows.map((row) => (
                     <tr key={row.id} className={`${hoveredActionId === row.id ? 'row-highlighted' : ''} ${suppressionLigne === row.id ? 'row-suppression' : ''}`} onMouseEnter={() => isRowFilled(row) && setHoveredActionId(row.id)} onMouseLeave={() => setHoveredActionId(null)}>
                         <td><input ref={isRowFilled(row) ? undefined : addRowInputRef} type="number" min="0" max={maxGroup} className="input-gf" value={row.gf} onChange={(e) => handleGroupFieldChange(row.id, 'gf', e.target.value)} /></td>
-                        <td><select className="input-action" value={row.action} onChange={(e) => handleActionChange(row.id, e.target.value, row)}>{ACTION_OPTIONS.map((opt) => (<option key={opt} value={opt}>{opt || '—'}</option>))}</select></td>
+                        <td><select className="input-action" value={row.action} onChange={(e) => handleActionChange(row.id, e.target.value, row)}>{ACTION_OPTIONS.map((opt) => (<option key={opt} value={opt}>{libelleAction(opt) || '—'}</option>))}</select></td>
                         {showDescription && <td>{row.action === 'Point de repos' ? (
                             // Point de repos : la durée d'attente lue par la simulation apparaît en violet,
                             // comme les variables d'Action_Micro (calque d'affichage sous un texte transparent).
@@ -534,10 +536,10 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
                         <td><div className="micro-highlight-container"><div className="micro-highlight-backdrop" aria-hidden="true">{tokenizeMicroText(row.micro, microVariableNames).map((tok, i) => tok.type === 'keyword' ? <span key={i} className="micro-keyword">{tok.text}</span> : tok.type === 'bold' ? <span key={i} className="micro-bold">{tok.text}</span> : tok.text)}</div><textarea ref={(el) => { textareaRefs.current[row.id] = el; autoResizeTextarea(el); }} className="input-micro micro-has-backdrop" value={row.micro || ''} onChange={(e) => { updateActionRow(row.id, 'micro', e.target.value); autoResizeTextarea(e.target); }} rows={1} /></div></td>
                         <td><input type="number" min="1" max={maxGroup} className={`input-small ${PLAGE_DISABLED_ACTIONS.includes(row.action) ? 'input-disabled' : ''}`} value={row.plage1} onChange={(e) => handleGroupFieldChange(row.id, 'plage1', e.target.value)} disabled={PLAGE_DISABLED_ACTIONS.includes(row.action)} /></td>
                         <td><input type="number" min="1" max={maxGroup} className={`input-small ${PLAGE_DISABLED_ACTIONS.includes(row.action) ? 'input-disabled' : ''}`} value={row.plage2} onChange={(e) => handleGroupFieldChange(row.id, 'plage2', e.target.value)} disabled={PLAGE_DISABLED_ACTIONS.includes(row.action)} /></td>
-                        <td><input type="number" min="1" max={maxGroup} className={`input-small ${GF_DISABLED_ACTIONS.includes(row.action) ? 'input-disabled' : ''}`} value={row.actGf1} onChange={(e) => handleGroupFieldChange(row.id, 'actGf1', e.target.value)} disabled={GF_DISABLED_ACTIONS.includes(row.action)} title={tip(row.action === 'Fermeture anticipée' && row.actGf1 ? `Glissement sur GF ${row.actGf1}` : undefined)} /></td>
-                        <td><input type="number" min="1" max={maxGroup} className={`input-small ${(GF_DISABLED_ACTIONS.includes(row.action) || GF234_DISABLED_ACTIONS.includes(row.action)) ? 'input-disabled' : ''}`} value={row.actGf1Gf2} onChange={(e) => handleGroupFieldChange(row.id, 'actGf1Gf2', e.target.value)} disabled={GF_DISABLED_ACTIONS.includes(row.action) || GF234_DISABLED_ACTIONS.includes(row.action)} title={tip(row.action === 'Fermeture anticipée' && row.actGf1Gf2 ? `Glissement sur GF ${row.actGf1Gf2}` : undefined)} /></td>
-                        <td><input type="number" min="1" max={maxGroup} className={`input-small ${(GF_DISABLED_ACTIONS.includes(row.action) || GF234_DISABLED_ACTIONS.includes(row.action)) ? 'input-disabled' : ''}`} value={row.actGf1Gf3} onChange={(e) => handleGroupFieldChange(row.id, 'actGf1Gf3', e.target.value)} disabled={GF_DISABLED_ACTIONS.includes(row.action) || GF234_DISABLED_ACTIONS.includes(row.action)} title={tip(row.action === 'Fermeture anticipée' && row.actGf1Gf3 ? `Glissement sur GF ${row.actGf1Gf3}` : undefined)} /></td>
-                        <td><input type="number" min="1" max={maxGroup} className={`input-small ${(GF_DISABLED_ACTIONS.includes(row.action) || GF234_DISABLED_ACTIONS.includes(row.action)) ? 'input-disabled' : ''}`} value={row.actGf1Gf4} onChange={(e) => handleGroupFieldChange(row.id, 'actGf1Gf4', e.target.value)} disabled={GF_DISABLED_ACTIONS.includes(row.action) || GF234_DISABLED_ACTIONS.includes(row.action)} title={tip(row.action === 'Fermeture anticipée' && row.actGf1Gf4 ? `Glissement sur GF ${row.actGf1Gf4}` : undefined)} /></td>
+                        <td><input type="number" min="1" max={maxGroup} className={`input-small ${GF_DISABLED_ACTIONS.includes(row.action) ? 'input-disabled' : ''}`} value={row.actGf1} onChange={(e) => handleGroupFieldChange(row.id, 'actGf1', e.target.value)} disabled={GF_DISABLED_ACTIONS.includes(row.action)} title={tip(row.action === 'Fermeture anticipée' && row.actGf1 ? t('Glissement sur GF {n}', { n: row.actGf1 }) : undefined)} /></td>
+                        <td><input type="number" min="1" max={maxGroup} className={`input-small ${(GF_DISABLED_ACTIONS.includes(row.action) || GF234_DISABLED_ACTIONS.includes(row.action)) ? 'input-disabled' : ''}`} value={row.actGf1Gf2} onChange={(e) => handleGroupFieldChange(row.id, 'actGf1Gf2', e.target.value)} disabled={GF_DISABLED_ACTIONS.includes(row.action) || GF234_DISABLED_ACTIONS.includes(row.action)} title={tip(row.action === 'Fermeture anticipée' && row.actGf1Gf2 ? t('Glissement sur GF {n}', { n: row.actGf1Gf2 }) : undefined)} /></td>
+                        <td><input type="number" min="1" max={maxGroup} className={`input-small ${(GF_DISABLED_ACTIONS.includes(row.action) || GF234_DISABLED_ACTIONS.includes(row.action)) ? 'input-disabled' : ''}`} value={row.actGf1Gf3} onChange={(e) => handleGroupFieldChange(row.id, 'actGf1Gf3', e.target.value)} disabled={GF_DISABLED_ACTIONS.includes(row.action) || GF234_DISABLED_ACTIONS.includes(row.action)} title={tip(row.action === 'Fermeture anticipée' && row.actGf1Gf3 ? t('Glissement sur GF {n}', { n: row.actGf1Gf3 }) : undefined)} /></td>
+                        <td><input type="number" min="1" max={maxGroup} className={`input-small ${(GF_DISABLED_ACTIONS.includes(row.action) || GF234_DISABLED_ACTIONS.includes(row.action)) ? 'input-disabled' : ''}`} value={row.actGf1Gf4} onChange={(e) => handleGroupFieldChange(row.id, 'actGf1Gf4', e.target.value)} disabled={GF_DISABLED_ACTIONS.includes(row.action) || GF234_DISABLED_ACTIONS.includes(row.action)} title={tip(row.action === 'Fermeture anticipée' && row.actGf1Gf4 ? t('Glissement sur GF {n}', { n: row.actGf1Gf4 }) : undefined)} /></td>
                     </tr>
                 ))}
             </tbody>
@@ -548,7 +550,7 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
     const renderVariablesMicroFields = (fields: string[]) => (<ZoneVerrouSaisie section="variables">
         <div className="custom-fields-list">
             {fields.map((field, index) => (
-                <input key={index} type="text" maxLength={60} className="custom-field-input" value={field} onChange={(e) => updateMicroCustomField && updateMicroCustomField(index, e.target.value)} placeholder={`Variable ${index + 1}`} />
+                <input key={index} type="text" maxLength={60} className="custom-field-input" value={field} onChange={(e) => updateMicroCustomField && updateMicroCustomField(index, e.target.value)} placeholder={t('Variable {n}', { n: index + 1 })} />
             ))}
         </div>
     </ZoneVerrouSaisie>);
@@ -562,7 +564,7 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
             className={`action-confirm-overlay${fixed ? ' fixed' : ''}`}
             role="dialog"
             aria-modal="true"
-            aria-label="Supprimer une action de micro-régulation"
+            aria-label={t('Supprimer une action de micro-régulation')}
             onKeyDown={(e) => {
                 if (e.key === 'Escape') {
                     e.preventDefault();
@@ -571,18 +573,20 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
             }}
         >
             <div className="action-confirm-box">
-                <h4>Supprimer une action de micro-régulation</h4>
+                <h4>{t('Supprimer une action de micro-régulation')}</h4>
                 <p>
                     {ligneASupprimer?.action
-                        ? `Voulez-vous supprimer l'action ${ligneASupprimer.action}${ligneASupprimer.gf ? ` du GF${ligneASupprimer.gf}` : ''} ?`
-                        : 'Voulez-vous supprimer toute la ligne ?'}
+                        ? (ligneASupprimer.gf
+                            ? t("Voulez-vous supprimer l'action {action} du GF{gf} ?", { action: libelleAction(ligneASupprimer.action), gf: ligneASupprimer.gf })
+                            : t("Voulez-vous supprimer l'action {action} ?", { action: libelleAction(ligneASupprimer.action) }))
+                        : t('Voulez-vous supprimer toute la ligne ?')}
                 </p>
                 <div className="action-confirm-actions">
                     <button className="modal-btn modal-btn-secondary" onClick={() => setSuppressionLigne(null)}>
-                        Annuler
+                        {t('Annuler')}
                     </button>
                     <button className="modal-btn action-confirm-danger" onClick={confirmerSuppression} autoFocus>
-                        Supprimer
+                        {t('Supprimer')}
                     </button>
                 </div>
             </div>
@@ -619,8 +623,8 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
             {!showFloatingConditions && (
                 <>
                     <div className="action-table-title-row">
-                        <h3 className="action-table-title">Conditions de micro-régulation <MentionVerrou section="conditions" /></h3>
-                        <button className="detach-btn" onClick={handleDetach} title={tip("Ouvrir dans une fenêtre séparée")}>Détacher</button>
+                        <h3 className="action-table-title">{t('Conditions de micro-régulation')} <MentionVerrou section="conditions" /></h3>
+                        <button className="detach-btn" onClick={handleDetach} title={tip(t("Ouvrir dans une fenêtre séparée"))}>{t('Détacher')}</button>
                         {addConditionButton}
                     </div>
                     {renderTableContent()}
@@ -632,7 +636,7 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
                 <div
                     className={`action-table-separator-horizontal ${isResizing ? 'resizing' : ''}`}
                     onMouseDown={handleSeparatorMouseDown}
-                    title={tip("Glissez pour redimensionner la section Variables micro")}
+                    title={tip(t("Glissez pour redimensionner la section Variables micro"))}
                 />
             )}
 
@@ -644,8 +648,8 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
                     padding: variablesHeight < 20 && !showFloatingConditions ? '0' : undefined
                 }}>
                     <div className="variables-micro-header">
-                        <h3>Variables micro <MentionVerrou section="variables" /></h3>
-                        <button className="detach-btn" onClick={handleDetachVariables} title={tip("Ouvrir dans une fenêtre séparée")}>Détacher</button>
+                        <h3>{t('Variables micro')} <MentionVerrou section="variables" /></h3>
+                        <button className="detach-btn" onClick={handleDetachVariables} title={tip(t("Ouvrir dans une fenêtre séparée"))}>{t('Détacher')}</button>
                     </div>
                     <div className="variables-micro-scroll" style={{ overflow: variablesHeight < 50 && !showFloatingConditions ? 'hidden' : 'auto' }}>
                         {renderVariablesMicroFields(visibleMicroFields)}
@@ -658,7 +662,7 @@ const ActionTable = ({ actionData, updateActionRow, reorderActions, cycleLength 
                 <div
                     className={`action-table-panel-resize ${isResizingPanel ? 'resizing' : ''}`}
                     onMouseDown={handlePanelResizeStart}
-                    title={tip("Faites glisser pour redimensionner la zone Plan de feu")}
+                    title={tip(t("Faites glisser pour redimensionner la zone Plan de feu"))}
                 />
             )}
 

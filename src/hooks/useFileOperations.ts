@@ -14,6 +14,7 @@ import { booleenDuMode, lireModeAffichage, modeDuBooleen, type ModeAffichage } f
 import type { CadrageImage, Projet } from '../types/projet';
 import type { EtatProjet } from './useTrafficLight';
 import type { RecentDirectory, RecentDirectoryType } from './useRecentDirectories';
+import { t } from '../i18n';
 
 type StateSetter<T> = Dispatch<SetStateAction<T>>;
 
@@ -139,7 +140,7 @@ const useFileOperations = ({
         try {
             const options: FilePickerOptionsLike = {
                 types: [{
-                    description: 'Fichiers Projet',
+                    description: t('Fichiers Projet'),
                     accept: { 'application/json': ['.json'] }
                 }],
                 multiple: false
@@ -156,7 +157,7 @@ const useFileOperations = ({
 
             // Validation du contenu avant parsing
             if (!content || content.trim() === '') {
-                alertFn({ title: 'Fichier vide', message: 'Le fichier est vide.' });
+                alertFn({ title: t('Fichier vide'), message: t('Le fichier est vide.') });
                 return;
             }
 
@@ -166,20 +167,20 @@ const useFileOperations = ({
             } catch (parseError) {
                 console.error('Erreur parsing JSON:', parseError);
                 alertFn({
-                    title: 'Fichier JSON invalide',
-                    message: 'Le fichier JSON est invalide ou corrompu.\n\nDétails : ' + parseError.message + '\n\nEssayez d\'ouvrir le fichier dans un éditeur de texte pour vérifier sa structure.'
+                    title: t('Fichier JSON invalide'),
+                    message: t('Le fichier JSON est invalide ou corrompu.\n\nDétails : {details}\n\nEssayez d\'ouvrir le fichier dans un éditeur de texte pour vérifier sa structure.', { details: parseError.message })
                 });
                 return;
             }
 
             const validation = validateProject(data);
             if (!validation.ok) {
-                alertFn({ title: 'Fichier incompatible', message: validation.error });
+                alertFn({ title: t('Fichier incompatible'), message: validation.error });
                 return;
             }
             if (validation.warnings.length > 0) {
                 console.warn('Avertissements validation projet :', validation.warnings);
-                toast.info(`Projet chargé avec ${validation.warnings.length} avertissement(s) — voir console`);
+                toast.info(t('Projet chargé avec {n} avertissement(s) — voir console', { n: validation.warnings.length }));
             }
 
             // Garde-fou : si le projet courant a des modifications non
@@ -188,9 +189,9 @@ const useFileOperations = ({
             // si le fichier choisi n'est pas exploitable.)
             if (isDirty && askConfirm) {
                 const ok = await askConfirm({
-                    title: 'Modifications non enregistrées',
-                    message: 'Le projet courant a des modifications non enregistrées qui seront perdues.\n\nContinuer et ouvrir le nouveau projet ?',
-                    confirmLabel: 'Continuer',
+                    title: t('Modifications non enregistrées'),
+                    message: t('Le projet courant a des modifications non enregistrées qui seront perdues.\n\nContinuer et ouvrir le nouveau projet ?'),
+                    confirmLabel: t('Continuer'),
                     danger: true,
                 });
                 if (!ok) return;
@@ -302,12 +303,12 @@ const useFileOperations = ({
             // cliquer sur la fenêtre principale pour les voir réapparaître.
             setTimeout(() => bringAllPopupsToFront(null), 100);
 
-            toast.success(`Projet ouvert : ${projName}`);
+            toast.success(t('Projet ouvert : {nom}', { nom: projName }));
 
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur ouverture fichier:', e);
-                toast.error('Échec de l\'ouverture : ' + e.message);
+                toast.error(t('Échec de l\'ouverture : {message}', { message: e.message }));
             }
         }
     }, [loadFullState, saveDirectoryHandle, addRecentDirectory, setDiagramHeight]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -315,7 +316,7 @@ const useFileOperations = ({
     // Ouvrir un fichier depuis un répertoire récent
     const handleOpenFileFromRecentDir = useCallback(async (dirIndex: number) => {
         if (!window.showOpenFilePicker) {
-            alertFn({ title: 'Navigateur non compatible', message: 'API File System non supportée par ce navigateur.' });
+            alertFn({ title: t('Navigateur non compatible'), message: t('API File System non supportée par ce navigateur.') });
             return;
         }
 
@@ -325,7 +326,7 @@ const useFileOperations = ({
 
             const options: FilePickerOptionsLike = {
                 types: [{
-                    description: 'Fichiers Projet',
+                    description: t('Fichiers Projet'),
                     accept: { 'application/json': ['.json'] }
                 }],
                 multiple: false
@@ -343,7 +344,7 @@ const useFileOperations = ({
 
             // Validation du contenu avant parsing
             if (!content || content.trim() === '') {
-                alertFn({ title: 'Fichier vide', message: 'Le fichier est vide.' });
+                alertFn({ title: t('Fichier vide'), message: t('Le fichier est vide.') });
                 return;
             }
 
@@ -353,20 +354,20 @@ const useFileOperations = ({
             } catch (parseError) {
                 console.error('Erreur parsing JSON:', parseError);
                 alertFn({
-                    title: 'Fichier JSON invalide',
-                    message: 'Le fichier JSON est invalide ou corrompu.\n\nDétails : ' + parseError.message + '\n\nEssayez d\'ouvrir le fichier dans un éditeur de texte pour vérifier sa structure.'
+                    title: t('Fichier JSON invalide'),
+                    message: t('Le fichier JSON est invalide ou corrompu.\n\nDétails : {details}\n\nEssayez d\'ouvrir le fichier dans un éditeur de texte pour vérifier sa structure.', { details: parseError.message })
                 });
                 return;
             }
 
             const validation = validateProject(data);
             if (!validation.ok) {
-                alertFn({ title: 'Fichier incompatible', message: validation.error });
+                alertFn({ title: t('Fichier incompatible'), message: validation.error });
                 return;
             }
             if (validation.warnings.length > 0) {
                 console.warn('Avertissements validation projet :', validation.warnings);
-                toast.info(`Projet chargé avec ${validation.warnings.length} avertissement(s) — voir console`);
+                toast.info(t('Projet chargé avec {n} avertissement(s) — voir console', { n: validation.warnings.length }));
             }
 
             // Garde-fou : si le projet courant a des modifications non
@@ -375,9 +376,9 @@ const useFileOperations = ({
             // si le fichier choisi n'est pas exploitable.)
             if (isDirty && askConfirm) {
                 const ok = await askConfirm({
-                    title: 'Modifications non enregistrées',
-                    message: 'Le projet courant a des modifications non enregistrées qui seront perdues.\n\nContinuer et ouvrir le nouveau projet ?',
-                    confirmLabel: 'Continuer',
+                    title: t('Modifications non enregistrées'),
+                    message: t('Le projet courant a des modifications non enregistrées qui seront perdues.\n\nContinuer et ouvrir le nouveau projet ?'),
+                    confirmLabel: t('Continuer'),
                     danger: true,
                 });
                 if (!ok) return;
@@ -484,12 +485,12 @@ const useFileOperations = ({
             // cliquer sur la fenêtre principale pour les voir réapparaître.
             setTimeout(() => bringAllPopupsToFront(null), 100);
 
-            toast.success(`Projet ouvert : ${projName}`);
+            toast.success(t('Projet ouvert : {nom}', { nom: projName }));
 
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur ouverture fichier:', e);
-                toast.error('Échec de l\'ouverture : ' + e.message);
+                toast.error(t('Échec de l\'ouverture : {message}', { message: e.message }));
             }
         }
     }, [recentOpenDirs, loadDirectoryHandle, saveDirectoryHandle, addRecentDirectory, loadFullState, setDiagramHeight]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -498,7 +499,7 @@ const useFileOperations = ({
     const handleSaveFileWithPicker = useCallback(async () => {
         if (!window.showSaveFilePicker) {
             // Fallback pour navigateurs sans File System Access API
-            const name = prompt('Nom du projet:', projectName || 'Mon projet');
+            const name = prompt(t('Nom du projet:'), projectName || 'Mon projet');
             if (name) {
                 saveProject(name);
             }
@@ -509,7 +510,7 @@ const useFileOperations = ({
             const options: FilePickerOptionsLike = {
                 suggestedName: nomFichierSuggere(projectName, getFullState().intersectionName),
                 types: [{
-                    description: 'Fichier Projet JSON',
+                    description: t('Fichier Projet JSON'),
                     accept: { 'application/json': ['.json'] }
                 }]
             };
@@ -541,8 +542,8 @@ const useFileOperations = ({
                 const savedContent = await savedFile.text();
                 if (!savedContent || savedContent.trim() === '') {
                     alertFn({
-                        title: 'Sauvegarde vide',
-                        message: 'Attention : le fichier semble vide après la sauvegarde.\n\nVeuillez réessayer ou utiliser « Enregistrer » pour sauvegarder dans le cache navigateur.'
+                        title: t('Sauvegarde vide'),
+                        message: t('Attention : le fichier semble vide après la sauvegarde.\n\nVeuillez réessayer ou utiliser « Enregistrer » pour sauvegarder dans le cache navigateur.')
                     });
                     return;
                 }
@@ -576,12 +577,12 @@ const useFileOperations = ({
             // Sauvegarder aussi dans localStorage pour cohérence
             saveProject(savedName);
 
-            toast.success(`Projet sauvegardé : ${savedName}`);
+            toast.success(t('Projet sauvegardé : {nom}', { nom: savedName }));
 
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur sauvegarde fichier:', e);
-                toast.error('Échec de la sauvegarde : ' + e.message);
+                toast.error(t('Échec de la sauvegarde : {message}', { message: e.message }));
             }
         }
     // Les options de mise en page n'y figurent pas : getFullState, recréé à
@@ -593,7 +594,7 @@ const useFileOperations = ({
     // Enregistrer un fichier dans un répertoire récent
     const handleSaveFileToRecentDir = useCallback(async (dirIndex: number) => {
         if (!window.showSaveFilePicker) {
-            alertFn({ title: 'Navigateur non compatible', message: 'API File System non supportée par ce navigateur.' });
+            alertFn({ title: t('Navigateur non compatible'), message: t('API File System non supportée par ce navigateur.') });
             return;
         }
 
@@ -604,7 +605,7 @@ const useFileOperations = ({
             const options: FilePickerOptionsLike = {
                 suggestedName: nomFichierSuggere(projectName, getFullState().intersectionName),
                 types: [{
-                    description: 'Fichier Projet JSON',
+                    description: t('Fichier Projet JSON'),
                     accept: { 'application/json': ['.json'] }
                 }]
             };
@@ -637,8 +638,8 @@ const useFileOperations = ({
                 const savedContent = await savedFile.text();
                 if (!savedContent || savedContent.trim() === '') {
                     alertFn({
-                        title: 'Sauvegarde vide',
-                        message: 'Attention : le fichier semble vide après la sauvegarde.\n\nVeuillez réessayer ou utiliser « Enregistrer » pour sauvegarder dans le cache navigateur.'
+                        title: t('Sauvegarde vide'),
+                        message: t('Attention : le fichier semble vide après la sauvegarde.\n\nVeuillez réessayer ou utiliser « Enregistrer » pour sauvegarder dans le cache navigateur.')
                     });
                     return;
                 }
@@ -671,12 +672,12 @@ const useFileOperations = ({
             // Sauvegarder aussi dans localStorage pour cohérence
             saveProject(savedName);
 
-            toast.success(`Projet sauvegardé : ${savedName}`);
+            toast.success(t('Projet sauvegardé : {nom}', { nom: savedName }));
 
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur sauvegarde fichier:', e);
-                toast.error('Échec de la sauvegarde : ' + e.message);
+                toast.error(t('Échec de la sauvegarde : {message}', { message: e.message }));
             }
         }
     }, [recentSaveDirs, projectName, loadDirectoryHandle, saveDirectoryHandle, addRecentDirectory, getFullState, setIntersectionName, saveProject,
@@ -689,7 +690,7 @@ const useFileOperations = ({
     const handleExportPfSubset = useCallback(async (selectedIds: number[], readOnly = false) => {
         const subset = selectPfSubset(getFullState(), selectedIds);
         if (!subset) {
-            alertFn({ title: 'Export impossible', message: 'Sélectionnez au moins un plan de feux à exporter.' });
+            alertFn({ title: t('Export impossible'), message: t('Sélectionnez au moins un plan de feux à exporter.') });
             return;
         }
         let projectData: Projet & Record<string, unknown> = {
@@ -715,8 +716,12 @@ const useFileOperations = ({
         if (readOnly) projectData = stampReadOnly(projectData);
         const jsonContent = JSON.stringify(projectData, null, 2);
         const nb = subset.pfTabs.length;
-        const roSuffix = readOnly ? ' — lecture seule' : '';
-        const suggestedName = `${projectName || 'projet'} (extrait ${nb} PF${readOnly ? ' LS' : ''}).json`;
+        const roSuffix = readOnly ? t(' — lecture seule') : '';
+        const nomBase = projectName || t('projet');
+        const suggestedName = readOnly
+            ? t('{nom} (extrait {n} PF LS).json', { nom: nomBase, n: nb })
+            : t('{nom} (extrait {n} PF).json', { nom: nomBase, n: nb });
+        const nbPlans = nb > 1 ? t('{n} plans de feux', { n: nb }) : t('{n} plan de feux', { n: nb });
 
         // Fallback sans File System Access API : téléchargement direct.
         if (!window.showSaveFilePicker) {
@@ -725,22 +730,22 @@ const useFileOperations = ({
             const a = document.createElement('a');
             a.href = url; a.download = suggestedName; a.click();
             URL.revokeObjectURL(url);
-            toast.success(`Extrait exporté (${nb} plan${nb > 1 ? 's' : ''} de feux)${roSuffix}`);
+            toast.success(t('Extrait exporté ({plans}){suffixe}', { plans: nbPlans, suffixe: roSuffix }));
             return;
         }
 
         try {
             const options: FilePickerOptionsLike = {
                 suggestedName,
-                types: [{ description: 'Fichier Projet JSON', accept: { 'application/json': ['.json'] } }]
+                types: [{ description: t('Fichier Projet JSON'), accept: { 'application/json': ['.json'] } }]
             };
             if (lastSaveDirectoryRef.current) options.startIn = lastSaveDirectoryRef.current;
             const fileHandle = await safeShowSaveFilePicker(options);
             await writeTextToFileHandle(fileHandle, jsonContent);
-            toast.success(`Extrait exporté : ${nb} plan${nb > 1 ? 's' : ''} de feux${roSuffix}`);
+            toast.success(t('Extrait exporté : {plans}{suffixe}', { plans: nbPlans, suffixe: roSuffix }));
         } catch (e) {
             if (e.name !== 'AbortError') {
-                toast.error('Échec de l\'export : ' + e.message);
+                toast.error(t('Échec de l\'export : {message}', { message: e.message }));
             }
         }
     }, [getFullState, projectName, diagramHeight, floatingCrop, floatingZoom, dossierSections,

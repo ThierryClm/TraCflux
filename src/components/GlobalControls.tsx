@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { Durees, Groupe } from '../types/projet';
 import './Controls.css';
+import { t } from '../i18n';
 
 interface GlobalControlsProps {
     isPlaying: boolean;
@@ -22,20 +23,20 @@ const GlobalControls = ({ isPlaying, setIsPlaying, reset, selectedGroup, updateG
                     className={`btn-play ${isPlaying ? 'pause' : 'play'}`}
                     onClick={() => setIsPlaying(!isPlaying)}
                 >
-                    {isPlaying ? 'PAUSE' : 'DÉMARRER TOUT'}
+                    {isPlaying ? t('PAUSE') : t('DÉMARRER TOUT')}
                 </button>
                 <button className="btn-reset" onClick={reset}>
-                    RÉINITIALISER
+                    {t('RÉINITIALISER')}
                 </button>
             </div>
 
             {/* Selected Group Editor */}
             {selectedGroup ? (
                 <div className="group-editor">
-                    <h3>Édition Groupe {selectedGroup.id}</h3>
+                    <h3>{t('Édition Groupe {n}', { n: selectedGroup.id })}</h3>
                     <div className="durations-config">
                         <div className="input-group">
-                            <label className="label-green">Vert (s)</label>
+                            <label className="label-green">{t('Vert (s)')}</label>
                             <input
                                 type="number"
                                 value={selectedGroup.durations.green}
@@ -43,7 +44,7 @@ const GlobalControls = ({ isPlaying, setIsPlaying, reset, selectedGroup, updateG
                             />
                         </div>
                         <div className="input-group">
-                            <label className="label-orange">Orange (s)</label>
+                            <label className="label-orange">{t('Orange (s)')}</label>
                             <input
                                 type="number"
                                 value={selectedGroup.durations.orange}
@@ -51,7 +52,7 @@ const GlobalControls = ({ isPlaying, setIsPlaying, reset, selectedGroup, updateG
                             />
                         </div>
                         <div className="input-group">
-                            <label className="label-red">Rouge (s)</label>
+                            <label className="label-red">{t('Rouge (s)')}</label>
                             <input
                                 type="number"
                                 value={selectedGroup.durations.red}
@@ -59,7 +60,7 @@ const GlobalControls = ({ isPlaying, setIsPlaying, reset, selectedGroup, updateG
                             />
                         </div>
                         <div className="input-group">
-                            <label className="label-offset">Décalage (s)</label>
+                            <label className="label-offset">{t('Décalage (s)')}</label>
                             <input
                                 type="number"
                                 value={selectedGroup.offset}
@@ -69,7 +70,7 @@ const GlobalControls = ({ isPlaying, setIsPlaying, reset, selectedGroup, updateG
                     </div>
                 </div>
             ) : (
-                <div className="select-hint">Cliquez sur une ligne pour éditer un groupe</div>
+                <div className="select-hint">{t('Cliquez sur une ligne pour éditer un groupe')}</div>
             )}
         </div>
     );

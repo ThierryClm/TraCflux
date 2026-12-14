@@ -1,5 +1,6 @@
 import type { ActionMicro, PlanDeFeu, ScenarioSimulation } from '../types/projet';
 import { actionsSimulables } from './actionsSimulables';
+import { t } from '../i18n';
 
 /**
  * Les scénarios de simulation d'un plan de feu.
@@ -34,6 +35,13 @@ export const TOUT_DECOCHE = 'Tout décoché';
 /** Vrai pour « Tout coché » et « Tout décoché », casse et accents ignorés. */
 export const estScenarioFixe = (nom: string): boolean =>
     memeTitre(nom, TOUT_COCHE) || memeTitre(nom, TOUT_DECOCHE);
+
+/**
+ * Titre affiché d'un scénario : les scénarios fixes sont traduits, les titres
+ * saisis par l'utilisateur restent tels quels (le titre enregistré ne change pas).
+ */
+export const libelleScenario = (nom: string): string =>
+    nom === TOUT_COCHE ? t('Tout coché') : nom === TOUT_DECOCHE ? t('Tout décoché') : nom;
 
 /** Les deux scénarios fixes, composés d'après le tableau des actions. */
 export const scenariosFixes = (actionData: ActionMicro[] = []): ScenarioSimulation[] => [
@@ -126,10 +134,10 @@ export const titreScenarioRefuse = (
     ancien: string | null = null
 ): string | null => {
     const nom = normaliserTitreScenario(titre);
-    if (!nom) return 'Donne un titre au scénario.';
-    if (estScenarioFixe(nom)) return `« ${nom} » est réservé au scénario fixe.`;
+    if (!nom) return t('Donne un titre au scénario.');
+    if (estScenarioFixe(nom)) return t('« {nom} » est réservé au scénario fixe.', { nom });
     const pris = scenarios.some(s => memeTitre(s.nom, nom) && !(ancien && memeTitre(s.nom, ancien)));
-    return pris ? `Un scénario s'appelle déjà « ${nom} ».` : null;
+    return pris ? t('Un scénario s\'appelle déjà « {nom} ».', { nom }) : null;
 };
 
 type MajScenario = Pick<PlanDeFeu, 'simulationScenarios' | 'simulationName' | 'simulationActions'>;

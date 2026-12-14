@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import usePopupWindow from './usePopupWindow';
+import { t } from '../i18n';
 
 /**
  * Gère l'état et la fenêtre popup des données trafic flottantes.
@@ -18,7 +19,7 @@ const useFloatingTraffic = (rowCount: number, activePFName = '') => {
     }, [showFloatingTraffic]);
 
     const pf = activePFName.trim();
-    const popupTitle = pf ? `Données trafic — ${pf}` : 'Données trafic';
+    const popupTitle = pf ? t('Données trafic — {pf}', { pf }) : t('Données trafic');
 
     const trafficPopup = usePopupWindow({
         geometryKey: 'traffic',

@@ -1,15 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://tracflux.com/</loc>
   </url>
   <url>
     <loc>https://tracflux.com/presentation/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tracflux.com/presentation/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tracflux.com/presentation/en/"/>
+  </url>
+  <url>
+    <loc>https://tracflux.com/presentation/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tracflux.com/presentation/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tracflux.com/presentation/en/"/>
   </url>
   <url>
     <loc>https://tracflux.com/faq/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tracflux.com/faq/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tracflux.com/faq/en/"/>
+  </url>
+  <url>
+    <loc>https://tracflux.com/faq/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tracflux.com/faq/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tracflux.com/faq/en/"/>
   </url>
   <url>
     <loc>https://tracflux.com/presentation/details.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tracflux.com/presentation/details.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tracflux.com/presentation/en/details.html"/>
+  </url>
+  <url>
+    <loc>https://tracflux.com/presentation/en/details.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tracflux.com/presentation/details.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tracflux.com/presentation/en/details.html"/>
   </url>
 </urlset>

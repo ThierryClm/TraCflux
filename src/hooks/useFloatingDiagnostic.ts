@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import usePopupWindow from './usePopupWindow';
+import { t } from '../i18n';
 
 /** Gère l'état et la fenêtre popup du panneau Diagnostic détaché. */
 const useFloatingDiagnostic = (activePFName = '') => {
@@ -12,7 +13,7 @@ const useFloatingDiagnostic = (activePFName = '') => {
     }, [showFloatingDiagnostic]);
 
     const pf = activePFName.trim();
-    const popupTitle = pf ? `Réserve de capacité — ${pf}` : 'Réserve de capacité';
+    const popupTitle = pf ? t('Réserve de capacité — {pf}', { pf }) : t('Réserve de capacité');
 
     const diagnosticPopup = usePopupWindow({
         geometryKey: 'diagnostic',

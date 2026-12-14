@@ -22,6 +22,7 @@ import { ARROW_SIZE, BOX_H, BOX_W, fitDetachedImageBox } from '../../utils/float
 import { matriceDeReference } from '../../utils/matrixComparison';
 import type { ActionMicro, Groupe, JeuTrafic, Matrice, PlanDeFeu, FlecheCarrefour } from '../../types/projet';
 import type { ProjectProperties } from '../PropertiesPanel';
+import { localeIntl, t } from '../../i18n';
 
 type PrintType = 'matrix' | 'form' | 'diagram' | 'dossier';
 type DossierSections = Record<string, boolean>;
@@ -100,13 +101,13 @@ interface PrintedIntersectionArrow extends IntersectionArrow {
 }
 
 const PHASE_LABELS: Record<string, string> = {
-    ESQ: 'Esquisse',
-    AVP: 'Avant-projet',
-    PRO: 'Projet',
-    DCE: 'Consultation',
-    ACT: 'Assistance',
-    EXE: 'Exécution',
-    DOE: 'Dossier ouvrage',
+    ESQ: t('Esquisse'),
+    AVP: t('Avant-projet'),
+    PRO: t('Projet'),
+    DCE: t('Consultation'),
+    ACT: t('Assistance'),
+    EXE: t('Exécution'),
+    DOE: t('Dossier ouvrage'),
 };
 
 function PrintPreviewModal({
@@ -177,20 +178,20 @@ function PrintPreviewModal({
                     <div className="modal-content print-preview-modal-large" onClick={e => e.stopPropagation()}>
                         <div className="modal-header">
                             <h3>
-                                {printType === 'matrix' && 'Aperçu - Matrice de dégagement'}
-                                {printType === 'form' && 'Aperçu - Formulaire'}
-                                {printType === 'diagram' && 'Aperçu - Diagramme'}
-                                {printType === 'dossier' && 'Aperçu - Dossier complet'}
+                                {printType === 'matrix' && t('Aperçu - Matrice de dégagement')}
+                                {printType === 'form' && t('Aperçu - Formulaire')}
+                                {printType === 'diagram' && t('Aperçu - Diagramme')}
+                                {printType === 'dossier' && t('Aperçu - Dossier complet')}
                             </h3>
-                            <button className="modal-close" onClick={() => setPrintPreviewModal(false)} aria-label="Fermer la fenêtre">×</button>
+                            <button className="modal-close" onClick={() => setPrintPreviewModal(false)} aria-label={t('Fermer la fenêtre')}>×</button>
                         </div>
                         <div className="print-preview-container">
                             <div className="print-preview-page" ref={printPreviewPageRef}>
                                 {/* Header commun (sauf pour diagramme qui a son propre en-tête) */}
                                 {printType !== 'diagram' && printType !== 'dossier' && (
                                     <div className="print-preview-header">
-                                        <h2>{intersectionName || 'Sans titre'}</h2>
-                                        <p>{groups.length} groupes - Cycle: {cycleLength}s</p>
+                                        <h2>{intersectionName || t('Sans titre')}</h2>
+                                        <p>{t('{n} groupes - Cycle: {cycle}s', { n: groups.length, cycle: cycleLength })}</p>
                                     </div>
                                 )}
 
@@ -230,14 +231,14 @@ function PrintPreviewModal({
                                         <table className="preview-form-table">
                                             <thead>
                                                 <tr>
-                                                    <th>GF</th>
-                                                    <th>Nom</th>
-                                                    <th>Type</th>
-                                                    <th>Déc</th>
-                                                    <th>V</th>
-                                                    <th>J</th>
-                                                    <th>R</th>
-                                                    <th>Vm</th>
+                                                    <th>{t('GF')}</th>
+                                                    <th>{t('Nom')}</th>
+                                                    <th>{t('Type')}</th>
+                                                    <th>{t('Déc')}</th>
+                                                    <th>{t('V')}</th>
+                                                    <th>{t('J')}</th>
+                                                    <th>{t('R')}</th>
+                                                    <th>{t('Vm')}</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -297,7 +298,7 @@ function PrintPreviewModal({
                                     }>
                                         {/* En-tête du diagramme */}
                                         <div className="print-diagram-header">
-                                            <h3>Diagramme {intersectionName || 'Sans titre'} - {pfTabs.find(pf => pf.id === activePFId)?.name || 'PF1'}</h3>
+                                            <h3>{t('Diagramme {carrefour} - {plan}', { carrefour: intersectionName || t('Sans titre'), plan: pfTabs.find(pf => pf.id === activePFId)?.name || 'PF1' })}</h3>
                                         </div>
 
                                         {/* Diagramme réel - A4 paysage optimisé */}
@@ -328,21 +329,21 @@ function PrintPreviewModal({
                                         {/* Conditions de micro-régulation */}
                                         {actionData.filter(row => row.gf || row.action || row.description || row.deb !== '' || row.fin !== '').length > 0 && (
                                             <div className="print-actions-section">
-                                                <h4>Conditions de micro-régulation</h4>
+                                                <h4>{t('Conditions de micro-régulation')}</h4>
                                                 <table className="print-actions-table" style={{ width: `${largeurConditionsImpression}px`, tableLayout: 'fixed' }}>
                                                     {/* Largeurs de l'écran, colonne par colonne : cf. colonnesConditionsImpression. */}
                                                     <colgroup>{colonnesConditionsImpression.map((l, i) => <col key={i} style={{ width: `${l}px` }} />)}</colgroup>
                                                     <thead>
                                                         <tr>
-                                                            <th>GF</th>
-                                                            <th>Action</th>
-                                                            <th>Description</th>
-                                                            <th>Déb</th>
-                                                            <th>Fin</th>
-                                                            <th>Abrv</th>
+                                                            <th>{t('GF')}</th>
+                                                            <th>{t('Action')}</th>
+                                                            <th>{t('Description')}</th>
+                                                            <th>{t('Déb')}</th>
+                                                            <th>{t('Fin')}</th>
+                                                            <th>{t('Abrv')}</th>
                                                             <th>Action_Micro</th>
-                                                            <th colSpan={2}>Plage</th>
-                                                            <th colSpan={4}>Action GF</th>
+                                                            <th colSpan={2}>{t('Plage')}</th>
+                                                            <th colSpan={4}>{t('Action GF')}</th>
                                                         </tr>
                                                         <tr className="print-actions-subheader">
                                                             <th></th>
@@ -482,9 +483,9 @@ function PrintPreviewModal({
                                                     {projectProperties.logoMoa && <img src={projectProperties.logoMoa} alt="" className="dossier-logo-large" />}
                                                 </div>
                                                 <div className="dossier-title-center">
-                                                    <h2>Carrefour {intersectionName || 'Sans titre'}</h2>
+                                                    <h2>{t('Carrefour {nom}', { nom: intersectionName || t('Sans titre') })}</h2>
                                                     <p className="dossier-title-commune">
-                                                        {projectProperties.commune ? `Commune de ${projectProperties.commune}` : (projectName || '')}
+                                                        {projectProperties.commune ? t('Commune de {commune}', { commune: projectProperties.commune }) : (projectName || '')}
                                                     </p>
                                                 </div>
                                                 <div className="dossier-title-logo-right">
@@ -497,8 +498,8 @@ function PrintPreviewModal({
                                         {dossierSections.image && imageRenseignee(intersectionImage) && (
                                         <div className="print-dossier-section print-dossier-image-props">
                                             <div className="dossier-image-props-headers">
-                                                <h3 className="dossier-image-props-h3-left">Plan du carrefour</h3>
-                                                <h3 className="dossier-image-props-h3-right">Propriétés du projet</h3>
+                                                <h3 className="dossier-image-props-h3-left">{t('Plan du carrefour')}</h3>
+                                                <h3 className="dossier-image-props-h3-right">{t('Propriétés du projet')}</h3>
                                             </div>
                                             <div className="dossier-image-props-row">
                                             <div className="dossier-image-col">
@@ -506,7 +507,7 @@ function PrintPreviewModal({
                                                 <div className="dossier-image-container">
                                                     <img
                                                         src={intersectionImage}
-                                                        alt="Carrefour"
+                                                        alt={t('Carrefour')}
                                                         className="dossier-carrefour-img"
                                                         style={{ filter: `brightness(${imageBrightness}%) contrast(${imageContrast}%)` }}
                                                     />
@@ -602,25 +603,25 @@ function PrintPreviewModal({
                                                     })()}
                                                 </div>
                                             ) : (
-                                                <p className="dossier-no-image">(Pas d'image)</p>
+                                                <p className="dossier-no-image">{t('(Pas d\'image)')}</p>
                                             )}
                                             </div>
                                             <div className="dossier-props-col">
                                                 <table className="dossier-props-table">
                                                     <tbody>
-                                                        {projectProperties.idCommune && <tr><td>Id. commune</td><td>{projectProperties.idCommune}</td></tr>}
-                                                        {projectProperties.idCarrefour && <tr><td>Id. carrefour</td><td>{projectProperties.idCarrefour}</td></tr>}
-                                                        {projectProperties.numeroDossier && <tr><td>N° dossier</td><td>{projectProperties.numeroDossier}</td></tr>}
-                                                        {projectProperties.phaseEtude && <tr><td>Phase d'étude</td><td>{
+                                                        {projectProperties.idCommune && <tr><td>{t('Id. commune')}</td><td>{projectProperties.idCommune}</td></tr>}
+                                                        {projectProperties.idCarrefour && <tr><td>{t('Id. carrefour')}</td><td>{projectProperties.idCarrefour}</td></tr>}
+                                                        {projectProperties.numeroDossier && <tr><td>{t('N° dossier')}</td><td>{projectProperties.numeroDossier}</td></tr>}
+                                                        {projectProperties.phaseEtude && <tr><td>{t('Phase d\'étude')}</td><td>{
                                                             PHASE_LABELS[projectProperties.phaseEtude] || projectProperties.phaseEtude
                                                         }</td></tr>}
-                                                        {projectProperties.moa && <tr><td>Maître d'ouvrage</td><td>{projectProperties.moa}</td></tr>}
-                                                        {projectProperties.moe && <tr><td>Concepteur</td><td>{projectProperties.moe}</td></tr>}
-                                                        {projectProperties.bureauEtudes && <tr><td>Entreprise</td><td>{projectProperties.bureauEtudes}</td></tr>}
-                                                        {projectProperties.auteur && <tr><td>Auteur</td><td>{projectProperties.auteur}</td></tr>}
-                                                        {projectProperties.dateCreation && <tr><td>Date de création</td><td>{new Date(projectProperties.dateCreation).toLocaleDateString('fr-FR')}</td></tr>}
-                                                        {projectProperties.dateModification && <tr><td>Dernière modif.</td><td>{new Date(projectProperties.dateModification).toLocaleString('fr-FR')}</td></tr>}
-                                                        {projectProperties.commentaires && <tr><td>Commentaires</td><td className="dossier-props-comment">{projectProperties.commentaires}</td></tr>}
+                                                        {projectProperties.moa && <tr><td>{t('Maître d\'ouvrage')}</td><td>{projectProperties.moa}</td></tr>}
+                                                        {projectProperties.moe && <tr><td>{t('Concepteur')}</td><td>{projectProperties.moe}</td></tr>}
+                                                        {projectProperties.bureauEtudes && <tr><td>{t('Entreprise')}</td><td>{projectProperties.bureauEtudes}</td></tr>}
+                                                        {projectProperties.auteur && <tr><td>{t('Auteur')}</td><td>{projectProperties.auteur}</td></tr>}
+                                                        {projectProperties.dateCreation && <tr><td>{t('Date de création')}</td><td>{new Date(projectProperties.dateCreation).toLocaleDateString(localeIntl())}</td></tr>}
+                                                        {projectProperties.dateModification && <tr><td>{t('Dernière modif.')}</td><td>{new Date(projectProperties.dateModification).toLocaleString(localeIntl())}</td></tr>}
+                                                        {projectProperties.commentaires && <tr><td>{t('Commentaires')}</td><td className="dossier-props-comment">{projectProperties.commentaires}</td></tr>}
                                                     </tbody>
                                                 </table>
                                             </div>
@@ -631,17 +632,17 @@ function PrintPreviewModal({
                                         {/* 3. Formulaire */}
                                         {dossierSections.formulaire && (
                                         <div className="print-dossier-section print-dossier-form">
-                                            <h3>Formulaire</h3>
+                                            <h3>{t('Formulaire')}</h3>
                                             <table className="preview-form-table">
                                                 <thead>
                                                     <tr>
-                                                        <th>GF</th>
-                                                        <th>Nom</th>
-                                                        <th>Type</th>
-                                                        <th>Signal</th>
-                                                        <th>Courant</th>
-                                                        <th>Mini</th>
-                                                        <th>Jaune</th>
+                                                        <th>{t('GF')}</th>
+                                                        <th>{t('Nom')}</th>
+                                                        <th>{t('Type')}</th>
+                                                        <th>{t('Signal')}</th>
+                                                        <th>{t('Courant')}</th>
+                                                        <th>{t('Mini')}</th>
+                                                        <th>{t('Jaune')}</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -666,12 +667,12 @@ function PrintPreviewModal({
                                         {/* 4a. Matrice de sécurité */}
                                         {dossierSections.securiteMatrix && (
                                         <div className="print-dossier-section print-dossier-matrix" style={zoomMatrice < 1 ? { zoom: zoomMatrice.toFixed(3) } : undefined}>
-                                            <h3>Matrice de sécurité</h3>
+                                            <h3>{t('Matrice de sécurité')}</h3>
                                             <table className="preview-matrix-table">
                                                 <thead>
                                                     <tr>
                                                         <th></th>
-                                                        <th className="col-name-header">Nom</th>
+                                                        <th className="col-name-header">{t('Nom')}</th>
                                                         {groups.map(g => (
                                                             <th key={g.id}>{g.id}</th>
                                                         ))}
@@ -731,12 +732,12 @@ function PrintPreviewModal({
                                         {/* 4b. Matrice des temps interverts */}
                                         {dossierSections.matrice && (
                                         <div className="print-dossier-section print-dossier-matrix" style={zoomMatrice < 1 ? { zoom: zoomMatrice.toFixed(3) } : undefined}>
-                                            <h3>Matrice des temps interverts</h3>
+                                            <h3>{t('Matrice des temps interverts')}</h3>
                                             <table className="preview-matrix-table">
                                                 <thead>
                                                     <tr>
                                                         <th></th>
-                                                        <th className="col-name-header">Nom</th>
+                                                        <th className="col-name-header">{t('Nom')}</th>
                                                         {groups.map(g => (
                                                             <th key={g.id}>{g.id}</th>
                                                         ))}
@@ -781,7 +782,7 @@ function PrintPreviewModal({
                                         {/* 4c. Légende du diagramme */}
                                         {dossierSections.legende && (
                                         <div className="print-dossier-section print-dossier-legend">
-                                            <h3>Légende du diagramme</h3>
+                                            <h3>{t('Légende du diagramme')}</h3>
                                             <DiagramLegend />
                                         </div>
                                         )}
@@ -842,7 +843,7 @@ function PrintPreviewModal({
                                         {pfChecked && (<>
                                         {/* Diagramme */}
                                         <div className="print-dossier-section print-dossier-diagram">
-                                            <h3>Diagramme du plan de feu : {pf.name} — Cycle : {pfCycleLength}s</h3>
+                                            <h3>{t('Diagramme du plan de feu : {plan} — Cycle : {cycle}s', { plan: pf.name, cycle: pfCycleLength })}</h3>
                                             <div style={{
                                                 height: `${Math.ceil(diagramRenderedHeight * combinedScale)}px`,
                                                 overflow: 'hidden',
@@ -893,9 +894,9 @@ function PrintPreviewModal({
                                             const commentaires = commentairesDuPlan(pf, { activePFId, groups });
                                             return commentaires.length > 0 ? (
                                                 <div className="print-dossier-remarques print-dossier-commentaires">
-                                                    <strong>Commentaires :</strong>
+                                                    <strong>{t('Commentaires :')}</strong>
                                                     {commentaires.map(c => (
-                                                        <div key={c.groupId} className="print-commentaire-ligne">GF {c.groupId} : {c.texte}</div>
+                                                        <div key={c.groupId} className="print-commentaire-ligne">{t('GF {id} : {texte}', { id: c.groupId, texte: c.texte })}</div>
                                                     ))}
                                                 </div>
                                             ) : null;
@@ -906,14 +907,14 @@ function PrintPreviewModal({
                                             <div className="print-dossier-remarques">
                                                 {/* Texte simple, dans la police du dossier : ni couleur ni
                                                     taille, mais les sauts de ligne saisis. */}
-                                                <strong>Remarques :</strong> <span className="print-remarques-texte">{texteAvecSauts(pf.remarques)}</span>
+                                                <strong>{t('Remarques :')}</strong> <span className="print-remarques-texte">{texteAvecSauts(pf.remarques)}</span>
                                             </div>
                                         )}
 
                                         {/* Conditions micro pour ce PF */}
                                         {dossierSections[`conditionsMicro_${pf.id}`] && pfActionData.filter(row => row.gf || row.action || row.description || row.deb !== '' || row.fin !== '').length > 0 && (
                                             <div className="print-dossier-section print-dossier-actions">
-                                                <h3>Conditions de micro-régulation - {pf.name}</h3>
+                                                <h3>{t('Conditions de micro-régulation - {plan}', { plan: pf.name })}</h3>
                                                 {/* La mise à l'échelle n'englobe QUE le tableau. Posée sur
                                                     la section, elle réduisait aussi le bandeau de titre —
                                                     14 mm ramenés à 7 ou 8 selon la largeur des colonnes —
@@ -925,15 +926,15 @@ function PrintPreviewModal({
                                                     <colgroup>{colonnesConditionsImpression.map((l, i) => <col key={i} style={{ width: `${l}px` }} />)}</colgroup>
                                                     <thead>
                                                         <tr>
-                                                            <th>GF</th>
-                                                            <th>Action</th>
-                                                            <th>Description</th>
-                                                            <th>Déb</th>
-                                                            <th>Fin</th>
-                                                            <th>Abrv</th>
+                                                            <th>{t('GF')}</th>
+                                                            <th>{t('Action')}</th>
+                                                            <th>{t('Description')}</th>
+                                                            <th>{t('Déb')}</th>
+                                                            <th>{t('Fin')}</th>
+                                                            <th>{t('Abrv')}</th>
                                                             <th>Action_Micro</th>
-                                                            <th colSpan={2}>Plage</th>
-                                                            <th colSpan={4}>Action GF</th>
+                                                            <th colSpan={2}>{t('Plage')}</th>
+                                                            <th colSpan={4}>{t('Action GF')}</th>
                                                         </tr>
                                                         <tr className="print-actions-subheader">
                                                             <th></th><th></th><th></th><th></th><th></th><th></th><th></th>
@@ -969,7 +970,7 @@ function PrintPreviewModal({
                                         {/* Variables micro pour ce PF */}
                                         {dossierSections[`variablesMicro_${pf.id}`] && pfMicroFields.some(f => f && f.trim()) && (
                                             <div className="print-dossier-section print-dossier-variables">
-                                                <h3>Variables micro - {pf.name}</h3>
+                                                <h3>{t('Variables micro - {plan}', { plan: pf.name })}</h3>
                                                 <div className="dossier-variables-list">
                                                     {pfMicroFields.map((field, index) => (
                                                         field && field.trim() ? (
@@ -1054,7 +1055,7 @@ function PrintPreviewModal({
                                             }
                                             return (
                                             <div className="print-dossier-section print-dossier-phasage dossier-phasage-centered">
-                                                <h3>Phasage bulle - {pf.name}</h3>
+                                                <h3>{t('Phasage bulle - {plan}', { plan: pf.name })}</h3>
                                                 <div className={`dossier-phasage-content ${hideOvals ? 'phasage-hide-ovals' : ''}`}>
                                                     <PhasageBulle
                                                         groups={pfGroups}
@@ -1085,7 +1086,7 @@ function PrintPreviewModal({
                                         {/* Données de trafic et calcul de capacité pour ce PF */}
                                         {dossierSections[`traficCapacite_${pf.id}`] && traficRenseigne(pf, donneesTrafic) && (
                                             <div className="print-dossier-section print-dossier-traffic">
-                                                <h3>Données de trafic et calcul de capacité - {pf.name}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Données de trafic : {pfDataset}</h3>
+                                                <h3>{t('Données de trafic et calcul de capacité - {plan}', { plan: pf.name })}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{t('Données de trafic : {jeu}', { jeu: pfDataset })}</h3>
                                                 {/* Le même composant qu'à l'écran, en lecture seule.
                                                     Ce tableau était recopié à la main, et la copie avait
                                                     divergé : elle ajoutait les groupes non-VL porteurs de
@@ -1115,7 +1116,7 @@ function PrintPreviewModal({
                                         {/* Réserve de capacité (même calcul que le panneau à l'écran) */}
                                         {dossierSections[`reserveCapacite_${pf.id}`] && traficRenseigne(pf, donneesTrafic) && (
                                             <div className="print-dossier-section print-dossier-reserve">
-                                                <h3>Réserve de capacité - {pf.name}</h3>
+                                                <h3>{t('Réserve de capacité - {plan}', { plan: pf.name })}</h3>
                                                 {/* Même jeu de données que le tableau ci-dessus.
                                                     Il lisait le jeu ACTIF à l'écran, et sans la reprise du
                                                     nom du plan : sur un projet dont le jeu porte le nom du
@@ -1163,15 +1164,15 @@ function PrintPreviewModal({
                                             const zoomComparateur = Math.min(1, dossierUsableWidth / (200 + sousColonnes * 50));
                                             return (
                                                 <div className="print-dossier-section print-dossier-comparateur">
-                                                    <h3>Capacité des plans de feu et des scénarios</h3>
+                                                    <h3>{t('Capacité des plans de feu et des scénarios')}</h3>
                                                     <div style={zoomComparateur < 1 ? { zoom: zoomComparateur.toFixed(3) } : undefined}>
                                                         <TableauComparaisonCapacite colonnes={colonnes}
                                                             cellules={cellulesComparaison(colonnes, groupes, donnees)}
                                                             groupes={groupes} afficherVUtile={comparateur.afficherVUtile} />
                                                     </div>
                                                     <p className="cc-note-portee">
-                                                        Plans de feu : valeurs nominales, hors micro-régulation. Scénarios : diagramme simulé de leurs actions.
-                                                        Capacité utilisée : <span className="capacity-green">&lt; 76 %</span> · <span className="capacity-orange">≤ 85 %</span> · <span className="capacity-red">≤ 100 %</span> · <span className="capacity-black">&gt; 100 %</span>
+                                                        {t('Plans de feu : valeurs nominales, hors micro-régulation. Scénarios : diagramme simulé de leurs actions.')}
+                                                        {' '}{t('Capacité utilisée :')} <span className="capacity-green">&lt; 76 %</span> · <span className="capacity-orange">≤ 85 %</span> · <span className="capacity-red">≤ 100 %</span> · <span className="capacity-black">&gt; 100 %</span>
                                                     </p>
                                                 </div>
                                             );
@@ -1185,7 +1186,7 @@ function PrintPreviewModal({
                         </div>
                         <div className="modal-footer">
                             <button className="btn-cancel" onClick={() => setPrintPreviewModal(false)}>
-                                Annuler
+                                {t('Annuler')}
                             </button>
                             <button
                                 className="btn-confirm"
@@ -1195,7 +1196,7 @@ function PrintPreviewModal({
                                     if (printType) imprimerApercu(printType);
                                 }}
                             >
-                                Imprimer
+                                {t('Imprimer')}
                             </button>
                         </div>
                     </div>

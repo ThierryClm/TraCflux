@@ -17,12 +17,13 @@ import type { ReposPropose } from '../utils/reposBus';
 import type { ActionMicro } from '../types/projet';
 import { LIGNES_ACTIONS_MAX } from '../utils/pfHelpers';
 import './SuggestionCycleDialog.css';
+import { localeIntl, selon, t } from '../i18n';
 
 // Libellés des badges de source : ils disent d'où vient la position proposée.
 const LIBELLE_SOURCE: Record<'matrice' | 'nom' | 'plan', string> = {
-    matrice: 'Matrice',
-    nom: 'Même voie',
-    plan: 'Flèche opposée',
+    matrice: t('Matrice'),
+    nom: t('Même voie'),
+    plan: t('Flèche opposée'),
 };
 
 export interface SuggestionCycleDialogProps {
@@ -69,7 +70,9 @@ export interface SuggestionCycleDialogProps {
 }
 
 /** Titre de la fenêtre, partagé avec la fenêtre détachée. */
-export const titreSuggestionCycle = (planName: string) => `Assistant conception${planName ? ` — ${planName}` : ''}`;
+export const titreSuggestionCycle = (planName: string) => planName
+    ? t('Assistant conception — {plan}', { plan: planName })
+    : t('Assistant conception');
 
 /** Identifiants des chapitres repliables de l'assistant. */
 type IdChapitre = 'phases' | 'cycle' | 'associes' | 'adaptatifs' | 'fermetures' | 'repos';
@@ -98,7 +101,7 @@ const Chapitre = ({ tip, titre, resume, ouvert, basculer, validation, children }
     <section className={`sc-chapitre${ouvert ? ' ouvert' : ''}${validation?.valide ? ' valide' : ''}`} aria-label={titre}>
         <div className="sc-chapitre-ligne">
             <button type="button" className="sc-chapitre-tete" aria-expanded={ouvert} onClick={basculer}
-                title={tip(ouvert ? 'Réduire' : 'Déployer')}>
+                title={tip(ouvert ? selon('Réduire', 'Collapse') : t('Déployer'))}>
                 <span className="sc-chevron" aria-hidden="true">{ouvert ? '▾' : '▸'}</span>
                 <span className="sc-chapitre-titre">{titre}</span>
                 {resume && <span className="sc-chapitre-resume" title={tip(typeof resume === 'string' ? resume : undefined)}>{resume}</span>}
@@ -107,11 +110,11 @@ const Chapitre = ({ tip, titre, resume, ouvert, basculer, validation, children }
                 <button type="button" className={`sc-valider${validation.valide ? ' actif' : ''}${validation.attention ? ' attention' : ''}`} aria-pressed={validation.valide}
                     disabled={!validation.valide && !!validation.motif} onClick={validation.basculer}
                     title={tip(validation.libelle
-                        ? 'Les valeurs proposées ont changé : appliquer la mise à jour au diagramme'
+                        ? t('Les valeurs proposées ont changé : appliquer la mise à jour au diagramme')
                         : validation.valide
-                            ? 'Invalider : le diagramme revient à son état d\'avant la validation'
-                            : validation.motif ?? 'Valider : la proposition s\'applique tout de suite au diagramme')}>
-                    {validation.libelle ?? (validation.valide ? '✓ Validé' : 'Valider')}
+                            ? t('Invalider : le diagramme revient à son état d\'avant la validation')
+                            : validation.motif ?? t('Valider : la proposition s\'applique tout de suite au diagramme'))}>
+                    {validation.libelle ?? (validation.valide ? t('✓ Validé') : t('Valider'))}
                 </button>
             )}
         </div>
@@ -134,7 +137,7 @@ const estFermetureAssistant = (row: ActionMicro) => row.action === 'Fermeture an
 const estReposAssistant = (row: ActionMicro) => row.action === 'Point de repos'
     && String(row.description ?? '').trim().toLowerCase().startsWith(DESCRIPTION_REPOS_BUS);
 
-const fmt = (v: number, d = 3) => v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmt = (v: number, d = 3) => v.toLocaleString(localeIntl(), { minimumFractionDigits: d, maximumFractionDigits: d });
 
 /**
  * « Assistant conception… » (menu Diagramme). L'utilisateur choisit le
@@ -289,10 +292,10 @@ const SuggestionCycleDialog = ({
     // sont jamais touchés ; ceux « à vérifier » restent à placer à la main.
     type StatutPlacement = 'auto' | 'maj' | 'regle' | 'main';
     const LIBELLE_ETAT: Record<StatutPlacement, string> = {
-        auto: 'avec le cycle',
-        maj: 'à mettre à jour',
-        regle: 'déjà réglé',
-        main: 'à la main',
+        auto: t('avec le cycle'),
+        maj: t('à mettre à jour'),
+        regle: t('déjà réglé'),
+        main: t('à la main'),
     };
     const statutPlacement = (p: { id: number; aVerifier: boolean; fin: number; debut: number; phases: number[] }): StatutPlacement => {
         const g = groups.find(gr => gr.id === p.id);
@@ -469,24 +472,27 @@ const SuggestionCycleDialog = ({
         phases: true, cycle: false, associes: false, adaptatifs: false, fermetures: false, repos: false,
     });
     const basculer = (id: IdChapitre) => () => setOuverts(o => ({ ...o, [id]: !o[id] }));
-    const resumePhases = `${nbPhases} phases : ${brouillon.determinants.map(d => (d === null ? '—' : court(d))).join(', ')} · taux visé ${brouillon.tauxVise} %`;
+    const resumePhases = t('{n} phases : {groupes} · taux visé {taux} %', { n: nbPhases, groupes: brouillon.determinants.map(d => (d === null ? '—' : court(d))).join(', '), taux: brouillon.tauxVise });
     const saturationImpose = resultat != null && resultat.cycleSuggere !== null && resultat.websterExact !== null
         && resultat.cycleSuggere > dizaineSuperieure(resultat.websterExact);
     const resumeCycle = resultat && calculable && resultat.cycleSuggere
-        ? `cycle proposé ${resultat.cycleSuggere} s (${saturationImpose
-            ? `saturation ${brouillon.tauxVise} %`
-            : `Webster ${fmt(resultat.websterExact ?? 0, 1)} s`})${resultat.sature ? ' · saturé' : ''}`
+        ? t('cycle proposé {cycle} s ({base})', {
+            cycle: resultat.cycleSuggere,
+            base: saturationImpose
+                ? t('saturation {taux} %', { taux: brouillon.tauxVise })
+                : t('Webster {duree} s', { duree: fmt(resultat.websterExact ?? 0, 1) }),
+        }) + (resultat.sature ? t(' · saturé') : '')
         : undefined;
     const compte = (statut: StatutPlacement) => placements.filter(p => statutPlacement(p) === statut).length;
     const resumeAssocies = [
-        compte('maj') ? `${compte('maj')} à mettre à jour` : '',
-        compte('auto') ? `${compte('auto')} avec le cycle` : '',
-        compte('main') ? `${compte('main')} à la main` : '',
-        compte('regle') ? `${compte('regle')} déjà réglé${compte('regle') > 1 ? 's' : ''}` : '',
+        compte('maj') ? t('{n} à mettre à jour', { n: compte('maj') }) : '',
+        compte('auto') ? t('{n} avec le cycle', { n: compte('auto') }) : '',
+        compte('main') ? t('{n} à la main', { n: compte('main') }) : '',
+        compte('regle') ? (compte('regle') > 1 ? t('{n} déjà réglés', { n: compte('regle') }) : t('{n} déjà réglé', { n: compte('regle') })) : '',
     ].filter(Boolean).join(' · ');
-    const resumeAdaptatifs = `${avUtiles.length ? avUtiles.map(a => `AV${a.phase} ${a.deb}–${a.fin} s`).join(', ') : 'aucune zone'} · ${tauxAV} % · ${modeAV === 'iteratif' ? 'itératif' : 'prudent'}`;
-    const resumeFermetures = `${faUtiles.length ? faUtiles.map((f, k) => `FA${k + 1} ${court(f.groupe)} ${f.deb}–${f.fin} s → ${f.glissements.map(court).join(', ')}`).join(' ; ') : 'aucune'} · seuil ${seuilFA} %`;
-    const resumeRepos = reposBus.length ? reposBus.map(r => `${court(r.groupe)} à ${r.instant} s`).join(', ') : 'aucun groupe avec un code trajet (DA)';
+    const resumeAdaptatifs = `${avUtiles.length ? avUtiles.map(a => `AV${a.phase} ${a.deb}–${a.fin} s`).join(', ') : t('aucune zone')} · ${tauxAV} % · ${modeAV === 'iteratif' ? t('itératif') : t('prudent')}`;
+    const resumeFermetures = t('{fermetures} · seuil {seuil} %', { fermetures: faUtiles.length ? faUtiles.map((f, k) => `FA${k + 1} ${court(f.groupe)} ${f.deb}–${f.fin} s → ${f.glissements.map(court).join(', ')}`).join(t(' ; ')) : t('aucune'), seuil: seuilFA });
+    const resumeRepos = reposBus.length ? reposBus.map(r => t('{groupe} à {instant} s', { groupe: court(r.groupe), instant: r.instant })).join(', ') : t('aucun groupe avec un code trajet (DA)');
 
     // ── Validation chapitre par chapitre ────────────────────────────────────
     // Valider un chapitre applique tout de suite sa proposition au diagramme ;
@@ -674,12 +680,12 @@ const SuggestionCycleDialog = ({
     }, [signatures.phases, signatures.cycle, signatures.adaptatifs, signatures.fermetures, signatures.repos]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const motifs: Record<IdChapitre, string | undefined> = {
-        phases: !complet ? 'Choisissez d\'abord un groupe déterminant pour chaque phase' : undefined,
-        cycle: !calculable || !resultat?.cycleSuggere ? 'Aucun cycle calculable pour l\'instant' : undefined,
-        associes: !cycleEnPlace ? 'Validez d\'abord la durée de cycle' : !aPlacer.length ? 'Aucun groupe à placer avec le cycle' : undefined,
-        adaptatifs: !cycleEnPlace ? 'Validez d\'abord la durée de cycle' : !avUtiles.length ? 'Aucune zone à inscrire' : undefined,
-        fermetures: !cycleEnPlace ? 'Validez d\'abord la durée de cycle' : !faUtiles.length ? 'Aucune fermeture à inscrire' : undefined,
-        repos: !cycleEnPlace ? 'Validez d\'abord la durée de cycle' : !reposBus.length ? 'Aucun groupe avec un code trajet (DA)' : undefined,
+        phases: !complet ? t('Choisissez d\'abord un groupe déterminant pour chaque phase') : undefined,
+        cycle: !calculable || !resultat?.cycleSuggere ? t('Aucun cycle calculable pour l\'instant') : undefined,
+        associes: !cycleEnPlace ? t('Validez d\'abord la durée de cycle') : !aPlacer.length ? t('Aucun groupe à placer avec le cycle') : undefined,
+        adaptatifs: !cycleEnPlace ? t('Validez d\'abord la durée de cycle') : !avUtiles.length ? t('Aucune zone à inscrire') : undefined,
+        fermetures: !cycleEnPlace ? t('Validez d\'abord la durée de cycle') : !faUtiles.length ? t('Aucune fermeture à inscrire') : undefined,
+        repos: !cycleEnPlace ? t('Validez d\'abord la durée de cycle') : !reposBus.length ? t('Aucun groupe avec un code trajet (DA)') : undefined,
     };
     const validation = (id: IdChapitre): ValidationChapitre | undefined => {
         if (readOnly) return undefined;
@@ -688,7 +694,7 @@ const SuggestionCycleDialog = ({
             return {
                 valide: valides.associes,
                 basculer: () => executerChapitre('associes'),
-                libelle: 'Mettre à jour',
+                libelle: t('Mettre à jour'),
                 attention: true,
             };
         }
@@ -755,31 +761,36 @@ const SuggestionCycleDialog = ({
     const corps = (
         <>
             <div className="sc-defilement">
-            <Chapitre tip={tip} titre="Phases et groupes déterminants" resume={resumePhases} ouvert={ouverts.phases} basculer={basculer('phases')} validation={validation('phases')}>
+            <Chapitre tip={tip} titre={t('Phases et groupes déterminants')} resume={resumePhases} ouvert={ouverts.phases} basculer={basculer('phases')} validation={validation('phases')}>
             <p className="sc-intro">
+                {selon(<>
                 Choisissez, dans l'ordre du cycle, le <b>groupe déterminant</b> de chaque phase : le courant le plus
                 chargé de la phase. Le dégagement vers la phase suivante est proposé par la matrice ; corrigez-le
                 si le dégagement le plus contraignant vient d'un autre groupe de la phase.
                 Trafic : jeu <b>{trafficDatasetName || '—'}</b>.
+                </>, <>
+                Choose, in cycle order, the <b>critical group</b> of each phase: the most heavily loaded movement
+                of the phase. The clearance to the next phase is proposed from the matrix; correct it
+                if the most restrictive clearance comes from another group of the phase.
+                Traffic: dataset <b>{trafficDatasetName || '—'}</b>.
+                </>)}
             </p>
             {origine === 'diagramme' && (
                 <p className="sc-proposition">
-                    Proposition lue sur le diagramme : dans chaque phase, le groupe à la plus forte capacité utilisée
-                    (pour une phase de piétons, la traversée la plus défavorable). C'est une règle générale, pas une
-                    certitude : vérifiez et corrigez si besoin.
+                    {t('Proposition lue sur le diagramme : dans chaque phase, le groupe à la plus forte capacité utilisée (pour une phase de piétons, la traversée la plus défavorable). C\'est une règle générale, pas une certitude : vérifiez et corrigez si besoin.')}
                 </p>
             )}
             {chemin && (
                 <button type="button" className="modal-btn modal-btn-secondary sc-relire"
-                    title={tip("Refaire la détection des phases et des groupes déterminants sur le diagramme actuel")}
+                    title={tip(t('Refaire la détection des phases et des groupes déterminants sur le diagramme actuel'))}
                     onClick={() => { const lu = depuisDiagramme(); if (lu) { setBrouillon(lu); setOrigine('diagramme'); } }}>
-                    Relire le diagramme
+                    {t('Relire le diagramme')}
                 </button>
             )}
 
             <label className="sc-nb">
-                Nombre de phases :
-                <select value={nbPhases} onChange={e => choisirNbPhases(parseInt(e.target.value, 10))} aria-label="Nombre de phases">
+                {t('Nombre de phases :')}
+                <select value={nbPhases} onChange={e => choisirNbPhases(parseInt(e.target.value, 10))} aria-label={t('Nombre de phases')}>
                     {Array.from({ length: NB_PHASES_MAX - NB_PHASES_MIN + 1 }, (_, k) => NB_PHASES_MIN + k).map(n =>
                         <option key={n} value={n}>{n}</option>)}
                 </select>
@@ -787,9 +798,9 @@ const SuggestionCycleDialog = ({
 
             <table className="sc-table">
                 <thead>
-                    <tr><th>Phase</th><th>Groupe déterminant</th><th>Trafic (uvp/h)</th><th>Coef. voie</th>
-                        <th title={tip("Au cycle proposé et avec le vert proposé ; la valeur du diagramme actuel est rappelée au survol")}>Cap. U prévue</th><th>y</th>
-                        <th>Vert mini</th><th>Dégagement vers la phase suivante</th></tr>
+                    <tr><th>{t('Phase')}</th><th>{t('Groupe déterminant')}</th><th>{t('Trafic (uvp/h)')}</th><th>{t('Coef. voie')}</th>
+                        <th title={tip(t('Au cycle proposé et avec le vert proposé ; la valeur du diagramme actuel est rappelée au survol'))}>{t('Cap. U prévue')}</th><th>y</th>
+                        <th>{t('Vert mini')}</th><th>{t('Dégagement vers la phase suivante')}</th></tr>
                 </thead>
                 <tbody>
                     {brouillon.determinants.map((det, i) => {
@@ -800,14 +811,14 @@ const SuggestionCycleDialog = ({
                         const uPrevue = det !== null ? capaciteProposee(i) : null;
                         const uActuelle = det !== null ? chemin?.capaciteUtilisee[det] : undefined;
                         const infobulleCap = uPrevue !== null
-                            ? `Cycle proposé de ${resultat?.cycleSuggere} s, vert proposé de ${resultat?.verts[i]} s`
-                                + (uActuelle !== undefined ? ` ; diagramme actuel : ${Math.round(uActuelle)} %` : '')
+                            ? t('Cycle proposé de {cycle} s, vert proposé de {vert} s', { cycle: resultat?.cycleSuggere, vert: resultat?.verts[i] })
+                                + (uActuelle !== undefined ? t(' ; diagramme actuel : {u} %', { u: Math.round(uActuelle) }) : '')
                             : undefined;
                         return (
                             <tr key={i}>
                                 <td>{i + 1}</td>
                                 <td>
-                                    <select value={det ?? ''} aria-label={`Groupe déterminant de la phase ${i + 1}`}
+                                    <select value={det ?? ''} aria-label={t('Groupe déterminant de la phase {n}', { n: i + 1 })}
                                         onChange={e => choisirDeterminant(i, e.target.value === '' ? null : parseInt(e.target.value, 10))}>
                                         <option value="">—</option>
                                         {groups.map(gr => <option key={gr.id} value={gr.id}>GF{gr.id} {gr.name}</option>)}
@@ -824,13 +835,13 @@ const SuggestionCycleDialog = ({
                                 <td>{g ? `${g.vertMini} s` : ''}</td>
                                 <td className={manque && det !== null ? 'sc-manque' : ''}>
                                     <input type="number" min={0} max={60} value={brouillon.degagements[i]}
-                                        aria-label={`Dégagement de la phase ${i + 1} vers la phase ${suivante}`}
+                                        aria-label={t('Dégagement de la phase {n} vers la phase {suivante}', { n: i + 1, suivante })}
                                         onChange={e => setBrouillon(b => {
                                             const degagements = [...b.degagements];
                                             degagements[i] = e.target.value;
                                             return { ...b, degagements };
-                                        })} /> s → ph. {suivante}
-                                    {manque && det !== null && <span className="sc-note"> à préciser</span>}
+                                        })} /> {t('s → ph. {n}', { n: suivante })}
+                                    {manque && det !== null && <span className="sc-note"> {t('à préciser')}</span>}
                                 </td>
                             </tr>
                         );
@@ -840,63 +851,64 @@ const SuggestionCycleDialog = ({
 
             <div className="sc-ligne-taux">
                 <label className="sc-nb">
-                    Taux de saturation visé :
-                    <input type="number" min={50} max={99} value={brouillon.tauxVise} aria-label="Taux de saturation visé"
+                    {t('Taux de saturation visé :')}
+                    <input type="number" min={50} max={99} value={brouillon.tauxVise} aria-label={t('Taux de saturation visé')}
                         onChange={e => setBrouillon(b => ({ ...b, tauxVise: Math.max(50, Math.min(99, parseInt(e.target.value, 10) || TAUX_VISE_DEFAUT)) }))} /> %
                 </label>
                 <button type="button" className="modal-btn modal-btn-secondary sc-enregistrer-phasage"
                     disabled={!complet || readOnly || phasageIdentique}
                     title={tip(phasageIdentique
-                        ? 'Le plan de feu garde ce phasage ; le bouton redevient actif dès qu’une phase, un dégagement ou le taux change.'
-                        : 'Garder ces groupes déterminants avec le plan de feu (ils servent aussi au phasage bulle)')}
+                        ? t('Le plan de feu garde ce phasage ; le bouton redevient actif dès qu’une phase, un dégagement ou le taux change.')
+                        : t('Garder ces groupes déterminants avec le plan de feu (ils servent aussi au phasage bulle)'))}
                     onClick={() => executerChapitre('phases')}>
-                    {phasageIdentique ? 'Phasage enregistré' : 'Enregistrer le phasage'}
+                    {phasageIdentique ? t('Phasage enregistré') : t('Enregistrer le phasage')}
                 </button>
             </div>
             </Chapitre>
 
-            {!complet && <p className="sc-attente">Choisissez un groupe déterminant pour chaque phase.</p>}
-            {resultat && sansTrafic && <p className="sc-alerte">Aucun trafic pour ces groupes dans le jeu {trafficDatasetName || 'actif'} : renseignez l'onglet Trafic.</p>}
+            {!complet && <p className="sc-attente">{t('Choisissez un groupe déterminant pour chaque phase.')}</p>}
+            {resultat && sansTrafic && <p className="sc-alerte">{t('Aucun trafic pour ces groupes dans le jeu {jeu} : renseignez l\'onglet Trafic.', { jeu: trafficDatasetName || t('actif') })}</p>}
             {resultat && resultat.degagementsManquants.length > 0 && !sansTrafic &&
-                <p className="sc-attente">Précisez le dégagement après la phase {resultat.degagementsManquants.map(i => i + 1).join(', ')}.</p>}
+                <p className="sc-attente">{t('Précisez le dégagement après la phase {phases}.', { phases: resultat.degagementsManquants.map(i => i + 1).join(', ') })}</p>}
 
             {resultat && calculable && (
-                <Chapitre tip={tip} titre="Durée de cycle" resume={resumeCycle} ouvert={ouverts.cycle} basculer={basculer('cycle')} validation={validation('cycle')}>
-                <div className="sc-resultat" aria-label="Résultat">
-                    <p>Y = <b>{fmt(resultat.Y)}</b> · temps perdu L = <b>{resultat.L} s</b></p>
-                    {resultat.sature && <p className="sc-alerte">Y ≥ 0,9 : le carrefour est saturé ; aucun cycle ne suffira à écouler ce trafic.</p>}
+                <Chapitre tip={tip} titre={t('Durée de cycle')} resume={resumeCycle} ouvert={ouverts.cycle} basculer={basculer('cycle')} validation={validation('cycle')}>
+                <div className="sc-resultat" aria-label={t('Résultat')}>
+                    <p>Y = <b>{fmt(resultat.Y)}</b> · {t('temps perdu L =')} <b>{resultat.L} s</b></p>
+                    {resultat.sature && <p className="sc-alerte">{t('Y ≥ 0,9 : le carrefour est saturé ; aucun cycle ne suffira à écouler ce trafic.')}</p>}
                     {resultat.cycleWebster !== null && (
                         <ul>
-                            <li>Cycle minimal (saturation à 100 %) : <b>{resultat.cycleMinimal} s</b></li>
-                            <li>Cycle optimal de Webster (1,5 L + 5) / (1 − Y) : {fmt(resultat.websterExact ?? 0, 1)} s,
-                                soit un <b>cycle proposé de {resultat.cycleSuggere} s</b> (arrondi à la dizaine supérieure)
-                                {horsBornes(resultat.cycleSuggere) && <span className="sc-alerte"> hors de la plage usuelle {CYCLE_MIN_CONSEILLE}–{CYCLE_MAX_CONSEILLE} s</span>}</li>
-                            <li>Cycle pour une saturation de {brouillon.tauxVise} % : <b>{resultat.cycleTauxVise ?? '—'}{resultat.cycleTauxVise !== null ? ' s' : ''}</b></li>
+                            <li>{t('Cycle minimal (saturation à 100 %) :')} <b>{resultat.cycleMinimal} s</b></li>
+                            <li>{selon(<>Cycle optimal de Webster (1,5 L + 5) / (1 − Y) : {fmt(resultat.websterExact ?? 0, 1)} s,
+                                soit un <b>cycle proposé de {resultat.cycleSuggere} s</b> (arrondi à la dizaine supérieure)</>,
+                                <>Webster optimum cycle (1.5 L + 5) / (1 − Y): {fmt(resultat.websterExact ?? 0, 1)} s,
+                                i.e. a <b>proposed cycle of {resultat.cycleSuggere} s</b> (rounded up to the next ten)</>)}
+                                {horsBornes(resultat.cycleSuggere) && <span className="sc-alerte"> {t('hors de la plage usuelle {min}–{max} s', { min: CYCLE_MIN_CONSEILLE, max: CYCLE_MAX_CONSEILLE })}</span>}</li>
+                            <li>{t('Cycle pour une saturation de {taux} % :', { taux: brouillon.tauxVise })} <b>{resultat.cycleTauxVise ?? '—'}{resultat.cycleTauxVise !== null ? ' s' : ''}</b></li>
                         </ul>
                     )}
                     {resultat.cycleTauxVise !== null && resultat.websterExact !== null && resultat.cycleTauxVise > resultat.websterExact && (
                         <p className="sc-note">
-                            Le cycle de saturation dépasse celui de Webster : c'est lui qui est proposé, pour garder chaque
-                            déterminant sous {brouillon.tauxVise} % de capacité utilisée.
+                            {t('Le cycle de saturation dépasse celui de Webster : c\'est lui qui est proposé, pour garder chaque déterminant sous {taux} % de capacité utilisée.', { taux: brouillon.tauxVise })}
                         </p>
                     )}
                     {resultat.cycleWebster !== null && (
-                        <p>Verts proposés pour {resultat.cycleSuggere} s :{' '}
-                            {resultat.verts.map((v, i) => `phase ${i + 1} (${nomGroupe(resultat.phases[i].determinant)}) ${v} s`).join(' · ')}
+                        <p>{t('Verts proposés pour {cycle} s :', { cycle: resultat.cycleSuggere })}{' '}
+                            {resultat.verts.map((v, i) => t('phase {n} ({groupe}) {vert} s', { n: i + 1, groupe: nomGroupe(resultat.phases[i].determinant), vert: v })).join(' · ')}
                         </p>
                     )}
-                    <p className="sc-note">Cycle actuel du plan : {cycleLength} s.</p>
-                    {preremplis.length > 0 && <p className="sc-note">Diagramme pré-rempli pour les groupes sans vert : {preremplis.map(id => `GF${id}`).join(', ')}.</p>}
+                    <p className="sc-note">{t('Cycle actuel du plan : {cycle} s.', { cycle: cycleLength })}</p>
+                    {preremplis.length > 0 && <p className="sc-note">{t('Diagramme pré-rempli pour les groupes sans vert : {groupes}.', { groupes: preremplis.map(id => `GF${id}`).join(', ') })}</p>}
                 </div>
                 </Chapitre>
             )}
 
             {placements.length > 0 && (
-                <Chapitre tip={tip} titre="Groupes associés" resume={resumeAssocies} ouvert={ouverts.associes} basculer={basculer('associes')} validation={validation('associes')}>
+                <Chapitre tip={tip} titre={t('Groupes associés')} resume={resumeAssocies} ouvert={ouverts.associes} basculer={basculer('associes')} validation={validation('associes')}>
                 <div className="sc-associes">
-                    {resultat?.cycleSuggere ? <p className="sc-note">Calés sur le cycle proposé de {resultat.cycleSuggere} s.</p> : null}
+                    {resultat?.cycleSuggere ? <p className="sc-note">{t('Calés sur le cycle proposé de {cycle} s.', { cycle: resultat.cycleSuggere })}</p> : null}
                     <table className="sc-table">
-                        <thead><tr><th>Groupe</th><th>Phase</th><th>Déb – Fin</th><th>Source de la déduction</th><th>Placer</th><th>Placement</th></tr></thead>
+                        <thead><tr><th>{t('Groupe')}</th><th>{t('Phase')}</th><th>{t('Déb – Fin')}</th><th>{t('Source de la déduction')}</th><th>{t('Placer')}</th><th>{t('Placement')}</th></tr></thead>
                         <tbody>
                             {placements.map(p => (
                                 <tr key={p.id}>
@@ -904,22 +916,22 @@ const SuggestionCycleDialog = ({
                                     <td>{p.phases.length ? p.phases.map(i => i + 1).join(', ') : '—'}</td>
                                     <td className="sc-insecable">{p.fin > p.debut ? `${p.debut} – ${p.fin} s` : '—'}</td>
                                     <td className="sc-gauche sc-source">
-                                        {saisi(p.id) && <span className="sc-badge sc-badge-saisi">Saisi</span>}
+                                        {saisi(p.id) && <span className="sc-badge sc-badge-saisi">{t('Saisi')}</span>}
                                         {saisi(p.id) && p.source && ' '}
                                         {p.source && <span className={`sc-badge sc-badge-${p.source}${saisi(p.id) ? ' sc-badge-secondaire' : ''}`}>{LIBELLE_SOURCE[p.source]}</span>}
                                         {' '}{p.explication}
-                                        {p.aVerifier && <span className="sc-verif">à vérifier</span>}
+                                        {p.aVerifier && <span className="sc-verif">{t('à vérifier')}</span>}
                                         {sansSujetion(p.id) && (
-                                            <div className="sc-sans-sujetion">Aucune sujétion de temps : placé avec la phase.</div>
+                                            <div className="sc-sans-sujetion">{t('Aucune sujétion de temps : placé avec la phase.')}</div>
                                         )}
                                     </td>
                                     <td className="sc-insecable">
                                         {estCochable(p) ? (
                                             <input type="checkbox" checked={false}
-                                                aria-label={`Placer ${nomGroupe(p.id)}`}
+                                                aria-label={t('Placer {groupe}', { groupe: nomGroupe(p.id) })}
                                                 title={tip(p.aVerifier
-                                                    ? 'Déduction à vérifier : cochez pour l’appliquer tout de suite ; elle peut ne pas respecter tous les dégagements.'
-                                                    : 'Cocher pour placer ce groupe tout de suite avec le cycle proposé.')}
+                                                    ? t('Déduction à vérifier : cochez pour l’appliquer tout de suite ; elle peut ne pas respecter tous les dégagements.')
+                                                    : t('Cocher pour placer ce groupe tout de suite avec le cycle proposé.'))}
                                                 onChange={e => { if (e.target.checked) lancer({ type: 'placer', id: p.id }); }} />
                                         ) : '—'}
                                     </td>
@@ -932,48 +944,46 @@ const SuggestionCycleDialog = ({
                     </table>
                     <div className="sc-legende">
                         <p>
-                            <span className="sc-etat sc-etat-regle">déjà réglé</span> valeurs du diagramme, conformes à la proposition ·
-                            <span className="sc-etat sc-etat-maj">à mettre à jour</span> valeurs du diagramme, différentes de la proposition ·
-                            <span className="sc-etat sc-etat-auto">avec le cycle</span> inscrit par « Appliquer le cycle » ·
-                            <span className="sc-etat sc-etat-main">à la main</span> déduction incertaine, à cocher pour placer
+                            <span className="sc-etat sc-etat-regle">{t('déjà réglé')}</span> {t('valeurs du diagramme, conformes à la proposition')} ·
+                            <span className="sc-etat sc-etat-maj">{t('à mettre à jour')}</span> {t('valeurs du diagramme, différentes de la proposition')} ·
+                            <span className="sc-etat sc-etat-auto">{t('avec le cycle')}</span> {t('inscrit par « Appliquer le cycle »')} ·
+                            <span className="sc-etat sc-etat-main">{t('à la main')}</span> {t('déduction incertaine, à cocher pour placer')}
                         </p>
                         <p>
-                            <span className="sc-badge sc-badge-saisi">Saisi</span> valeurs entrées dans le diagramme ·
-                            <span className="sc-badge sc-badge-matrice">Matrice</span> temps interverts ·
-                            <span className="sc-badge sc-badge-nom">Même voie</span> libellé commun ·
-                            <span className="sc-badge sc-badge-plan">Flèche opposée</span> sens opposé sur l’image
+                            <span className="sc-badge sc-badge-saisi">{t('Saisi')}</span> {t('valeurs entrées dans le diagramme')} ·
+                            <span className="sc-badge sc-badge-matrice">{t('Matrice')}</span> {t('temps interverts')} ·
+                            <span className="sc-badge sc-badge-nom">{t('Même voie')}</span> {t('libellé commun')} ·
+                            <span className="sc-badge sc-badge-plan">{t('Flèche opposée')}</span> {t('sens opposé sur l’image')}
                         </p>
                     </div>
                     <p className="sc-note">
-                        « Appliquer le cycle » règle d'abord la durée du cycle, puis inscrit dans le diagramme les groupes
-                        « avec le cycle ». Les groupes déjà réglés ne sont pas modifiés ; ceux
-                        « à vérifier » restent à placer à la main.
+                        {t('« Appliquer le cycle » règle d\'abord la durée du cycle, puis inscrit dans le diagramme les groupes « avec le cycle ». Les groupes déjà réglés ne sont pas modifiés ; ceux « à vérifier » restent à placer à la main.')}
                     </p>
                 </div>
                 </Chapitre>
             )}
 
             {propositionAV && propositionAV.adaptatifs.length > 0 && (
-                <Chapitre tip={tip} titre="Adaptatifs verticaux" resume={resumeAdaptatifs} ouvert={ouverts.adaptatifs} basculer={basculer('adaptatifs')} validation={validation('adaptatifs')}>
+                <Chapitre tip={tip} titre={t('Adaptatifs verticaux')} resume={resumeAdaptatifs} ouvert={ouverts.adaptatifs} basculer={basculer('adaptatifs')} validation={validation('adaptatifs')}>
                 <div className="sc-associes sc-adaptatifs">
-                    <label className="sc-nb" title={tip("Une phase ne se contracte que lorsque sa demande est servie : le taux visé peut être plus haut que pour le cycle")}>
-                        Taux de saturation visé pour les zones :
-                        <input type="number" min={50} max={99} value={tauxAV} aria-label="Taux visé des adaptatifs"
+                    <label className="sc-nb" title={tip(t('Une phase ne se contracte que lorsque sa demande est servie : le taux visé peut être plus haut que pour le cycle'))}>
+                        {t('Taux de saturation visé pour les zones :')}
+                        <input type="number" min={50} max={99} value={tauxAV} aria-label={t('Taux visé des adaptatifs')}
                             onChange={e => setTauxAV(Math.max(50, Math.min(99, parseInt(e.target.value, 10) || TAUX_VISE_ADAPTATIFS)))} /> %
                     </label>
                     <label className="sc-nb">
-                        Calcul :
-                        <select value={modeAV} aria-label="Mode de calcul des adaptatifs" onChange={e => setModeAV(e.target.value as ModeAdaptatifs)}>
-                            <option value="iteratif">Itératif ({PASSAGES_MAX} passages au plus)</option>
-                            <option value="prudent">Prudent (chaque zone seule)</option>
+                        {t('Calcul :')}
+                        <select value={modeAV} aria-label={t('Mode de calcul des adaptatifs')} onChange={e => setModeAV(e.target.value as ModeAdaptatifs)}>
+                            <option value="iteratif">{t('Itératif ({n} passages au plus)', { n: PASSAGES_MAX })}</option>
+                            <option value="prudent">{t('Prudent (chaque zone seule)')}</option>
                         </select>
                     </label>
                     <table className="sc-table">
-                        <thead><tr><th>Phase</th><th>Déterminant</th><th>Zone Déb – Fin</th><th>Durée</th>
-                            <th title={tip(`Capacité utilisée du déterminant au cycle de ${propositionAV.cycleNominal} s`)}>Cap. U nominale</th>
-                            <th title={tip("Toutes les zones contractées ensemble")}>Cap. U tout contracté</th>
-                            <th title={tip("Cette zone seule contractée, les autres en extension. Taux fourni à titre indicatif, car sur le principe, la demande a été satisfaite.")}>Cap. U zone seule</th>
-                            <th>Limité par</th></tr></thead>
+                        <thead><tr><th>{t('Phase')}</th><th>{t('Déterminant')}</th><th>{t('Zone Déb – Fin')}</th><th>{t('Durée')}</th>
+                            <th title={tip(t('Capacité utilisée du déterminant au cycle de {cycle} s', { cycle: propositionAV.cycleNominal }))}>{t('Cap. U nominale')}</th>
+                            <th title={tip(t('Toutes les zones contractées ensemble'))}>{t('Cap. U tout contracté')}</th>
+                            <th title={tip(t('Cette zone seule contractée, les autres en extension. Taux fourni à titre indicatif, car sur le principe, la demande a été satisfaite.'))}>{t('Cap. U zone seule')}</th>
+                            <th>{t('Limité par')}</th></tr></thead>
                         <tbody>
                             {propositionAV.adaptatifs.map(a => (
                                 <tr key={a.phase}>
@@ -985,45 +995,45 @@ const SuggestionCycleDialog = ({
                                     <td>{a.duree > 0 ? pct(a.capContractee) : '—'}</td>
                                     <td className={a.capSeule !== null && a.capSeule > tauxAV ? 'sc-depasse' : ''}>{a.duree > 0 ? pct(a.capSeule) : '—'}</td>
                                     <td className="sc-gauche">{a.limite
-                                        ? (a.limite.raison === 'mini' ? `vert mini de ${court(a.limite.id)}`
-                                            : a.limite.raison === 'degagement' ? `début ou fin de vert de ${court(a.limite.id)}`
-                                            : `Cap. U de ${court(a.limite.id)} à ${tauxAV} %`)
+                                        ? (a.limite.raison === 'mini' ? t('vert mini de {groupe}', { groupe: court(a.limite.id) })
+                                            : a.limite.raison === 'degagement' ? t('début ou fin de vert de {groupe}', { groupe: court(a.limite.id) })
+                                            : t('Cap. U de {groupe} à {taux} %', { groupe: court(a.limite.id), taux: tauxAV }))
                                         : '—'}</td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
                     <p className="sc-note">
-                        Cycle de {propositionAV.cycleNominal} s, {propositionAV.cycleContracte} s avec toutes les zones contractées
+                        {t('Cycle de {nominal} s, {contracte} s avec toutes les zones contractées', { nominal: propositionAV.cycleNominal, contracte: propositionAV.cycleContracte })}
                         {modeAV === 'iteratif'
-                            ? <> ({propositionAV.passages} passage{propositionAV.passages > 1 ? 's' : ''} sur {PASSAGES_MAX} au plus).
-                                Le taux visé n'est tenu que si toutes les zones se contractent ensemble : voir « zone seule ».</>
-                            : <>. Chaque zone est calculée seule : le taux visé tient quelle que soit la combinaison de zones contractées.</>}
+                            ? <> {propositionAV.passages > 1
+                                ? t('({n} passages sur {max} au plus).', { n: propositionAV.passages, max: PASSAGES_MAX })
+                                : t('({n} passage sur {max} au plus).', { n: propositionAV.passages, max: PASSAGES_MAX })}
+                                {' '}{t('Le taux visé n\'est tenu que si toutes les zones se contractent ensemble : voir « zone seule ».')}</>
+                            : <>{t('. Chaque zone est calculée seule : le taux visé tient quelle que soit la combinaison de zones contractées.')}</>}
                     </p>
                     <p className="sc-note">
-                        Chaque zone finit avec le premier groupe de sa phase qui ferme, pour respecter les temps interverts.
-                        « Appliquer le cycle » inscrit les zones dans les conditions de micro-régulation (AV1, AV2…, selon la phase),
-                        en remplaçant celles d'un passage précédent.
+                        {t('Chaque zone finit avec le premier groupe de sa phase qui ferme, pour respecter les temps interverts. « Appliquer le cycle » inscrit les zones dans les conditions de micro-régulation (AV1, AV2…, selon la phase), en remplaçant celles d\'un passage précédent.')}
                     </p>
                 </div>
                 </Chapitre>
             )}
 
             {disposition && (
-                <Chapitre tip={tip} titre="Fermetures anticipées avec glissements" resume={resumeFermetures} ouvert={ouverts.fermetures} basculer={basculer('fermetures')} validation={validation('fermetures')}>
+                <Chapitre tip={tip} titre={t('Fermetures anticipées avec glissements')} resume={resumeFermetures} ouvert={ouverts.fermetures} basculer={basculer('fermetures')} validation={validation('fermetures')}>
                 <div className="sc-associes sc-adaptatifs">
-                    <label className="sc-nb" title={tip("Groupes voitures dont la capacité utilisée, au cycle proposé, est sous ce seuil")}>
-                        Groupes voitures sous
-                        <input type="number" min={30} max={99} value={seuilFA} aria-label="Seuil de capacité des fermetures anticipées"
+                    <label className="sc-nb" title={tip(t('Groupes voitures dont la capacité utilisée, au cycle proposé, est sous ce seuil'))}>
+                        {t('Groupes voitures sous')}
+                        <input type="number" min={30} max={99} value={seuilFA} aria-label={t('Seuil de capacité des fermetures anticipées')}
                             onChange={e => setSeuilFA(Math.max(30, Math.min(99, parseInt(e.target.value, 10) || SEUIL_CAPACITE_FERMETURE)))} />
-                        % de capacité utilisée
+                        {t('% de capacité utilisée')}
                     </label>
                     {fermetures.length > 0 ? (
                         <table className="sc-table">
-                            <thead><tr><th>Groupe</th><th>Cap. U</th><th title={tip("Vert moins V.utile")}>Temps disponible</th>
-                                <th title={tip(`Environ ${Math.round(PART_TEMPS_DISPONIBLE * 100)} % du temps disponible, en fin de vert, sans passer sous le vert mini`)}>Fermeture Déb – Fin</th>
-                                <th title={tip("Groupes antagonistes qui ouvrent après la fermeture et peuvent ouvrir plus tôt sans conflit intervert (Action GF)")}>Glissements</th>
-                                <th>Non retenus</th></tr></thead>
+                            <thead><tr><th>{t('Groupe')}</th><th>{t('Cap. U')}</th><th title={tip(t('Vert moins V.utile'))}>{t('Temps disponible')}</th>
+                                <th title={tip(t('Environ {part} % du temps disponible, en fin de vert, sans passer sous le vert mini', { part: Math.round(PART_TEMPS_DISPONIBLE * 100) }))}>{t('Fermeture Déb – Fin')}</th>
+                                <th title={tip(t('Groupes antagonistes qui ouvrent après la fermeture et peuvent ouvrir plus tôt sans conflit intervert (Action GF)'))}>{t('Glissements')}</th>
+                                <th>{t('Non retenus')}</th></tr></thead>
                             <tbody>
                                 {fermetures.map(f => (
                                     <tr key={f.groupe} className={f.duree > 0 ? '' : 'sc-sans-objet'}>
@@ -1031,32 +1041,30 @@ const SuggestionCycleDialog = ({
                                         <td>{pct(f.capacite)}</td>
                                         <td>{fmt(f.disponible, 1)} s</td>
                                         <td className="sc-insecable">{f.duree > 0 ? `${f.deb} – ${f.fin} s (${f.duree} s)` : '—'}</td>
-                                        <td>{f.glissements.length ? f.glissements.map(court).join(', ') : 'aucun : rien à proposer'}</td>
-                                        <td className="sc-gauche">{f.retenus.length ? f.retenus.map(r => `${court(r.id)} (tenu par ${court(r.par)})`).join(', ') : '—'}</td>
+                                        <td>{f.glissements.length ? f.glissements.map(court).join(', ') : t('aucun : rien à proposer')}</td>
+                                        <td className="sc-gauche">{f.retenus.length ? f.retenus.map(r => t('{groupe} (tenu par {par})', { groupe: court(r.id), par: court(r.par) })).join(', ') : '—'}</td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
-                    ) : <p className="sc-attente">Aucun groupe voitures sous {seuilFA} % de capacité utilisée.</p>}
+                    ) : <p className="sc-attente">{t('Aucun groupe voitures sous {seuil} % de capacité utilisée.', { seuil: seuilFA })}</p>}
                     <p className="sc-note">
-                        « Appliquer le cycle » inscrit aussi ces fermetures (FA1, FA2…, description « Fermeture théorique »), les
-                        glissements en Action GF, en remplaçant celles d'un passage précédent. Une fermeture qui tombe dans une zone
-                        d'adaptatif vertical ne joue que lorsque celui-ci n'est pas contracté.
+                        {t('« Appliquer le cycle » inscrit aussi ces fermetures (FA1, FA2…, description « Fermeture théorique »), les glissements en Action GF, en remplaçant celles d\'un passage précédent. Une fermeture qui tombe dans une zone d\'adaptatif vertical ne joue que lorsque celui-ci n\'est pas contracté.')}
                     </p>
                 </div>
                 </Chapitre>
             )}
 
             {disposition && (
-                <Chapitre tip={tip} titre="Points de repos bus" resume={resumeRepos} ouvert={ouverts.repos} basculer={basculer('repos')} validation={validation('repos')}>
+                <Chapitre tip={tip} titre={t('Points de repos bus')} resume={resumeRepos} ouvert={ouverts.repos} basculer={basculer('repos')} validation={validation('repos')}>
                 <div className="sc-associes sc-adaptatifs">
                     {reposBus.length > 0 ? (
                         <table className="sc-table">
-                            <thead><tr><th>Groupe bus</th>
-                                <th title={tip(`Dans les ${FENETRE_REPOS_BUS} dernières secondes du vert bus, à l'instant où le plus de groupes sont au vert`)}>Repos à</th>
-                                <th>Groupes au vert</th>
-                                <th title={tip("Temps passé dans la phase bus à l'instant du repos, moins 1")}>N</th>
-                                <th>Condition</th></tr></thead>
+                            <thead><tr><th>{t('Groupe bus')}</th>
+                                <th title={tip(t('Dans les {n} dernières secondes du vert bus, à l\'instant où le plus de groupes sont au vert', { n: FENETRE_REPOS_BUS }))}>{t('Repos à')}</th>
+                                <th>{t('Groupes au vert')}</th>
+                                <th title={tip(t('Temps passé dans la phase bus à l\'instant du repos, moins 1'))}>N</th>
+                                <th>{t('Condition')}</th></tr></thead>
                             <tbody>
                                 {reposBus.map(r => (
                                     <tr key={r.groupe}>
@@ -1069,12 +1077,9 @@ const SuggestionCycleDialog = ({
                                 ))}
                             </tbody>
                         </table>
-                    ) : <p className="sc-attente">Aucun groupe avec un code trajet (DA) dans le plan.</p>}
+                    ) : <p className="sc-attente">{t('Aucun groupe avec un code trajet (DA) dans le plan.')}</p>}
                     <p className="sc-note">
-                        « Appliquer le cycle » inscrit un point de repos par groupe à code trajet (« Att bus », « {DESCRIPTION_REPOS_BUS} maxi 10 secondes »),
-                        en conservant son DA. Les variables sont indicées d'après le code trajet : pour T1, la condition utilise DA1 et TMAB1,
-                        et « TMAB1 = 10 » est ajoutée au plan si elle manque. Les repos d'un passage précédent sont remplacés ; les autres ne
-                        sont pas touchés.
+                        {t('« Appliquer le cycle » inscrit un point de repos par groupe à code trajet (« Att bus », « {description} maxi 10 secondes »), en conservant son DA. Les variables sont indicées d\'après le code trajet : pour T1, la condition utilise DA1 et TMAB1, et « TMAB1 = 10 » est ajoutée au plan si elle manque. Les repos d\'un passage précédent sont remplacés ; les autres ne sont pas touchés.', { description: DESCRIPTION_REPOS_BUS })}
                     </p>
                 </div>
                 </Chapitre>
@@ -1083,28 +1088,28 @@ const SuggestionCycleDialog = ({
             {avInscrits !== null && (
                         <p className="sc-note">
                             {avInscrits.length
-                                ? `Inscrits : ${avInscrits.join(', ')}. Adaptez les conditions à la détection réelle et vérifiez dans l'onglet Simulation.`
-                                : 'Aucune condition à inscrire.'}
+                                ? t('Inscrits : {lignes}. Adaptez les conditions à la détection réelle et vérifiez dans l\'onglet Simulation.', { lignes: avInscrits.join(', ') })
+                                : t('Aucune condition à inscrire.')}
                         </p>
                     )}
-            {tablePleine && <p className="sc-alerte">La table est pleine ({LIGNES_ACTIONS_MAX} conditions) : certaines lignes n'ont pas été inscrites.</p>}
+            {tablePleine && <p className="sc-alerte">{t('La table est pleine ({n} conditions) : certaines lignes n\'ont pas été inscrites.', { n: LIGNES_ACTIONS_MAX })}</p>}
             </div>
             <div className="sc-pied">
-            <label className="sc-nb" title={tip("Une bulle par phase, au milieu du vert de son groupe déterminant")}>
+            <label className="sc-nb" title={tip(t('Une bulle par phase, au milieu du vert de son groupe déterminant'))}>
                 <input type="checkbox" checked={remplirBulle} onChange={e => setRemplirBulle(e.target.checked)} />
-                Modifier ou pré-remplir le phasage bulle
+                {t('Modifier ou pré-remplir le phasage bulle')}
             </label>
 
             <div className="modal-actions">
-                <button className="modal-btn modal-btn-secondary" onClick={onClose}>Fermer</button>
+                <button className="modal-btn modal-btn-secondary" onClick={onClose}>{t('Fermer')}</button>
                 <button className="modal-btn modal-btn-primary"
                     disabled={!calculable || resultat?.cycleSuggere == null || readOnly}
-                    title={tip(['Règle la durée du cycle du plan',
-                        aPlacer.length ? `place ${aPlacer.length} groupe${aPlacer.length > 1 ? 's' : ''} associé${aPlacer.length > 1 ? 's' : ''}` : '',
+                    title={tip([t('Règle la durée du cycle du plan'),
+                        aPlacer.length ? (aPlacer.length > 1 ? t('place {n} groupes associés', { n: aPlacer.length }) : t('place {n} groupe associé', { n: aPlacer.length })) : '',
                         avUtiles.length || faUtiles.length || reposBus.length
-                            ? `inscrit ${[...avUtiles.map(a => `AV${a.phase}`), ...faUtiles.map((_, k) => `FA${k + 1}`), ...reposBus.map(() => 'Att bus')].join(', ')}` : ''].filter(Boolean).join(', puis '))}
+                            ? t('inscrit {lignes}', { lignes: [...avUtiles.map(a => `AV${a.phase}`), ...faUtiles.map((_, k) => `FA${k + 1}`), ...reposBus.map(() => 'Att bus')].join(', ') }) : ''].filter(Boolean).join(t(', puis ')))}
                     onClick={executerGlobal}>
-                    Appliquer le cycle{calculable && resultat?.cycleSuggere ? ` (${resultat.cycleSuggere} s)` : ''}
+                    {calculable && resultat?.cycleSuggere ? t('Appliquer le cycle ({cycle} s)', { cycle: resultat.cycleSuggere }) : t('Appliquer le cycle')}
                 </button>
             </div>
             </div>
