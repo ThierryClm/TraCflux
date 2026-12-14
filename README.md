@@ -4,6 +4,13 @@
 
 # TraCflux
 
+<!-- english -->
+🇫🇷 Français · 🇬🇧 [English](README.en.md)
+
+> **English:** TraCflux is a free, open-source web app to design and optimise traffic signal timing plans, right in the browser: no install, no account, data stays on your computer. The interface is available in English.
+> [Read the README in English](README.en.md) · [Open the app in English](https://tracflux.com/?example=carrefour&lang=en)
+<!-- /english -->
+
 Solution open source pour la conception et l'optimisation de plans de feux tricolores, pour les traficiens, étudiants, bureaux d’études et collectivités.
 
 ### Module Diagramme de Feux
@@ -222,6 +229,10 @@ Les versions corrigées existent uniquement sur `cdn.sheetjs.com` (SheetJS a ret
 ## Questions fréquentes
 
 Une [FAQ](FAQ.md) répond aux questions courantes (confidentialité des données, formats d'import/export, licence, partage de projets, etc.).
+
+## Avec un agent IA
+
+TraCflux fonctionne avec les **agents Molted** : un agent IA qui dispose de son propre ordinateur peut ouvrir TraCflux, préparer un projet à partir de comptages et d'un plan, vérifier la matrice et les conflits, comparer les plans et la capacité, ou préparer le dossier imprimé, puis rendre compte. Les choix d'ingénierie restent au traficien. Présentation : [molted.studio](https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design).
 
 ## Services & accompagnement
 

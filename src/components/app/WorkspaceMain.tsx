@@ -13,6 +13,7 @@ import { toast } from '../../utils/toast';
 import { ECRAN_MOBILE } from '../../utils/ecranMobile';
 import { ZoneVerrouSaisie } from '../../utils/verrouSaisie';
 import { etatPlanTexte, PF_EN_SERVICE, PF_INVALIDE, PF_VALIDE } from '../../utils/pfCouleurs';
+import { t } from '../../i18n';
 import type {
     CSSProperties,
     Dispatch,
@@ -216,8 +217,8 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                         {pfTabs.map((pf, index) => (
                             <CustomTooltip key={pf.id} delay={3000}
                                 text={tip(pf.readOnly
-                                    ? '🔒 Importé — lecture seule (référence de comparaison)'
-                                    : [etatPlanTexte(pf.color), 'Glissez pour réordonner, double-cliquez pour renommer']
+                                    ? t('🔒 Importé — lecture seule (référence de comparaison)')
+                                    : [etatPlanTexte(pf.color), t('Glissez pour réordonner, double-cliquez pour renommer')]
                                         .filter(Boolean).join('. '))}>
                             <div
                                 className={`pf-tab ${activePFId === pf.id ? 'active' : ''} ${draggedTabIndex === index ? 'dragging' : ''} ${pf.color === PF_VALIDE ? 'pf-validated' : ''} ${pf.color === PF_INVALIDE ? 'pf-invalidated' : ''} ${pf.color === PF_EN_SERVICE ? 'pf-en-service' : ''}`}
@@ -248,7 +249,7 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                                 }}
                                 onDoubleClick={(e) => {
                                     e.stopPropagation();
-                                    const newName = prompt('Nouveau nom de l\'onglet:', pf.name);
+                                    const newName = prompt(t('Nouveau nom de l\'onglet:'), pf.name);
                                     if (newName && newName.trim() !== '') {
                                         renamePF(pf.id, newName.trim());
                                     }
@@ -286,7 +287,7 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                                     }
                                 }
                             }}
-                            title={tip("Activer/désactiver le mode simulation")}
+                            title={tip(t("Activer/désactiver le mode simulation"))}
                         >
                             <span className="pf-tab-name">Simulation</span>
                         </div>
@@ -301,9 +302,9 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                                 }
                                 setPhasageBulleEnabled(!phasageBulleEnabled);
                             }}
-                            title={tip("Afficher le phasage en bulles")}
+                            title={tip(t("Afficher le phasage en bulles"))}
                         >
-                            <span className="pf-tab-name">Phasage bulle</span>
+                            <span className="pf-tab-name">{t('Phasage bulle')}</span>
                         </div>
 
                         <div className="pf-tabs-spacer"></div>
@@ -392,7 +393,7 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                             onMouseDown={handleDiagramResizeStart}
                             onDoubleClick={resetDiagramHeight}
                             // Séparateur du diagramme : rangé sous la case « Diagramme ».
-                            title={tooltipPrefs.diagram === false ? undefined : "Faites glisser pour redimensionner. Double-clic pour réinitialiser."}
+                            title={tooltipPrefs.diagram === false ? undefined : t("Faites glisser pour redimensionner. Double-clic pour réinitialiser.")}
                         >
                             <div className="horizontal-resize-handle"></div>
                         </div>
@@ -434,7 +435,7 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                                 <div className="phasage-config-panel">
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '6px' }}>
                                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85em' }}>
-                                            Phases :
+                                            {t('Phases :')}
                                             <select
                                                 value={brouillonPhasage?.count ?? phasageBulleCount}
                                                 onChange={(e) => setBrouillonPhasage(b => ({
@@ -448,13 +449,13 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                                                 ))}
                                             </select>
                                         </label>
-                                        <span style={{ color: '#888', fontSize: '0.85em' }}>Cycle : {cycleLength}s</span>
+                                        <span style={{ color: '#888', fontSize: '0.85em' }}>{t('Cycle : {n}s', { n: cycleLength })}</span>
                                     </div>
                                     {/* Le plan concerné, nommé pendant la saisie : ces instants sont
                                         propres à chaque plan de feu (cf. phasageBulleTimes, stocké sur
                                         le PF actif), et rien ne le disait à l'écran. */}
                                     <div style={{ color: '#dc4edc', fontSize: '0.8em', marginBottom: '6px' }}>
-                                        Phasage du plan {pfTabs.find(p => p.id === activePFId)?.name || ''}
+                                        {t('Phasage du plan {nom}', { nom: pfTabs.find(p => p.id === activePFId)?.name || '' })}
                                     </div>
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', gap: '3px 6px', justifyContent: 'start' }}>
                                         {Array.from({ length: brouillonPhasage?.count ?? phasageBulleCount }, (_, i) => (
@@ -488,14 +489,14 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                                             <button
                                                 className="modal-btn modal-btn-secondary phasage-depuis-determinants"
                                                 style={{ padding: '3px 10px', fontSize: '0.8em', marginTop: '8px', width: '100%' }}
-                                                title={tip("Une bulle par phase, placée au milieu du vert de son groupe déterminant (menu Diagramme → Assistant conception)")}
+                                                title={tip(t("Une bulle par phase, placée au milieu du vert de son groupe déterminant (menu Diagramme → Assistant conception)"))}
                                                 onClick={() => {
                                                     const instants = instantsPhasageBulle(phasage.determinants, groups, cycleLength);
                                                     const times = [...instants, 0, 0, 0, 0, 0, 0].slice(0, 6);
                                                     setBrouillonPhasage({ count: phasage.determinants.length, times });
                                                 }}
                                             >
-                                                Initialiser depuis les groupes déterminants
+                                                {t('Initialiser depuis les groupes déterminants')}
                                             </button>
                                         );
                                     })()}
@@ -504,7 +505,7 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                                             className="modal-btn modal-btn-secondary"
                                             style={{ padding: '3px 10px', fontSize: '0.85em' }}
                                             disabled={!phasageModifie}
-                                            title={tip("Abandonner les modifications en cours : les champs retrouvent les valeurs du plan de feu.")}
+                                            title={tip(t("Abandonner les modifications en cours : les champs retrouvent les valeurs du plan de feu."))}
                                             onClick={() => {
                                                 // Le projet n'a rien reçu : il suffit de jeter le brouillon
                                                 // pour que les champs repartent des valeurs du plan. Le
@@ -512,12 +513,12 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                                                 setBrouillonPhasage(null);
                                             }}
                                         >
-                                            Annuler
+                                            {t('Annuler')}
                                         </button>
                                         <button
                                             className="modal-btn modal-btn-primary"
                                             style={{ padding: '3px 10px', fontSize: '0.85em' }}
-                                            title={tip("Valider ces valeurs pour le plan de feu courant")}
+                                            title={tip(t("Valider ces valeurs pour le plan de feu courant"))}
                                             onClick={() => {
                                                 // C'est ce clic, et lui seul, qui écrit dans le projet.
                                                 if (brouillonPhasage) {
@@ -534,8 +535,8 @@ export default function WorkspaceMain({ model }: WorkspaceMainProps) {
                                                 setPhasageBulleVersion(v => v + 1);
                                                 const nomPlan = pfTabs.find(p => p.id === activePFId)?.name;
                                                 toast.success(nomPlan
-                                                    ? `Phasage enregistré pour le plan de feu ${nomPlan}`
-                                                    : 'Phasage enregistré pour le plan de feu courant');
+                                                    ? t('Phasage enregistré pour le plan de feu {nom}', { nom: nomPlan })
+                                                    : t('Phasage enregistré pour le plan de feu courant'));
                                             }}
                                         >
                                             OK

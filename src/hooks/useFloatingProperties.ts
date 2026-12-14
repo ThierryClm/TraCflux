@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import usePopupWindow from './usePopupWindow';
+import { t } from '../i18n';
 
 /** Gère l'état et la fenêtre popup des Propriétés du projet détachées. */
 const useFloatingProperties = (activePFName = '') => {
@@ -12,7 +13,7 @@ const useFloatingProperties = (activePFName = '') => {
     }, [showFloatingProperties]);
 
     const pf = activePFName.trim();
-    const popupTitle = pf ? `Propriétés — ${pf}` : 'Propriétés du projet';
+    const popupTitle = pf ? t('Propriétés — {pf}', { pf }) : t('Propriétés du projet');
 
     const propertiesPopup = usePopupWindow({
         geometryKey: 'properties',

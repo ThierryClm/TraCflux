@@ -1,3 +1,4 @@
+import { langue } from '../i18n';
 /**
  * Impression dans un onglet indépendant.
  *
@@ -55,7 +56,7 @@ export const documentImpression = (
     const html = source.documentElement;
     const classesHtml = html.className ? ` class="${echapperHtml(html.className)}"` : '';
     return '<!DOCTYPE html>\n'
-        + `<html lang="fr"${classesHtml}><head><meta charset="utf-8">`
+        + `<html lang="${langue()}"${classesHtml}><head><meta charset="utf-8">`
         + `<base href="${echapperHtml(source.baseURI)}"><title>${echapperHtml(titre)}</title>`
         + `<style>${cssDuDocument(source).replace(/<\/style/gi, '<\\/style')}</style>`
         + (styleSupplementaire ? `<style>${styleSupplementaire}</style>` : '')

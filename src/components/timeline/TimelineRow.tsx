@@ -9,6 +9,7 @@ import type { DragHandleType, TimelineConflict } from './useTimelineDrag';
 import type { SimulatedGroup, SimulationResult } from '../../simulation/types';
 import type { ActionMicro, Groupe, Matrice } from '../../types/projet';
 import type { TrafficConflict } from '../../utils/conflictUtils';
+import { t } from '../../i18n';
 
 interface TimelineRowProps {
     ctx: ContexteIncrustations;
@@ -129,7 +130,7 @@ const TimelineRow = ({ ctx, group, activeConflicts, biCarrefourSeparator, braceZ
                     return 'vutile-black';
                 };
                 const vUtileColorClass = showVUtileOverlay ? getCapacityColorClass(hoveredVUtile.capacityValue) : '';
-                const vUtileTitle = showVUtileOverlay ? `V.Utile: ${hoveredVUtile.vUtile}s (${hoveredVUtile.capacityValue}%)` : '';
+                const vUtileTitle = showVUtileOverlay ? t('V.Utile: {v}s ({c}%)', { v: hoveredVUtile.vUtile, c: hoveredVUtile.capacityValue }) : '';
 
                 if (greenWrapsAround) {
                     // Green bar wraps around
@@ -153,7 +154,7 @@ const TimelineRow = ({ ctx, group, activeConflicts, biCarrefourSeparator, braceZ
                                     className={`cycle-block ${dragState?.groupId === group.id ? 'dragging' : ''} ${arrowHighlightClass}`}
                                     style={{ left: `${offset * pixelsPerSecond}px` }}
                                 >
-                                    <CustomTooltip text={tip(`${group.name}\nseconde ${Math.round(offset)} à ${Math.round(endValue)}`)}>
+                                    <CustomTooltip text={tip(t('{nom}\nseconde {deb} à {fin}', { nom: group.name, deb: Math.round(offset), fin: Math.round(endValue) }))}>
                                         <div
                                             className="drag-handle drag-handle-start"
                                             onMouseDown={(e) => handleDragStart(e, group.id, 'start', offset)}
@@ -174,7 +175,7 @@ const TimelineRow = ({ ctx, group, activeConflicts, biCarrefourSeparator, braceZ
                                     {showVUtileOverlay && vUtileSecondSec > 0 && (
                                         <CustomTooltip text={tip(vUtileTitle)}><div className={`vutile-overlay ${vUtileColorClass}`} style={{ width: `${vUtileSecondSec * pixelsPerSecond}px` }} /></CustomTooltip>
                                     )}
-                                    <CustomTooltip text={tip(`${group.name}\nseconde ${Math.round(offset)} à ${Math.round(endValue)}`)}>
+                                    <CustomTooltip text={tip(t('{nom}\nseconde {deb} à {fin}', { nom: group.name, deb: Math.round(offset), fin: Math.round(endValue) }))}>
                                         <div
                                             className="drag-handle drag-handle-end"
                                             onMouseDown={(e) => handleDragStart(e, group.id, 'end', endValue)}
@@ -200,7 +201,7 @@ const TimelineRow = ({ ctx, group, activeConflicts, biCarrefourSeparator, braceZ
                                 className={`cycle-block ${dragState?.groupId === group.id ? 'dragging' : ''} ${arrowHighlightClass}`}
                                 style={{ left: `${offset * pixelsPerSecond}px` }}
                             >
-                                <CustomTooltip text={tip(`${group.name}\nseconde ${Math.round(offset)} à ${Math.round(endValue)}`)}>
+                                <CustomTooltip text={tip(t('{nom}\nseconde {deb} à {fin}', { nom: group.name, deb: Math.round(offset), fin: Math.round(endValue) }))}>
                                     <div
                                         className="drag-handle drag-handle-start"
                                         onMouseDown={(e) => handleDragStart(e, group.id, 'start', offset)}
@@ -221,7 +222,7 @@ const TimelineRow = ({ ctx, group, activeConflicts, biCarrefourSeparator, braceZ
                                 {showVUtileOverlay && vUtileSecondSec > 0 && (
                                     <CustomTooltip text={tip(vUtileTitle)}><div className={`vutile-overlay ${vUtileColorClass}`} style={{ width: `${vUtileSecondSec * pixelsPerSecond}px` }} /></CustomTooltip>
                                 )}
-                                <CustomTooltip text={tip(`${group.name}\nseconde ${Math.round(offset)} à ${Math.round(endValue)}`)}>
+                                <CustomTooltip text={tip(t('{nom}\nseconde {deb} à {fin}', { nom: group.name, deb: Math.round(offset), fin: Math.round(endValue) }))}>
                                     <div
                                         className="drag-handle drag-handle-end"
                                         onMouseDown={(e) => handleDragStart(e, group.id, 'end', endValue)}
@@ -248,7 +249,7 @@ const TimelineRow = ({ ctx, group, activeConflicts, biCarrefourSeparator, braceZ
                                 className={`cycle-block ${dragState?.groupId === group.id ? 'dragging' : ''} ${arrowHighlightClass}`}
                                 style={{ left: `${offset * pixelsPerSecond}px` }}
                             >
-                                <CustomTooltip text={tip(`${group.name}\nseconde ${Math.round(offset)} à ${Math.round(endValue)}`)}>
+                                <CustomTooltip text={tip(t('{nom}\nseconde {deb} à {fin}', { nom: group.name, deb: Math.round(offset), fin: Math.round(endValue) }))}>
                                     <div
                                         className="drag-handle drag-handle-start"
                                         onMouseDown={(e) => handleDragStart(e, group.id, 'start', offset)}
@@ -259,7 +260,7 @@ const TimelineRow = ({ ctx, group, activeConflicts, biCarrefourSeparator, braceZ
                                 {showVUtileOverlay && vUtileSec > 0 && (
                                     <CustomTooltip text={tip(vUtileTitle)}><div className={`vutile-overlay ${vUtileColorClass}`} style={{ width: `${vUtileWidthPx}px` }} /></CustomTooltip>
                                 )}
-                                <CustomTooltip text={tip(`${group.name}\nseconde ${Math.round(offset)} à ${Math.round(endValue)}`)}>
+                                <CustomTooltip text={tip(t('{nom}\nseconde {deb} à {fin}', { nom: group.name, deb: Math.round(offset), fin: Math.round(endValue) }))}>
                                     <div
                                         className="drag-handle drag-handle-end"
                                         onMouseDown={(e) => handleDragStart(e, group.id, 'end', endValue)}
@@ -284,7 +285,7 @@ const TimelineRow = ({ ctx, group, activeConflicts, biCarrefourSeparator, braceZ
                         className={`cycle-block ${dragState?.groupId === group.id ? 'dragging' : ''} ${arrowHighlightClass}`}
                         style={{ left: `${offset * pixelsPerSecond}px` }}
                     >
-                        <CustomTooltip text={tip(`${group.name}\nseconde ${Math.round(offset)} à ${Math.round(endValue)}`)}>
+                        <CustomTooltip text={tip(t('{nom}\nseconde {deb} à {fin}', { nom: group.name, deb: Math.round(offset), fin: Math.round(endValue) }))}>
                             <div
                                 className="drag-handle drag-handle-start"
                                 onMouseDown={(e) => handleDragStart(e, group.id, 'start', offset)}
@@ -300,7 +301,7 @@ const TimelineRow = ({ ctx, group, activeConflicts, biCarrefourSeparator, braceZ
                                 />
                             </CustomTooltip>
                         )}
-                        <CustomTooltip text={tip(`${group.name}\nseconde ${Math.round(offset)} à ${Math.round(endValue)}`)}>
+                        <CustomTooltip text={tip(t('{nom}\nseconde {deb} à {fin}', { nom: group.name, deb: Math.round(offset), fin: Math.round(endValue) }))}>
                             <div
                                 className="drag-handle drag-handle-end"
                                 onMouseDown={(e) => handleDragStart(e, group.id, 'end', endValue)}

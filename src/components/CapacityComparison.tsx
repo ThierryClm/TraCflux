@@ -5,7 +5,8 @@ import {
     PAR_PLAN, cleScenarioComparaison, colonnesComparaison, cellulesComparaison, groupesComparables,
     jeuRenseigne, planComparable
 } from '../utils/comparaisonCapacite';
-import { scenariosDuPlan } from '../simulation/scenarios';
+import { scenariosDuPlan, libelleScenario } from '../simulation/scenarios';
+import { t } from '../i18n';
 import type { ActionMicro, Groupe, JeuTrafic, Matrice, PlanDeFeu } from '../types/projet';
 import './CapacityComparison.css';
 
@@ -165,8 +166,12 @@ const CapacityComparison = ({
     }, [listeOuverte]);
     const nbPlans = colonnes.filter(c => !c.scenario).length;
     const nbScenarios = colonnes.length - nbPlans;
-    const libelleListe = `${nbPlans} plan${nbPlans > 1 ? 's' : ''} de feu comparé${nbPlans > 1 ? 's' : ''}`
-        + (nbScenarios ? ` + ${nbScenarios} scénario${nbScenarios > 1 ? 's' : ''}` : '');
+    const libelleListe = (nbPlans > 1
+        ? t('{n} plans de feu comparés', { n: nbPlans })
+        : t('{n} plan de feu comparé', { n: nbPlans }))
+        + (nbScenarios
+            ? ' + ' + (nbScenarios > 1 ? t('{n} scénarios', { n: nbScenarios }) : t('{n} scénario', { n: nbScenarios }))
+            : '');
 
     const handleExport = async () => {
         if (!tableRef.current) return;
@@ -191,10 +196,10 @@ const CapacityComparison = ({
                 }
             });
             toast.success(res.clipboardSuccess
-                ? 'Tableau exporté (PNG téléchargé + copié dans le presse-papiers)'
-                : 'Tableau exporté (PNG téléchargé)');
+                ? t('Tableau exporté (PNG téléchargé + copié dans le presse-papiers)')
+                : t('Tableau exporté (PNG téléchargé)'));
         } catch (e) {
-            toast.error('Échec de l\'export : ' + e.message);
+            toast.error(t('Échec de l\'export : {erreur}', { erreur: e.message }));
         } finally {
             setExporting(false);
         }
@@ -205,16 +210,16 @@ const CapacityComparison = ({
             {/* Sélection des PF */}
             <div className="cc-controls">
                 <div className="cc-pf-select" ref={listeRef}>
-                    <span className="cc-controls-label">Plans de feu et scénarios à comparer :</span>
+                    <span className="cc-controls-label">{t('Plans de feu et scénarios à comparer :')}</span>
                     <button type="button" className="cc-pf-liste-bouton" aria-expanded={listeOuverte}
                         onClick={() => setListeOuverte(o => !o)}>
                         {libelleListe} ▾
                     </button>
                     {listeOuverte && (
-                        <div className="cc-pf-liste" role="group" aria-label="Plans de feu et scénarios à comparer">
+                        <div className="cc-pf-liste" role="group" aria-label={t('Plans de feu et scénarios à comparer')}>
                             {pfTabs.map(pf => {
                                 const comparable = planComparable(pf, effectiveDatasetChoice, trafic);
-                                const titre = comparable ? undefined : tip('Aucune donnée de trafic pour ce plan de feu');
+                                const titre = comparable ? undefined : tip(t('Aucune donnée de trafic pour ce plan de feu'));
                                 return (
                                     <div key={pf.id} className={`cc-pf-groupe${comparable ? '' : ' cc-indisponible'}`} title={titre}>
                                         <label className="cc-pf-checkbox">
@@ -230,7 +235,7 @@ const CapacityComparison = ({
                                                     <input type="checkbox" disabled={!comparable}
                                                         checked={comparable && selectedScenarios.includes(cle)}
                                                         onChange={() => toggleScenario(cle)} />
-                                                    <span>{sc.nom}</span>
+                                                    <span>{libelleScenario(sc.nom)}</span>
                                                 </label>
                                             );
                                         })}
@@ -241,14 +246,14 @@ const CapacityComparison = ({
                     )}
                 </div>
                 <div className="cc-dataset-select">
-                    <span className="cc-controls-label">Jeu de données trafic :</span>
+                    <span className="cc-controls-label">{t('Jeu de données trafic :')}</span>
                     <select value={effectiveDatasetChoice} onChange={(e) => setDatasetChoice(e.target.value)}>
-                        <option value={PER_PF}>Jeu associé à chaque PF</option>
+                        <option value={PER_PF}>{t('Jeu associé à chaque PF')}</option>
                         {trafficDatasetNames.map(name => {
                             const has = jeuRenseigne(name, trafic);
                             return (
                                 <option key={name} value={name} disabled={!has}>
-                                    {name}{has ? '' : ' (aucune donnée)'}
+                                    {has ? name : t('{jeu} (aucune donnée)', { jeu: name })}
                                 </option>
                             );
                         })}
@@ -256,24 +261,24 @@ const CapacityComparison = ({
                 </div>
                 <label className="cc-pf-checkbox cc-option-vutile">
                     <input type="checkbox" checked={afficherVUtile} onChange={(e) => setAfficherVUtile(e.target.checked)} />
-                    <span>Afficher le V.Utile</span>
+                    <span>{t('Afficher le V.Utile')}</span>
                 </label>
                 <div className="cc-export">
                     <button
                         className="cc-export-btn"
                         onClick={handleExport}
                         disabled={exporting || colonnes.length === 0 || vlGroups.length === 0}
-                        title={tip("Exporter le tableau en image PNG (téléchargée et copiée dans le presse-papiers) pour l'intégrer dans un document")}
+                        title={tip(t("Exporter le tableau en image PNG (téléchargée et copiée dans le presse-papiers) pour l'intégrer dans un document"))}
                     >
-                        {exporting ? 'Export…' : 'Exporter (PNG)'}
+                        {exporting ? t('Export…') : t('Exporter (PNG)')}
                     </button>
                 </div>
             </div>
 
             {colonnes.length === 0 ? (
-                <p className="cc-empty">Cochez au moins un plan de feu ou un scénario disposant de données de trafic.</p>
+                <p className="cc-empty">{t('Cochez au moins un plan de feu ou un scénario disposant de données de trafic.')}</p>
             ) : vlGroups.length === 0 ? (
-                <p className="cc-empty">Aucun groupe VL à comparer dans ce projet.</p>
+                <p className="cc-empty">{t('Aucun groupe VL à comparer dans ce projet.')}</p>
             ) : (
                 /* data-fit-scroll : repère lu par usePopupWindow, qui
                    agrandit la fenêtre du débordement réellement mesuré. */
@@ -285,11 +290,10 @@ const CapacityComparison = ({
 
             <div className="cc-note">
                 <p className="cc-note-portee">
-                    Plans de feu : valeurs nominales — vert et cycle propres —, hors actions de
-                    micro-régulation. Scénarios : diagramme simulé de leurs actions.
+                    {t('Plans de feu : valeurs nominales — vert et cycle propres —, hors actions de micro-régulation. Scénarios : diagramme simulé de leurs actions.')}
                 </p>
                 <p className="cc-note-couleurs">
-                    Code couleur : <span className="capacity-green">&lt; 76 %</span> ·
+                    {t('Code couleur :')} <span className="capacity-green">&lt; 76 %</span> ·
                     <span className="capacity-orange"> ≤ 85 %</span> ·
                     <span className="capacity-red"> ≤ 100 %</span> ·
                     <span className="capacity-black"> &gt; 100 %</span>

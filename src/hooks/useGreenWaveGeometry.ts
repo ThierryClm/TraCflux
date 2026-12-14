@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { computeLeftPadding, computeRightPadding, computeTickSpace, truncateName, LABEL_GAP } from '../utils/greenWaveLayout';
 import type { GreenWaveIntersection } from '../types/greenWave';
+import { t } from '../i18n';
 
 /** Repère du diagramme d'onde verte : échelles, marges, graduations et conversions. */
 export interface GreenWaveGeometry {
@@ -81,7 +82,7 @@ const useGreenWaveGeometry = (
             labels.push(truncateName(intersection.projectName));
             [intersection.selectedGroup1, intersection.selectedGroup2].forEach(groupId => {
                 const group = intersection.groups?.find(g => g.id === groupId);
-                if (group) labels.push(`G${group.id} - ${truncateName(group.name) || 'Sans nom'}`);
+                if (group) labels.push(`G${group.id} - ${truncateName(group.name) || t('Sans nom')}`);
             });
         });
         return computeLeftPadding(labels, tickSpace);

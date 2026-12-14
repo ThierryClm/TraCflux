@@ -3,6 +3,7 @@ import CustomTooltip from '../CustomTooltip';
 import NumericInput from '../NumericInput';
 import { MentionVerrou } from '../../utils/verrouSaisie';
 import type { TimelineSimulationResult } from './timelineTypes';
+import { t } from '../../i18n';
 
 interface TimelineHeaderProps {
     activePFName?: string;
@@ -59,16 +60,16 @@ const TimelineHeader = ({
 
     return (
         <h3 className="diagram-title">
-            <span>Diagramme{planName ? ` : simulation du plan de feu ${planName}` : (activePFName ? ` - ${activePFName}` : '')}</span>
+            <span>{planName ? t('Diagramme : simulation du plan de feu {plan}', { plan: planName }) : (activePFName ? t('Diagramme - {plan}', { plan: activePFName }) : t('Diagramme'))}</span>
             <MentionVerrou section="diagramme" />
             {setCycleLengthInput && (
                 (planName || readOnly) ? (
                     <span style={{ marginLeft: '50px', fontSize: '14px', fontWeight: 'normal' }}>
-                        Cycle {displayedCycleLength} secondes
+                        {t('Cycle {n} secondes', { n: displayedCycleLength })}
                     </span>
                 ) : (
                     <label className="cycle-input-label" style={{ marginLeft: '50px', fontSize: '14px', fontWeight: 'normal' }}>
-                        Cycle:
+                        {t('Cycle:')}
                         <NumericInput
                             className="input-count"
                             value={cycleLengthInput}
@@ -80,7 +81,7 @@ const TimelineHeader = ({
                             selectOnFocus
                             onCommit={commitCycleLength}
                             style={undefined}
-                            title={tip('Durée du cycle (min 10s)')}
+                            title={tip(t('Durée du cycle (min 10s)'))}
                             wrapAt={undefined}
                         />
                         <span>s</span>
@@ -91,41 +92,41 @@ const TimelineHeader = ({
                 <button
                     className="detach-btn diagram-detach-btn"
                     onClick={onDetach}
-                    title={tip('Ouvrir le diagramme dans une fenêtre séparée (miroir lecture seule, ex. 2e écran)')}
-                >Détacher</button>
+                    title={tip(t('Ouvrir le diagramme dans une fenêtre séparée (miroir lecture seule, ex. 2e écran)'))}
+                >{t('Détacher')}</button>
             )}
             {planName && setIsPlayingSimulation && !readOnly && (
                 <div className="diagram-playback" style={{ marginLeft: '20px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', fontWeight: 'normal' }}>
-                    <CustomTooltip text={tip(isPlayingSimulation ? 'Pause' : 'Lecture')}>
+                    <CustomTooltip text={tip(isPlayingSimulation ? t('Pause') : t('Lecture'))}>
                         <button
                             className={`sim-btn ${isPlayingSimulation ? 'playing' : ''}`}
                             onClick={() => setIsPlayingSimulation(!isPlayingSimulation)}
-                            aria-label={isPlayingSimulation ? 'Mettre la simulation en pause' : 'Lancer la simulation'}
+                            aria-label={isPlayingSimulation ? t('Mettre la simulation en pause') : t('Lancer la simulation')}
                         >
                             {isPlayingSimulation ? '⏸' : '▶'}
                         </button>
                     </CustomTooltip>
-                    <CustomTooltip text={tip('Réinitialiser')}>
+                    <CustomTooltip text={tip(t('Réinitialiser'))}>
                         <button
                             className="sim-btn reset-btn"
                             onClick={() => { setIsPlayingSimulation(false); setSimulationCurrentTime?.(0); }}
-                            aria-label="Réinitialiser la simulation"
+                            aria-label={t('Réinitialiser la simulation')}
                         >
                             ⏹
                         </button>
                     </CustomTooltip>
                     {cycleSimulationSpeed && (
-                        <CustomTooltip text={tip('Vitesse de déroulement — cliquer pour changer')}>
+                        <CustomTooltip text={tip(t('Vitesse de déroulement — cliquer pour changer'))}>
                             <button
                                 className={`sim-btn sim-speed-btn ${simulationSpeed > 1 ? 'accelere' : ''}`}
                                 onClick={cycleSimulationSpeed}
-                                aria-label={`Vitesse de déroulement : ×${simulationSpeed}. Cliquer pour changer.`}
+                                aria-label={t('Vitesse de déroulement : ×{v}. Cliquer pour changer.', { v: simulationSpeed })}
                             >
                                 ×{simulationSpeed}
                             </button>
                         </CustomTooltip>
                     )}
-                    <CustomTooltip text={tip('Position dans le cycle')}>
+                    <CustomTooltip text={tip(t('Position dans le cycle'))}>
                         <input
                             type="range"
                             min="0"
@@ -133,7 +134,7 @@ const TimelineHeader = ({
                             value={simulationCurrentTime || 0}
                             onChange={(event: ChangeEvent<HTMLInputElement>) => setSimulationCurrentTime?.(parseInt(event.target.value, 10) || 0)}
                             className="time-slider"
-                            aria-label="Position courante dans le cycle de simulation"
+                            aria-label={t('Position courante dans le cycle de simulation')}
                         />
                     </CustomTooltip>
                     <span className="sim-time" style={{ color: '#fff', whiteSpace: 'nowrap', fontSize: '14px' }}>

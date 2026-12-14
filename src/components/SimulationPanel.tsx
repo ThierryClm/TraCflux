@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     calculateSimulatedDiagram, actionsSimulables, conflitsSimules,
     actionsDuScenario, scenarioModifie, titreScenarioRefuse, normaliserTitreScenario, LONGUEUR_TITRE_SCENARIO,
-    scenariosFixes, estScenarioFixe, scenarioFixeDesCases
+    scenariosFixes, estScenarioFixe, scenarioFixeDesCases, libelleScenario
 } from '../simulation';
+import { t } from '../i18n';
+import { libelleAction } from '../utils/groupesAction';
 import type { ActionMicro, Groupe, Matrice, ScenarioSimulation } from '../types/projet';
 import Modal from './Modal';
 import { setMainOverlayOpen } from '../hooks/usePopupWindow';
@@ -114,6 +116,8 @@ const SimulationPanel = ({
             sc.nom.localeCompare(scenarioName, 'fr', { sensitivity: 'base' }) === 0) || null;
     }, [fixes, scenarios, scenarioName, selectedActions, actionData]);
     const nomActif = scenarioActif?.nom || '';
+    /** Titre affiché : les scénarios fixes sont traduits, pas leur titre enregistré. */
+    const nomAffiche = libelleScenario(nomActif);
     const fixe = !!scenarioActif && estScenarioFixe(scenarioActif.nom);
     const modifie = scenarioModifie(scenarioActif, selectedActions, actionData);
 
@@ -265,8 +269,8 @@ const SimulationPanel = ({
                 {/* Le cycle simulé, à côté du titre : un cadre à lui seul
                     prenait une ligne du panneau. */}
                 <h3>
-                    Simulation{verrouille && ' '}<MentionVerrou section="scenarios" />
-                    <span className="simulation-cycle" title={tip('Cycle simulé, et écart au cycle du plan')}>
+                    {t('Simulation')}{verrouille && ' '}<MentionVerrou section="scenarios" />
+                    <span className="simulation-cycle" title={tip(t('Cycle simulé, et écart au cycle du plan'))}>
                         {' · '}<span className="sim-info-value">{simulatedCycleLength}s</span>
                         {simulatedCycleLength !== cycleLength && (
                             <span className="sim-info-delta">
@@ -276,7 +280,7 @@ const SimulationPanel = ({
                     </span>
                 </h3>
                 <span className="simulation-count">
-                    {selectedCount}/{activeActions.length} actions
+                    {t('{n}/{total} actions', { n: selectedCount, total: activeActions.length })}
                 </span>
             </div>
 
@@ -286,7 +290,7 @@ const SimulationPanel = ({
                 jour le scénario qu'à l'enregistrement : le ● le signale en
                 attendant. */}
             <div className="simulation-scenario" ref={zoneScenarioRef}>
-                <span className="simulation-scenario-label">Scénario</span>
+                <span className="simulation-scenario-label">{t('Scénario')}</span>
                 <button
                     type="button"
                     data-verrou-autorise
@@ -297,13 +301,13 @@ const SimulationPanel = ({
                     // Modifié, l'infobulle dit quoi faire des cases changées — sans
                     // ligne sous le champ, qui décalait la liste des actions.
                     title={tip(verrouille
-                        ? 'Choisir un scénario. Les cases et les commandes de modification sont verrouillées.'
+                        ? t('Choisir un scénario. Les cases et les commandes de modification sont verrouillées.')
                         : modifie
-                        ? (fixe ? `« ${nomActif} » modifié — Enregistrer… en fait un nouveau scénario` : `« ${nomActif} » modifié depuis le dernier enregistrement — Enregistrer… le met à jour`)
-                        : "Choisir, créer ou modifier un scénario. Les scénarios sont enregistrés avec le plan de feu ; celui choisi titre la section Simulation du dossier imprimé.")}
+                        ? (fixe ? t('« {nom} » modifié — Enregistrer… en fait un nouveau scénario', { nom: nomAffiche }) : t('« {nom} » modifié depuis le dernier enregistrement — Enregistrer… le met à jour', { nom: nomAffiche }))
+                        : t("Choisir, créer ou modifier un scénario. Les scénarios sont enregistrés avec le plan de feu ; celui choisi titre la section Simulation du dossier imprimé."))}
                 >
-                    <span className="simulation-scenario-nom">{scenarioActif ? scenarioActif.nom : 'Sans titre'}</span>
-                    {modifie && <span className="simulation-scenario-modifie" aria-label="modifié">●</span>}
+                    <span className="simulation-scenario-nom">{scenarioActif ? nomAffiche : t('Sans titre')}</span>
+                    {modifie && <span className="simulation-scenario-modifie" aria-label={t('modifié')}>●</span>}
                     <span className="simulation-scenario-fleche">{menuOuvert ? '▴' : '▾'}</span>
                 </button>
                 {menuOuvert && (
@@ -319,8 +323,8 @@ const SimulationPanel = ({
                                 onClick={() => choisirLigne(sc.nom)}
                             >
                                 <span className="scenario-coche">{sc.nom === nomActif ? '✓' : ''}</span>
-                                <span className="scenario-nom">{sc.nom}</span>
-                                <span className="scenario-compte" title={tip('Actions cochées')}>{actionsDuScenario(sc, actionData).length}</span>
+                                <span className="scenario-nom">{libelleScenario(sc.nom)}</span>
+                                <span className="scenario-compte" title={tip(t('Actions cochées'))}>{actionsDuScenario(sc, actionData).length}</span>
                             </button>
                         ))}
                         {scenarios.length > 0 && <div className="scenario-separateur" />}
@@ -336,12 +340,12 @@ const SimulationPanel = ({
                             >
                                 <span className="scenario-coche">{sc.nom === nomActif ? '✓' : ''}</span>
                                 <span className="scenario-nom">{sc.nom}</span>
-                                <span className="scenario-compte" title={tip('Actions cochées')}>{actionsDuScenario(sc, actionData).length}</span>
+                                <span className="scenario-compte" title={tip(t('Actions cochées'))}>{actionsDuScenario(sc, actionData).length}</span>
                             </button>
                         ))}
                         <div className="scenario-separateur" />
                         <button type="button" className="scenario-ligne nouveau"
-                            onClick={() => ouvrir({ type: 'nouveau' })}>+ Nouveau scénario…</button>
+                            onClick={() => ouvrir({ type: 'nouveau' })}>{t('+ Nouveau scénario…')}</button>
                     </div>
                 )}
             </div>
@@ -351,29 +355,29 @@ const SimulationPanel = ({
                     className="sim-btn"
                     onClick={() => ouvrir(scenarioActif && !fixe ? { type: 'enregistrer' } : { type: 'nouveau' })}
                     title={tip(scenarioActif && !fixe
-                        ? 'Enregistrer les cases cochées dans ce scénario, le renommer ou en créer une copie'
+                        ? t('Enregistrer les cases cochées dans ce scénario, le renommer ou en créer une copie')
                         : fixe
-                            ? `« ${nomActif} » n'est pas modifiable : enregistre ces cases sous un nouveau scénario`
-                            : 'Enregistrer ces cases sous un nouveau scénario')}
+                            ? t('« {nom} » n\'est pas modifiable : enregistre ces cases sous un nouveau scénario', { nom: nomAffiche })
+                            : t('Enregistrer ces cases sous un nouveau scénario'))}
                 >
-                    Enregistrer…
+                    {t('Enregistrer…')}
                 </button>
                 <button
                     className="sim-btn"
                     onClick={() => ouvrir({ type: 'supprimer' })}
                     disabled={!scenarioActif || fixe}
-                    title={tip(fixe ? `« ${nomActif} » est un scénario fixe : il ne se supprime pas`
-                        : scenarioActif ? 'Retirer ce scénario de la liste' : 'Aucun scénario choisi')}
+                    title={tip(fixe ? t('« {nom} » est un scénario fixe : il ne se supprime pas', { nom: nomAffiche })
+                        : scenarioActif ? t('Retirer ce scénario de la liste') : t('Aucun scénario choisi'))}
                 >
-                    Supprimer…
+                    {t('Supprimer…')}
                 </button>
             </div>
 
             {/* Actions list */}
-            <div className="simulation-list-header">Actions</div>
+            <div className="simulation-list-header">{t('Actions')}</div>
             <div className="simulation-list">
                 {activeActions.length === 0 ? (
-                    <p className="no-actions">Aucune action définie dans le tableau des actions.</p>
+                    <p className="no-actions">{t('Aucune action définie dans le tableau des actions.')}</p>
                 ) : (
                     activeActions.map(action => {
                         const isChecked = selectedActions.includes(action.id);
@@ -395,7 +399,7 @@ const SimulationPanel = ({
                                 {action.gf && (
                                     <span className="sim-gf">GF{action.gf}</span>
                                 )}
-                                <span className="sim-action-type">{action.action}</span>
+                                <span className="sim-action-type">{libelleAction(action.action)}</span>
                                 {action.deb !== '' && action.fin !== '' && (
                                     <span className="sim-time">{action.deb}-{action.fin}s</span>
                                 )}
@@ -419,7 +423,7 @@ const SimulationPanel = ({
                 elle se place donc sous la liste, pas au-dessus. */}
             {contientSynchroBts && <label className="simulation-bts-option">
                 <input type="checkbox" checked={compenserBts} onChange={e => onCompenserBts(e.target.checked)} />
-                Compenser les contractions à la synchro BTS
+                {t('Compenser les contractions à la synchro BTS')}
             </label>}
 
             {/* Conflicts display - below actions */}
@@ -427,7 +431,7 @@ const SimulationPanel = ({
                 <div className="simulation-conflicts">
                     <div className="conflicts-header">
                         <span className="conflicts-icon">!</span>
-                        <span className="conflicts-title">{conflicts.length} Conflit{conflicts.length > 1 ? 's' : ''}</span>
+                        <span className="conflicts-title">{conflicts.length > 1 ? t('{n} Conflits', { n: conflicts.length }) : t('{n} Conflit', { n: conflicts.length })}</span>
                     </div>
                     <div className="conflicts-list">
                         {conflicts.map((c, i) => (
@@ -448,7 +452,7 @@ const SimulationPanel = ({
             {conflicts.length === 0 && selectedCount > 0 && (
                 <div className="simulation-valid">
                     <span className="valid-icon">OK</span>
-                    <span>Aucun conflit</span>
+                    <span>{t('Aucun conflit')}</span>
                 </div>
             )}
 
@@ -458,46 +462,48 @@ const SimulationPanel = ({
                 isOpen={!!dialogue}
                 onClose={fermer}
                 className="simulation-scenario-dialog"
-                title={dialogue?.type === 'nouveau' ? 'Nouveau scénario'
-                    : dialogue?.type === 'enregistrer' ? 'Enregistrer le scénario'
-                    : dialogue?.type === 'supprimer' ? 'Supprimer le scénario ?'
-                    : 'Modifications non enregistrées'}
+                title={dialogue?.type === 'nouveau' ? t('Nouveau scénario')
+                    : dialogue?.type === 'enregistrer' ? t('Enregistrer le scénario')
+                    : dialogue?.type === 'supprimer' ? t('Supprimer le scénario ?')
+                    : t('Modifications non enregistrées')}
             >
                 <div onKeyDown={(e) => { if (e.key === 'Escape') fermer(); }}>
                     {(dialogue?.type === 'nouveau' || dialogue?.type === 'enregistrer') && (
                         <form onSubmit={(e) => { e.preventDefault(); valider(dialogue.type === 'nouveau' ? 'creer' : 'enregistrer'); }}>
                             <label className="scenario-dialog-champ">
-                                <span>Titre</span>
+                                <span>{t('Titre')}</span>
                                 <input
                                     type="text"
                                     autoFocus
                                     value={titre}
                                     maxLength={LONGUEUR_TITRE_SCENARIO}
-                                    placeholder="ex. Escamotage bus phase 1"
+                                    placeholder={t('ex. Escamotage bus phase 1')}
                                     onChange={(e) => setTitre(e.target.value)}
                                 />
                             </label>
                             <p className="scenario-dialog-resume">
-                                {selectedCount} action{selectedCount > 1 ? 's' : ''} cochée{selectedCount > 1 ? 's' : ''} · cycle simulé {simulatedCycleLength}s
+                                {selectedCount > 1
+                                    ? t('{n} actions cochées · cycle simulé {cycle}s', { n: selectedCount, cycle: simulatedCycleLength })
+                                    : t('{n} action cochée · cycle simulé {cycle}s', { n: selectedCount, cycle: simulatedCycleLength })}
                             </p>
                             {refus && titre !== '' && <p className="scenario-dialog-refus">{refus}</p>}
                             {renomme && !refus && (
                                 <p className="scenario-dialog-aide">
-                                    Titre modifié : « Renommer » remplace « {nomActif} », « Créer une copie » le garde.
+                                    {t('Titre modifié : « Renommer » remplace « {nom} », « Créer une copie » le garde.', { nom: nomAffiche })}
                                 </p>
                             )}
                             <div className="scenario-dialog-boutons">
-                                <button type="button" className="scenario-btn" onClick={fermer}>Annuler</button>
+                                <button type="button" className="scenario-btn" onClick={fermer}>{t('Annuler')}</button>
                                 {dialogue.type === 'nouveau' && (
-                                    <button type="submit" className="scenario-btn principal" disabled={!!refus}>Créer</button>
+                                    <button type="submit" className="scenario-btn principal" disabled={!!refus}>{t('Créer')}</button>
                                 )}
                                 {dialogue.type === 'enregistrer' && renomme && (
                                     <button type="button" className="scenario-btn" disabled={!!(refus || refusCopie)}
-                                        onClick={() => valider('creer')}>Créer une copie</button>
+                                        onClick={() => valider('creer')}>{t('Créer une copie')}</button>
                                 )}
                                 {dialogue.type === 'enregistrer' && (
                                     <button type="submit" className="scenario-btn principal" disabled={!!refus}>
-                                        {renomme ? 'Renommer' : 'Enregistrer'}
+                                        {renomme ? t('Renommer') : t('Enregistrer')}
                                     </button>
                                 )}
                             </div>
@@ -505,12 +511,12 @@ const SimulationPanel = ({
                     )}
                     {dialogue?.type === 'supprimer' && (
                         <>
-                            <p className="scenario-dialog-texte">« {nomActif} » sera retiré de la liste.</p>
-                            <p className="scenario-dialog-aide">Les cases cochées restent en place.</p>
+                            <p className="scenario-dialog-texte">{t('« {nom} » sera retiré de la liste.', { nom: nomAffiche })}</p>
+                            <p className="scenario-dialog-aide">{t('Les cases cochées restent en place.')}</p>
                             <div className="scenario-dialog-boutons">
-                                <button type="button" className="scenario-btn" onClick={fermer}>Annuler</button>
+                                <button type="button" className="scenario-btn" onClick={fermer}>{t('Annuler')}</button>
                                 <button type="button" className="scenario-btn principal" autoFocus
-                                    onClick={() => { onSupprimerScenario(); fermer(); }}>Supprimer</button>
+                                    onClick={() => { onSupprimerScenario(); fermer(); }}>{t('Supprimer')}</button>
                             </div>
                         </>
                     )}
@@ -518,40 +524,46 @@ const SimulationPanel = ({
                         <>
                             <p className="scenario-dialog-texte">
                                 {verrouille
-                                    ? `Les cases de « ${nomActif} » ont été modifiées. Abandonner ces modifications pour ouvrir « ${dialogue.vers} » ?`
+                                    ? t('Les cases de « {nom} » ont été modifiées. Abandonner ces modifications pour ouvrir « {vers} » ?', { nom: nomAffiche, vers: libelleScenario(dialogue.vers) })
                                     : dialogue.vers === nomActif
-                                    ? `« ${nomActif} » a été modifié. Garder ces modifications, ou revenir à « ${nomActif} » ?`
+                                    ? t('« {nom} » a été modifié. Garder ces modifications, ou revenir à « {nom} » ?', { nom: nomAffiche })
                                     : fixe
-                                        ? `« ${nomActif} » a été modifié. Ces cases ne s'enregistrent que sous un nouveau scénario : le créer avant d'ouvrir « ${dialogue.vers} » ?`
-                                        : `« ${nomActif} » a été modifié. L'enregistrer avant d'ouvrir « ${dialogue.vers} » ?`}
+                                        ? t('« {nom} » a été modifié. Ces cases ne s\'enregistrent que sous un nouveau scénario : le créer avant d\'ouvrir « {vers} » ?', { nom: nomAffiche, vers: libelleScenario(dialogue.vers) })
+                                        : t('« {nom} » a été modifié. L\'enregistrer avant d\'ouvrir « {vers} » ?', { nom: nomAffiche, vers: libelleScenario(dialogue.vers) })}
                             </p>
                             {/* L'invite renvoie aux infobulles : inutile quand elles sont coupées. */}
-                            {tooltipsEnabled && <p className="scenario-dialog-aide">Survole les boutons pour le détail de chaque choix.</p>}
+                            {tooltipsEnabled && <p className="scenario-dialog-aide">{t('Survole les boutons pour le détail de chaque choix.')}</p>}
                             <div className="scenario-dialog-boutons">
                                 <button type="button" className="scenario-btn" onClick={fermer}
-                                    title={tip(`Ferme cette fenêtre et reste sur « ${nomActif} » avec tes modifications : rien n'est perdu, rien n'est enregistré.`)}>
-                                    Annuler
+                                    title={tip(t('Ferme cette fenêtre et reste sur « {nom} » avec tes modifications : rien n\'est perdu, rien n\'est enregistré.', { nom: nomAffiche }))}>
+                                    {t('Annuler')}
                                 </button>
                                 <button type="button" className="scenario-btn"
                                     onClick={() => { onChoisirScenario(dialogue.vers); fermer(); }}
                                     title={tip(dialogue.vers === nomActif
-                                        ? `Oublie les modifications et revient à « ${nomActif} » tel qu'il est${fixe ? '' : ' enregistré'}.`
-                                        : `Ouvre « ${dialogue.vers} » sans enregistrer : les modifications de « ${nomActif} » sont perdues${fixe ? '' : ', sa version enregistrée reste intacte'}.`)}>
-                                    Abandonner
+                                        ? (fixe
+                                            ? t('Oublie les modifications et revient à « {nom} » tel qu\'il est.', { nom: nomAffiche })
+                                            : t('Oublie les modifications et revient à « {nom} » tel qu\'il est enregistré.', { nom: nomAffiche }))
+                                        : (fixe
+                                            ? t('Ouvre « {vers} » sans enregistrer : les modifications de « {nom} » sont perdues.', { nom: nomAffiche, vers: libelleScenario(dialogue.vers) })
+                                            : t('Ouvre « {vers} » sans enregistrer : les modifications de « {nom} » sont perdues, sa version enregistrée reste intacte.', { nom: nomAffiche, vers: libelleScenario(dialogue.vers) })))}>
+                                    {t('Abandonner')}
                                 </button>
                                 {!verrouille && (fixe ? (
                                     <button type="button" className="scenario-btn principal" autoFocus
                                         onClick={() => ouvrir({ type: 'nouveau', puis: dialogue.vers === nomActif ? undefined : dialogue.vers })}
-                                        title={tip(`Enregistre ces cases sous un nouveau titre${dialogue.vers === nomActif ? '' : `, puis ouvre « ${dialogue.vers} »`}.`)}>
-                                        Créer un scénario…
+                                        title={tip(dialogue.vers === nomActif
+                                            ? t('Enregistre ces cases sous un nouveau titre.')
+                                            : t('Enregistre ces cases sous un nouveau titre, puis ouvre « {vers} ».', { vers: libelleScenario(dialogue.vers) }))}>
+                                        {t('Créer un scénario…')}
                                     </button>
                                 ) : (
                                     <button type="button" className="scenario-btn principal" autoFocus
                                         onClick={() => { onEnregistrerScenario(nomActif); if (dialogue.vers !== nomActif) onChoisirScenario(dialogue.vers); fermer(); }}
                                         title={tip(dialogue.vers === nomActif
-                                            ? `Enregistre les modifications dans « ${nomActif} ».`
-                                            : `Enregistre les modifications dans « ${nomActif} », puis ouvre « ${dialogue.vers} ».`)}>
-                                        Enregistrer
+                                            ? t('Enregistre les modifications dans « {nom} ».', { nom: nomAffiche })
+                                            : t('Enregistre les modifications dans « {nom} », puis ouvre « {vers} ».', { nom: nomAffiche, vers: libelleScenario(dialogue.vers) }))}>
+                                        {t('Enregistrer')}
                                     </button>
                                 ))}
                             </div>

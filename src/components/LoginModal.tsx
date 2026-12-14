@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import './LoginModal.css';
+import { t } from '../i18n';
 
 type AuthResult =
     | { success: true; error?: never }
@@ -44,13 +45,13 @@ const LoginModal = ({ onLogin, onCreateUser, hasUsers, isLoading }: LoginModalPr
             } else {
                 // Mode création de compte
                 if (password !== confirmPassword) {
-                    setError('Les mots de passe ne correspondent pas');
+                    setError(t('Les mots de passe ne correspondent pas'));
                     setIsSubmitting(false);
                     return;
                 }
 
                 if (password.length < 4) {
-                    setError('Le mot de passe doit contenir au moins 4 caractères');
+                    setError(t('Le mot de passe doit contenir au moins 4 caractères'));
                     setIsSubmitting(false);
                     return;
                 }
@@ -61,7 +62,7 @@ const LoginModal = ({ onLogin, onCreateUser, hasUsers, isLoading }: LoginModalPr
                 }
             }
         } catch {
-            setError('Une erreur est survenue');
+            setError(t('Une erreur est survenue'));
         }
 
         setIsSubmitting(false);
@@ -71,7 +72,7 @@ const LoginModal = ({ onLogin, onCreateUser, hasUsers, isLoading }: LoginModalPr
         return (
             <div className="login-overlay">
                 <div className="login-modal">
-                    <div className="login-loading">Chargement...</div>
+                    <div className="login-loading">{t('Chargement...')}</div>
                 </div>
             </div>
         );
@@ -83,19 +84,19 @@ const LoginModal = ({ onLogin, onCreateUser, hasUsers, isLoading }: LoginModalPr
                 <div className="login-header">
                     <h2>TraCflux</h2>
                     <p className="login-subtitle">
-                        {mode === 'login' ? 'Connexion' : 'Création du compte administrateur'}
+                        {mode === 'login' ? t('Connexion') : t('Création du compte administrateur')}
                     </p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="login-form">
                     <div className="login-field">
-                        <label htmlFor="username">Nom d'utilisateur</label>
+                        <label htmlFor="username">{t("Nom d'utilisateur")}</label>
                         <input
                             id="username"
                             type="text"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-                            placeholder="Entrez votre nom d'utilisateur"
+                            placeholder={t("Entrez votre nom d'utilisateur")}
                             autoComplete="username"
                             autoFocus
                             required
@@ -103,13 +104,13 @@ const LoginModal = ({ onLogin, onCreateUser, hasUsers, isLoading }: LoginModalPr
                     </div>
 
                     <div className="login-field">
-                        <label htmlFor="password">Mot de passe</label>
+                        <label htmlFor="password">{t('Mot de passe')}</label>
                         <input
                             id="password"
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Entrez votre mot de passe"
+                            placeholder={t('Entrez votre mot de passe')}
                             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                             required
                         />
@@ -117,13 +118,13 @@ const LoginModal = ({ onLogin, onCreateUser, hasUsers, isLoading }: LoginModalPr
 
                     {mode === 'register' && (
                         <div className="login-field">
-                            <label htmlFor="confirmPassword">Confirmer le mot de passe</label>
+                            <label htmlFor="confirmPassword">{t('Confirmer le mot de passe')}</label>
                             <input
                                 id="confirmPassword"
                                 type="password"
                                 value={confirmPassword}
                                 onChange={(e) => setConfirmPassword(e.target.value)}
-                                placeholder="Confirmez votre mot de passe"
+                                placeholder={t('Confirmez votre mot de passe')}
                                 autoComplete="new-password"
                                 required
                             />
@@ -137,13 +138,13 @@ const LoginModal = ({ onLogin, onCreateUser, hasUsers, isLoading }: LoginModalPr
                         className="login-button"
                         disabled={isSubmitting}
                     >
-                        {isSubmitting ? 'Veuillez patienter...' : (mode === 'login' ? 'Se connecter' : 'Créer le compte')}
+                        {isSubmitting ? t('Veuillez patienter...') : (mode === 'login' ? t('Se connecter') : t('Créer le compte'))}
                     </button>
                 </form>
 
                 {mode === 'register' && (
                     <p className="login-info">
-                        Ce compte sera l'administrateur principal de l'application.
+                        {t("Ce compte sera l'administrateur principal de l'application.")}
                     </p>
                 )}
             </div>

@@ -1,4 +1,5 @@
 import { APP_NAME, APP_VERSION, APP_DESCRIPTION } from '../../version';
+import { selon, t } from '../../i18n';
 
 interface GreenWaveAboutModalProps {
     onClose: () => void;
@@ -20,23 +21,23 @@ const GreenWaveAboutModal = ({ onClose, showCredits = false }: GreenWaveAboutMod
                     {APP_NAME}
                 </div>
                 <div style={{ fontSize: '1.1em', color: '#aaa', marginBottom: '4px' }}>
-                    Version {APP_VERSION}
+                    {t('Version {version}', { version: APP_VERSION })}
                 </div>
                 <div style={{ fontSize: '0.9em', color: '#888', marginBottom: '20px', maxWidth: '420px', margin: '0 auto 20px' }}>
                     {APP_DESCRIPTION}
                 </div>
                 <div style={{ fontSize: '0.95em', marginBottom: '16px' }}>
-                    <div>Module <strong>Onde verte</strong></div>
-                    <div style={{ marginTop: '4px', color: '#aaa' }}>Conception d'ondes vertes bidirectionnelles modérantes</div>
+                    <div>{selon(<>Module <strong>Onde verte</strong></>, <><strong>Green wave</strong> module</>)}</div>
+                    <div style={{ marginTop: '4px', color: '#aaa' }}>{t("Conception d'ondes vertes bidirectionnelles modérantes")}</div>
                 </div>
                 {showCredits && (
                     <>
                         <hr style={{ border: 'none', borderTop: '1px solid #444', margin: '16px 0' }} />
                         <div style={{ fontSize: '0.85em', color: '#888', lineHeight: '1.6' }}>
-                            <div>Développée avec <strong>React</strong> + <strong>Vite</strong></div>
+                            <div>{selon(<>Développée avec <strong>React</strong> + <strong>Vite</strong></>, <>Built with <strong>React</strong> + <strong>Vite</strong></>)}</div>
                             <div style={{ marginTop: '8px' }}>© 2026 Thierry Colmon</div>
                             <div style={{ marginTop: '12px' }}>
-                                Licence{' '}
+                                {t('Licence')}{' '}
                                 <a
                                     href="https://www.gnu.org/licenses/agpl-3.0.html"
                                     target="_blank"
@@ -47,7 +48,7 @@ const GreenWaveAboutModal = ({ onClose, showCredits = false }: GreenWaveAboutMod
                                 </a>
                             </div>
                             <div style={{ marginTop: '4px' }}>
-                                Code source :{' '}
+                                {t('Code source :')}{' '}
                                 <a
                                     href="https://github.com/ThierryClm/TraCflux"
                                     target="_blank"
@@ -65,7 +66,7 @@ const GreenWaveAboutModal = ({ onClose, showCredits = false }: GreenWaveAboutMod
                     onClick={onClose}
                     style={{ marginTop: showCredits ? '20px' : '12px' }}
                 >
-                    Fermer
+                    {t('Fermer')}
                 </button>
             </div>
         </div>

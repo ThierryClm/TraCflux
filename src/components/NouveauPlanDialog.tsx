@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Modal from './Modal';
+import { selon, t } from '../i18n';
 
 export interface NouveauPlanDialogProps {
     isOpen: boolean;
@@ -36,44 +37,55 @@ const NouveauPlanDialog = ({
     }
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} nonModale tooltipsEnabled={tooltipsEnabled} className="nouveau-plan" title={`Nouveau plan de feu — ${planName}`}>
+        <Modal isOpen={isOpen} onClose={onClose} nonModale tooltipsEnabled={tooltipsEnabled} className="nouveau-plan" title={t('Nouveau plan de feu — {plan}', { plan: planName })}>
             <p style={{ marginTop: 0 }}>
-                Le plan <b>{planName}</b> est créé, avec les mêmes groupes et la même matrice : les verts (Déb, Fin),
-                les DA, les conditions et les variables micro sont vides.
+                {selon(
+                    <>Le plan <b>{planName}</b> est créé, avec les mêmes groupes et la même matrice : les verts (Déb, Fin),
+                    les DA, les conditions et les variables micro sont vides.</>,
+                    <>Plan <b>{planName}</b> has been created with the same signal groups and the same matrix: the greens (Start, End),
+                    approach times, conditions and micro variables are empty.</>
+                )}
             </p>
             {jeuxAvecDonnees.length > 0 ? (
                 <>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        Jeu de trafic de ce plan :
-                        <select value={jeu} onChange={e => setJeu(e.target.value)} aria-label="Jeu de trafic du nouveau plan">
+                        {t('Jeu de trafic de ce plan :')}
+                        <select value={jeu} onChange={e => setJeu(e.target.value)} aria-label={t('Jeu de trafic du nouveau plan')}>
                             {jeuxAvecDonnees.map(n => <option key={n} value={n}>{n}</option>)}
                         </select>
                     </label>
                     <p className="sc-note" style={{ fontSize: '0.85em', opacity: 0.8 }}>
                         {associe === jeu
-                            ? <>Jeu <b>{jeu}</b> associé au plan. Étape suivante : la suggestion de durée du cycle.</>
-                            : 'Étape suivante : la suggestion de durée du cycle, à partir de ce trafic et des groupes déterminants de chaque phase.'}
+                            ? selon(
+                                <>Jeu <b>{jeu}</b> associé au plan. Étape suivante : la suggestion de durée du cycle.</>,
+                                <>Dataset <b>{jeu}</b> linked to the plan. Next step: the cycle time suggestion.</>
+                            )
+                            : t('Étape suivante : la suggestion de durée du cycle, à partir de ce trafic et des groupes déterminants de chaque phase.')}
                     </p>
                     <div className="modal-actions">
-                        <button className="modal-btn modal-btn-secondary" onClick={onClose}>Fermer</button>
+                        <button className="modal-btn modal-btn-secondary" onClick={onClose}>{t('Fermer')}</button>
                         <button className="modal-btn modal-btn-secondary" disabled={associe === jeu}
                             onClick={() => { onAssocier(jeu); setAssocie(jeu); }}>
-                            Associer ce jeu
+                            {t('Associer ce jeu')}
                         </button>
                         <button className="modal-btn modal-btn-primary" onClick={() => { if (associe !== jeu) onAssocier(jeu); onClose(); onSuggererCycle(); }}>
-                            {associe === jeu ? 'Suggérer le cycle…' : 'Associer et suggérer le cycle…'}
+                            {associe === jeu ? t('Suggérer le cycle…') : t('Associer et suggérer le cycle…')}
                         </button>
                     </div>
                 </>
             ) : (
                 <>
                     <p>
-                        Aucune donnée de trafic n'est encore saisie. Renseignez les débits dans l'onglet <b>Trafic</b> :
-                        l'« Assistant conception » (menu Diagramme) s'en servira.
+                        {selon(
+                            <>Aucune donnée de trafic n'est encore saisie. Renseignez les débits dans l'onglet <b>Trafic</b> :
+                            l'« Assistant conception » (menu Diagramme) s'en servira.</>,
+                            <>No traffic data has been entered yet. Enter the flows in the <b>Traffic</b> tab:
+                            the “Design assistant” (Diagram menu) will use them.</>
+                        )}
                     </p>
                     <div className="modal-actions">
-                        <button className="modal-btn modal-btn-secondary" onClick={onClose}>Plus tard</button>
-                        <button className="modal-btn modal-btn-primary" onClick={() => { onClose(); onOuvrirTrafic(); }}>Ouvrir l'onglet Trafic</button>
+                        <button className="modal-btn modal-btn-secondary" onClick={onClose}>{t('Plus tard')}</button>
+                        <button className="modal-btn modal-btn-primary" onClick={() => { onClose(); onOuvrirTrafic(); }}>{t("Ouvrir l'onglet Trafic")}</button>
                     </div>
                 </>
             )}

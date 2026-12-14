@@ -38,6 +38,8 @@ export default defineConfig({
         // Les parcours n'ont pas besoin du mode hors ligne : sans service
         // worker, chaque test part d'une page servie par le réseau.
         serviceWorkers: 'block',
+        // Les parcours lisent les textes d'origine : interface en français.
+        locale: 'fr-FR',
     },
     projects: [
         { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 900 } } },

@@ -17,6 +17,7 @@ import type { TypeImpression } from './useDialogState';
 import { APP_NAME, APP_VERSION } from '../version';
 import { copieAvecAncetres, documentImpression, ouvrirOngletImpression } from '../utils/ongletImpression';
 import { toast } from '../utils/toast';
+import { t } from '../i18n';
 
 interface EntreesMiseEnPage {
     actionColWidths: Partial<LargeursColonnes> | undefined;
@@ -316,7 +317,7 @@ export const useImpressionDossier = ({ dossierPortrait, setDossierDialog, setPri
         setDossierDialog(false);
         setPrintType('dossier');
         setPrintPreviewModal(true);
-        toast.info('Dans la boîte d\'impression, sélectionnez « Enregistrer au format PDF »');
+        toast.info(t('Dans la boîte d\'impression, sélectionnez « Enregistrer au format PDF »'));
         setTimeout(() => {
             imprimerApercu('dossier');
             setPrintPreviewModal(false);

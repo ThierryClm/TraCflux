@@ -1,0 +1,31 @@
+.language-switch {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 6px;
+}
+
+.language-switch-btn {
+    background: transparent;
+    color: inherit;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 1px 5px;
+    line-height: 1.4;
+    cursor: pointer;
+    opacity: 0.65;
+}
+
+.language-switch-btn:hover {
+    opacity: 1;
+    border-color: currentColor;
+}
+
+.language-switch-btn.active {
+    opacity: 1;
+    border-color: currentColor;
+}

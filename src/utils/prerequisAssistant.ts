@@ -1,4 +1,5 @@
 import type { Groupe, Matrice } from '../types/projet';
+import { t } from '../i18n';
 
 const TYPES = new Set(['V', 'VL', 'B', 'TC', 'P', 'Piéton', 'CY', 'Cycliste', 'FL', 'PP']);
 const SANS_JAUNE_TRICOLORE = new Set(['P', 'Piéton', 'CY', 'Cycliste', 'FL', 'PP']);
@@ -20,16 +21,11 @@ export function evaluerPrerequisAssistant(groupes: Groupe[], matrice: Matrice) {
         && matrice.some((ligne, i) => ligne.some((valeur, j) => i !== j
             && valeur !== '' && String(valeur).trim() !== '' && Number.isFinite(Number(valeur)) && Number(valeur) > 0));
     const raisons: string[] = [];
-    if (!matriceRenseignee) raisons.push('Renseignez les temps interverts de la matrice (hors diagonale).');
+    if (!matriceRenseignee) raisons.push(t('Renseignez les temps interverts de la matrice (hors diagonale).'));
     if (!groupes.length || renseignes < requis) raisons.push(
-        `Complétez au moins 80 % des groupes du formulaire : ${renseignes}/${groupes.length} renseignés, ${requis} requis. `
-        + 'Chaque groupe doit avoir un type, un mini positif et un jaune (ou dégagement) renseigné ; le nom peut rester celui d’origine.');
+        t('Complétez au moins 80 % des groupes du formulaire : {renseignes}/{total} renseignés, {requis} requis. Chaque groupe doit avoir un type, un mini positif et un jaune (ou dégagement) renseigné ; le nom peut rester celui d’origine.',
+            { renseignes, total: groupes.length, requis }));
     return { pret: raisons.length === 0, renseignes, requis, matriceRenseignee, message: raisons.join('\n') };
 }
 
-export const INFOBULLE_ASSISTANT = 'Assistant de conception pour les carrefours simples : à partir des trafics, du formulaire et de la matrice, '
-    + 'aide à choisir les groupes déterminants et le phasage, calcule le cycle de Webster et répartit les verts. '
-    + 'Propose le placement des groupes associés, des adaptatifs verticaux, des fermetures anticipées et des points de repos bus.\n\n'
-    + 'Limites : les résultats dépendent des données saisies et doivent être vérifiés et adaptés par un concepteur compétent. '
-    + 'Les carrefours complexes, les bi-carrefours et les stratégies particulières de priorité ou de coordination demandent une étude spécifique. '
-    + 'L’assistant ne remplace ni l’expertise du traficien ni la vérification des contraintes de sécurité et de la réglementation.';
+export const INFOBULLE_ASSISTANT = t('Assistant de conception pour les carrefours simples : à partir des trafics, du formulaire et de la matrice, aide à choisir les groupes déterminants et le phasage, calcule le cycle de Webster et répartit les verts. Propose le placement des groupes associés, des adaptatifs verticaux, des fermetures anticipées et des points de repos bus.\n\nLimites : les résultats dépendent des données saisies et doivent être vérifiés et adaptés par un concepteur compétent. Les carrefours complexes, les bi-carrefours et les stratégies particulières de priorité ou de coordination demandent une étude spécifique. L’assistant ne remplace ni l’expertise du traficien ni la vérification des contraintes de sécurité et de la réglementation.');

@@ -7,6 +7,7 @@ import type {
     PlanDeFeu,
     Projet
 } from '../types/projet';
+import { t } from '../i18n';
 /**
  * Pure helpers for Plan de Feu (PF) management.
  * No React, no side effects — safe to unit test.
@@ -410,10 +411,10 @@ export const mergePfFromProject = (
 ): MergePfResult => {
     const warnings: string[] = [];
     if (!current || !Array.isArray(current.pfTabs)) {
-        return { error: 'Projet courant invalide.' };
+        return { error: t('Projet courant invalide.') };
     }
     if (!imported || !Array.isArray(imported.pfTabs) || imported.pfTabs.length === 0) {
-        return { error: 'Le fichier importé ne contient aucun plan de feux.' };
+        return { error: t('Le fichier importé ne contient aucun plan de feux.') };
     }
 
     // Compatibilité des groupes : mêmes ids (nombre + numérotation).
@@ -422,8 +423,8 @@ export const mergePfFromProject = (
     const sameGroups = curIds.length === impIds.length && curIds.every((id, i) => id === impIds[i]);
     if (!sameGroups) {
         return {
-            error: `Groupes de feux incompatibles : ${curIds.length} dans le projet courant, ${impIds.length} dans le fichier importé. `
-                + 'L\'import de plans de feux n\'est possible qu\'entre deux versions d\'un même carrefour (mêmes groupes).'
+            error: t("Groupes de feux incompatibles : {courant} dans le projet courant, {importe} dans le fichier importé. L'import de plans de feux n'est possible qu'entre deux versions d'un même carrefour (mêmes groupes).",
+                { courant: curIds.length, importe: impIds.length })
         };
     }
 
@@ -431,11 +432,11 @@ export const mergePfFromProject = (
     const existing = current.pfTabs;
     const room = MAX_PF - existing.length;
     if (room <= 0) {
-        return { error: `Limite de ${MAX_PF} plans de feux déjà atteinte : supprimez-en avant d'importer.` };
+        return { error: t("Limite de {n} plans de feux déjà atteinte : supprimez-en avant d'importer.", { n: MAX_PF }) };
     }
     let toImport = imported.pfTabs;
     if (toImport.length > room) {
-        warnings.push(`${toImport.length} plans de feux dans le fichier, mais seuls ${room} peuvent être ajoutés (limite ${MAX_PF}) : les ${toImport.length - room} derniers sont ignorés.`);
+        warnings.push(t('{total} plans de feux dans le fichier, mais seuls {place} peuvent être ajoutés (limite {max}) : les {ignores} derniers sont ignorés.', { total: toImport.length, place: room, max: MAX_PF, ignores: toImport.length - room }));
         toImport = toImport.slice(0, room);
     }
 

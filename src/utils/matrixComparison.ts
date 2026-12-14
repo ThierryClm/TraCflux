@@ -3,6 +3,7 @@
 // Extrait d'IntergreenMatrix.jsx pour permettre les tests unitaires.
 
 import type { CaseMatrice, Groupe, Matrice, PlanDeFeu } from '../types/projet';
+import { t } from '../i18n';
 
 /**
  * Plan de feu de référence des couleurs de la matrice : le premier onglet.
@@ -120,8 +121,9 @@ export function buildCellTooltipLines({
             const toLabel = cur === 0 ? '—' : cur + ' s';
             const delta = Math.abs(cur - ref);
             lines.push(
-                (cur > ref ? 'Augmentée' : 'Réduite') +
-                ` de ${delta} s vs PF de base (${refName}) : ${fromLabel} → ${toLabel}`
+                cur > ref
+                    ? t('Augmentée de {delta} s vs PF de base ({ref}) : {avant} → {apres}', { delta, ref: refName, avant: fromLabel, apres: toLabel })
+                    : t('Réduite de {delta} s vs PF de base ({ref}) : {avant} → {apres}', { delta, ref: refName, avant: fromLabel, apres: toLabel })
             );
         }
     }
@@ -130,10 +132,10 @@ export function buildCellTooltipLines({
         const fromName = `GF${groups[fromIdx]?.id ?? fromIdx + 1}`;
         const toName   = `GF${groups[toIdx]?.id   ?? toIdx + 1}`;
         if (hasOverlap(fromIdx, toIdx)) {
-            lines.push(`Conflit : les verts de ${fromName} et ${toName} se recouvrent.`);
+            lines.push(t('Conflit : les verts de {de} et {vers} se recouvrent.', { de: fromName, vers: toName }));
         } else {
             const actual = computeActualDelay(fromIdx, toIdx);
-            lines.push(`Conflit : intervert demandé ${val} s > délai réel ${actual} s entre fin vert ${fromName} et début vert ${toName}.`);
+            lines.push(t('Conflit : intervert demandé {demande} s > délai réel {reel} s entre fin vert {de} et début vert {vers}.', { demande: val, reel: actual, de: fromName, vers: toName }));
         }
     }
 

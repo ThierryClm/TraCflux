@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import usePopupWindow from './usePopupWindow';
+import { t } from '../i18n';
 
 /** Gère l'état et la fenêtre popup de la matrice flottante. */
 const useFloatingMatrix = (groupCount: number, activePFName = '', verrouillee = false) => {
@@ -12,7 +13,7 @@ const useFloatingMatrix = (groupCount: number, activePFName = '', verrouillee = 
     }, [showFloatingMatrix]);
 
     const pf = activePFName.trim();
-    const popupTitle = pf ? `Matrice intervert — ${pf}` : 'Matrice intervert';
+    const popupTitle = pf ? t('Matrice intervert — {pf}', { pf }) : t('Matrice intervert');
 
     const matrixPopup = usePopupWindow({
         geometryKey: 'matrix',

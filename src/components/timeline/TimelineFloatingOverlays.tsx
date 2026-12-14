@@ -2,6 +2,8 @@ import React, { type CSSProperties } from 'react';
 import type { ActionMicro } from '../../types/projet';
 import { tokenizeMicroText } from '../../utils/microVariables';
 import type { TimelineActionTooltip, TimelineDragState } from './timelineTypes';
+import { t } from '../../i18n';
+import { libelleAction } from '../../utils/groupesAction';
 
 interface FloatingPosition {
     mouseX: number;
@@ -36,7 +38,7 @@ const FloatingValue = ({ dragState, value }: FloatingValueProps) => (
 
 const joinFrench = (items: string[]) => items.length <= 1
     ? (items[0] || '')
-    : `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}`;
+    : t('{debut} et {fin}', { debut: items.slice(0, -1).join(', '), fin: items[items.length - 1] });
 
 /** Secondes d'une action telle que dessinée en simulation ; null : celles saisies. */
 type SecondesAffichees = (action: ActionMicro) => { deb: number; fin: number } | null;
@@ -83,10 +85,10 @@ const ActionTooltip = ({ actionData, actionTooltip, microVariableNames, secondes
             zIndex: 9999,
             maxWidth: '350px'
         }}>
-            <div className="action-hover-tooltip-name">{action.action}</div>
-            <div className="action-hover-tooltip-seconds">{isPointInTime ? `seconde ${deb}` : `seconde ${deb} à ${fin}`}</div>
+            <div className="action-hover-tooltip-name">{libelleAction(action.action)}</div>
+            <div className="action-hover-tooltip-seconds">{isPointInTime ? t('seconde {deb}', { deb }) : t('seconde {deb} à {fin}', { deb, fin })}</div>
             {glissementGroups.length > 0 && (
-                <div className="action-hover-tooltip-seconds">glissement sur {joinFrench(glissementGroups)}</div>
+                <div className="action-hover-tooltip-seconds">{t('glissement sur {groupes}', { groupes: joinFrench(glissementGroups) })}</div>
             )}
             {hasMicro && (
                 <div className="action-hover-tooltip-micro">

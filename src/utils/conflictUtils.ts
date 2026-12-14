@@ -2,6 +2,7 @@
  * Vérifie si deux intervalles temporels se chevauchent dans un cycle.
  */
 import type { ActionMicro, Groupe, Matrice } from '../types/projet';
+import { t } from '../i18n';
 
 export interface TrafficConflict {
     from: number;
@@ -123,14 +124,14 @@ export function computeConflicts(
                         c.from === gFrom.id && c.to === gTo.id && c.type === 'intergreen'
                     );
                     if (!existingConflict) {
-                        list.push({ from: gFrom.id, to: gTo.id, type: 'overlap', message: 'Chevauchement des phases vertes' });
+                        list.push({ from: gFrom.id, to: gTo.id, type: 'overlap', message: t('Chevauchement des phases vertes') });
                     }
                 }
             }
 
             secondeLucarnes.forEach(sl => {
                 if (sl.gf === gFrom.id && rangesOverlap(sl.deb, sl.fin, startB, endB, cycleLength)) {
-                    list.push({ from: gFrom.id, to: gTo.id, type: 'sl-overlap', message: 'Seconde lucarne chevauche vert' });
+                    list.push({ from: gFrom.id, to: gTo.id, type: 'sl-overlap', message: t('Seconde lucarne chevauche vert') });
                 }
             });
         }
@@ -208,10 +209,10 @@ export function validateGroupTiming(group: Groupe, cycleLength: number): TimingE
     const { green, orange } = durations;
 
     if (green < minGreen) {
-        errors.push({ type: 'minGreen', message: `Vert (${green}s) < minimum (${minGreen}s)` });
+        errors.push({ type: 'minGreen', message: t('Vert ({vert}s) < minimum ({mini}s)', { vert: green, mini: minGreen }) });
     }
     if (offset + green + orange > cycleLength) {
-        errors.push({ type: 'overflow', message: `offset+vert+orange (${offset + green + orange}s) dépasse le cycle (${cycleLength}s)` });
+        errors.push({ type: 'overflow', message: t('offset+vert+orange ({total}s) dépasse le cycle ({cycle}s)', { total: offset + green + orange, cycle: cycleLength }) });
     }
     return errors;
 }

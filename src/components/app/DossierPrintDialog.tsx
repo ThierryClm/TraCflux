@@ -8,6 +8,7 @@ import type { ActionMicro, Groupe, Matrice, PlanDeFeu } from '../../types/projet
 import { commentairesDuPlan, imprimerCommentaires, imprimerRemarques, remarquesRenseignees } from '../../utils/commentairesPlan';
 import { imageRenseignee, phasageRenseigne, traficRenseigne, variablesRenseignees } from '../../utils/disponibiliteDossier';
 import type { DonneesTrafic } from '../../utils/comparaisonCapacite';
+import { t } from '../../i18n';
 
 type DossierSections = Record<string, boolean>;
 
@@ -96,7 +97,8 @@ function DossierPrintDialog({
         const plan = planImprime(pf, contexteScenarios);
         const c = calculerScenario(sc, plan, contexteScenarios.conflictMatrix);
         const ecart = c.cycleSimule - plan.cycleLength;
-        return `${c.actions.length} action${c.actions.length > 1 ? 's' : ''} · ${c.cycleSimule} s${ecart ? ` (${ecart > 0 ? '+' : '−'}${Math.abs(ecart)} s)` : ''}`;
+        const actions = c.actions.length > 1 ? t('{n} actions', { n: c.actions.length }) : t('{n} action', { n: c.actions.length });
+        return `${actions} · ${c.cycleSimule} s${ecart ? ` (${ecart > 0 ? '+' : '−'}${Math.abs(ecart)} s)` : ''}`;
     };
     const handleDossierExportPDF = onExportPdf;
     const handleDossierConfirm = onPrint;
@@ -108,62 +110,62 @@ function DossierPrintDialog({
                 <div className="modal-overlay modal-menu-overlay" onClick={() => setDossierDialog(false)}>
                     <div className="modal-content dossier-dialog" onClick={e => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h3>Imprimer le dossier</h3>
-                            <button className="modal-close" onClick={() => setDossierDialog(false)} aria-label="Fermer la fenêtre">&times;</button>
+                            <h3>{t('Imprimer le dossier')}</h3>
+                            <button className="modal-close" onClick={() => setDossierDialog(false)} aria-label={t('Fermer la fenêtre')}>&times;</button>
                         </div>
                         <div className="dossier-dialog-body">
                             {/* Orientation de la feuille. Le paysage reste par défaut : c'est
                                 lui qui donne au diagramme la largeur d'un cycle long. */}
                             <div className="dossier-orientation">
-                                <span className="dossier-orientation-titre">Format</span>
+                                <span className="dossier-orientation-titre">{t('Format')}</span>
                                 <div className="dossier-orientation-choix">
                                     <button
                                         type="button"
                                         className={!dossierPortrait ? 'actif' : ''}
                                         onClick={() => setDossierPortrait(false)}
-                                        title={tip("A4 paysage : 277 mm utiles, la largeur qu'exige un diagramme de cycle long.")}
-                                    >Paysage</button>
+                                        title={tip(t('A4 paysage : 277 mm utiles, la largeur qu\'exige un diagramme de cycle long.'))}
+                                    >{t('Paysage')}</button>
                                     <button
                                         type="button"
                                         className={dossierPortrait ? 'actif' : ''}
                                         onClick={() => setDossierPortrait(true)}
-                                        title={tip("A4 portrait : 190 mm utiles seulement, mais 280 mm de hauteur pour les tableaux.")}
-                                    >Portrait</button>
+                                        title={tip(t('A4 portrait : 190 mm utiles seulement, mais 280 mm de hauteur pour les tableaux.'))}
+                                    >{t('Portrait')}</button>
                                 </div>
                             </div>
                             <label className={imageRenseignee(intersectionImage) ? '' : 'dossier-option-indisponible'}
-                                title={imageRenseignee(intersectionImage) ? undefined : tip("Aucune image du carrefour n'est chargée.")}>
+                                title={imageRenseignee(intersectionImage) ? undefined : tip(t('Aucune image du carrefour n\'est chargée.'))}>
                                 <input type="checkbox" disabled={!imageRenseignee(intersectionImage)}
                                     checked={imageRenseignee(intersectionImage) && (dossierSections.image || false)}
                                     onChange={e => setDossierSections(s => ({...s, image: e.target.checked}))} />
-                                Image du carrefour
+                                {t('Image du carrefour')}
                             </label>
                             {imageRenseignee(intersectionImage) && dossierSections.image && intersectionArrows.length > 0 && (
                             <label className="dossier-checkbox-indent">
                                 <input type="checkbox" checked={dossierSections.gfNumbers || false}
                                     onChange={e => setDossierSections(s => ({...s, gfNumbers: e.target.checked}))} />
-                                Numéro des groupes de feu
+                                {t('Numéro des groupes de feu')}
                             </label>
                             )}
                             <label>
                                 <input type="checkbox" checked={dossierSections.formulaire || false}
                                     onChange={e => setDossierSections(s => ({...s, formulaire: e.target.checked}))} />
-                                Formulaire
+                                {t('Formulaire')}
                             </label>
                             <label>
                                 <input type="checkbox" checked={dossierSections.securiteMatrix || false}
                                     onChange={e => setDossierSections(s => ({...s, securiteMatrix: e.target.checked}))} />
-                                Matrice de sécurité
+                                {t('Matrice de sécurité')}
                             </label>
                             <label>
                                 <input type="checkbox" checked={dossierSections.matrice || false}
                                     onChange={e => setDossierSections(s => ({...s, matrice: e.target.checked}))} />
-                                Matrice des temps intervers
+                                {t('Matrice des temps intervers')}
                             </label>
                             <label>
                                 <input type="checkbox" checked={dossierSections.legende || false}
                                     onChange={e => setDossierSections(s => ({...s, legende: e.target.checked}))} />
-                                Légende
+                                {t('Légende')}
                             </label>
                             {pfTabs.map(pf => {
                                 const isValidated = pf.color === PF_VALIDE;
@@ -192,7 +194,7 @@ function DossierPrintDialog({
                                                     [`reserveCapacite_${pf.id}`]: checked,
                                                 }));
                                             }} />
-                                        Diagramme {pf.name}
+                                        {t('Diagramme {nom}', { nom: pf.name })}
                                     </label>
                                     {pfChecked && (
                                     <div className="dossier-pf-suboptions">
@@ -202,14 +204,14 @@ function DossierPrintDialog({
                                         <label>
                                             <input type="checkbox" checked={imprimerCommentaires(dossierSections, pf.id)}
                                                 onChange={e => { const v = e.target.checked; setDossierSections(s => ({ ...s, [`commentaires_${pf.id}`]: v })); }} />
-                                            Commentaires
+                                            {t('Commentaires')}
                                         </label>
                                         )}
                                         {remarquesRenseignees(pf) && (
                                         <label>
                                             <input type="checkbox" checked={imprimerRemarques(dossierSections, pf.id)}
                                                 onChange={e => { const v = e.target.checked; setDossierSections(s => ({ ...s, [`remarques_${pf.id}`]: v })); }} />
-                                            Remarques
+                                            {t('Remarques')}
                                         </label>
                                         )}
                                         <label>
@@ -218,45 +220,45 @@ function DossierPrintDialog({
                                                     if (v) return {...s, [`conditionsMicro_${pf.id}`]: true};
                                                     const u = {...s}; pfTabs.forEach(p => { if (s[`diagram_${p.id}`]) u[`conditionsMicro_${p.id}`] = false; }); return u;
                                                 }); }} />
-                                            Conditions de micro-régulation
+                                            {t('Conditions de micro-régulation')}
                                         </label>
                                         <label className={variablesOk ? '' : 'dossier-option-indisponible'}
-                                            title={variablesOk ? undefined : tip("Aucune variable micro n'est saisie pour ce plan de feu.")}>
+                                            title={variablesOk ? undefined : tip(t('Aucune variable micro n\'est saisie pour ce plan de feu.'))}>
                                             <input type="checkbox" disabled={!variablesOk} checked={variablesOk && (dossierSections[`variablesMicro_${pf.id}`] || false)}
                                                 onChange={e => { const v = e.target.checked; setDossierSections(s => {
                                                     if (v) return {...s, [`variablesMicro_${pf.id}`]: true};
                                                     const u = {...s}; pfTabs.forEach(p => { if (s[`diagram_${p.id}`]) u[`variablesMicro_${p.id}`] = false; }); return u;
                                                 }); }} />
-                                            Variables micro
+                                            {t('Variables micro')}
                                         </label>
                                         {(
                                         <label className={phasageOk ? '' : 'dossier-option-indisponible'}
-                                            title={phasageOk ? undefined : tip("Le phasage bulle de ce plan de feu n'est pas renseigné (instants à 0, ou pas d'image avec flèches).")}>
+                                            title={phasageOk ? undefined : tip(t('Le phasage bulle de ce plan de feu n\'est pas renseigné (instants à 0, ou pas d\'image avec flèches).'))}>
                                             <input type="checkbox" disabled={!phasageOk} checked={phasageOk && (dossierSections[`phasageBulle_${pf.id}`] || false)}
                                                 onChange={e => { const v = e.target.checked; setDossierSections(s => {
                                                     if (v) return {...s, [`phasageBulle_${pf.id}`]: true};
                                                     const u = {...s}; pfTabs.forEach(p => { if (s[`diagram_${p.id}`]) u[`phasageBulle_${p.id}`] = false; }); return u;
                                                 }); }} />
-                                            Phasage bulle
+                                            {t('Phasage bulle')}
                                         </label>
                                         )}
                                         <label className={traficOk ? '' : 'dossier-option-indisponible'}
-                                            title={traficOk ? undefined : tip("Le jeu de trafic de ce plan de feu est vide.")}>
+                                            title={traficOk ? undefined : tip(t('Le jeu de trafic de ce plan de feu est vide.'))}>
                                             <input type="checkbox" disabled={!traficOk} checked={traficOk && (dossierSections[`traficCapacite_${pf.id}`] || false)}
                                                 onChange={e => { const v = e.target.checked; setDossierSections(s => {
                                                     if (v) return {...s, [`traficCapacite_${pf.id}`]: true};
                                                     const u = {...s}; pfTabs.forEach(p => { if (s[`diagram_${p.id}`]) u[`traficCapacite_${p.id}`] = false; }); return u;
                                                 }); }} />
-                                            Données de trafic et calcul de capacité
+                                            {t('Données de trafic et calcul de capacité')}
                                         </label>
                                         <label className={traficOk ? '' : 'dossier-option-indisponible'}
-                                            title={traficOk ? undefined : tip("Le jeu de trafic de ce plan de feu est vide.")}>
+                                            title={traficOk ? undefined : tip(t('Le jeu de trafic de ce plan de feu est vide.'))}>
                                             <input type="checkbox" disabled={!traficOk} checked={traficOk && (dossierSections[`reserveCapacite_${pf.id}`] || false)}
                                                 onChange={e => { const v = e.target.checked; setDossierSections(s => {
                                                     if (v) return {...s, [`reserveCapacite_${pf.id}`]: true};
                                                     const u = {...s}; pfTabs.forEach(p => { if (s[`diagram_${p.id}`]) u[`reserveCapacite_${p.id}`] = false; }); return u;
                                                 }); }} />
-                                            Réserve de capacité
+                                            {t('Réserve de capacité')}
                                         </label>
                                     </div>
                                     )}
@@ -272,12 +274,12 @@ function DossierPrintDialog({
                                 <label
                                     className={plansAvecScenarios.length ? '' : 'dossier-option-indisponible'}
                                     title={tip(plansAvecScenarios.length
-                                        ? "Coche ou décoche tous les scénarios. Chacun s'imprime à la suite de son plan de feu, recalculé d'après sa version enregistrée."
-                                        : "Enregistre des scénarios dans l'onglet Simulation pour pouvoir les imprimer.")}
+                                        ? t('Coche ou décoche tous les scénarios. Chacun s\'imprime à la suite de son plan de feu, recalculé d\'après sa version enregistrée.')
+                                        : t('Enregistre des scénarios dans l\'onglet Simulation pour pouvoir les imprimer.'))}
                                 >
                                     <input type="checkbox" checked={coches.size > 0} disabled={!plansAvecScenarios.length}
                                         onChange={e => ecrireCoches(e.target.checked ? new Set(toutesLesCles) : new Set())} />
-                                    Scénarios
+                                    {t('Scénarios')}
                                 </label>
                                 {plansAvecScenarios.length > 0 && (
                                 <div className="dossier-pf-suboptions">
@@ -299,11 +301,11 @@ function DossierPrintDialog({
                                     ))}
                                     {plansSansScenario.length > 0 && (
                                         <div className="dossier-scenarios-aucun">
-                                            {plansSansScenario.map(pf => pf.name).join(', ')} : aucun scénario enregistré
+                                            {t('{plans} : aucun scénario enregistré', { plans: plansSansScenario.map(pf => pf.name).join(', ') })}
                                         </div>
                                     )}
                                     {coches.size > 0 && (<>
-                                        <div className="dossier-scenarios-titre">Pour chaque scénario coché</div>
+                                        <div className="dossier-scenarios-titre">{t('Pour chaque scénario coché')}</div>
                                         {OPTIONS_SCENARIO.map(([cle, libelle]) => (
                                             <label key={cle}>
                                                 <input type="checkbox" checked={optionScenario(dossierSections, cle)}
@@ -312,10 +314,10 @@ function DossierPrintDialog({
                                             </label>
                                         ))}
                                         <label className="dossier-scenarios-comparatif"
-                                            title={tip("Une page par plan de feu : une ligne par scénario coché, la première rappelant le plan nominal — cycle, conflits, courant dimensionnant, degré de saturation et réserve.")}>
+                                            title={tip(t('Une page par plan de feu : une ligne par scénario coché, la première rappelant le plan nominal — cycle, conflits, courant dimensionnant, degré de saturation et réserve.'))}>
                                             <input type="checkbox" checked={dossierSections.simulationComparatif || false}
                                                 onChange={e => { const v = e.target.checked; setDossierSections(s => ({ ...s, simulationComparatif: v })); }} />
-                                            Tableau comparatif des scénarios
+                                            {t('Tableau comparatif des scénarios')}
                                         </label>
                                     </>)}
                                 </div>
@@ -324,16 +326,16 @@ function DossierPrintDialog({
                             {/* Comparateur de capacité : le tableau tel que réglé dans sa
                                 fenêtre — plans, scénarios, jeu de trafic et V.Utile —, en fin
                                 de dossier. */}
-                            <label title={tip("Le tableau du comparateur de capacité, avec les plans de feu, scénarios, jeu de trafic et colonnes choisis dans sa fenêtre (menu Diagramme → Capacité des plans de feu).")}>
+                            <label title={tip(t('Le tableau du comparateur de capacité, avec les plans de feu, scénarios, jeu de trafic et colonnes choisis dans sa fenêtre (menu Diagramme → Capacité des plans de feu).'))}>
                                 <input type="checkbox" checked={dossierSections.comparateurCapacite || false}
                                     onChange={e => { const v = e.target.checked; setDossierSections(s => ({ ...s, comparateurCapacite: v })); }} />
-                                Capacité des plans de feu et scénarios
+                                {t('Capacité des plans de feu et scénarios')}
                             </label>
                         </div>
                         <div className="modal-footer">
-                            <button className="btn-cancel" onClick={() => setDossierDialog(false)}>Annuler</button>
-                            <button className="btn-confirm" onClick={handleDossierExportPDF}>Exporter PDF</button>
-                            <button className="btn-confirm" onClick={handleDossierConfirm}>Imprimer</button>
+                            <button className="btn-cancel" onClick={() => setDossierDialog(false)}>{t('Annuler')}</button>
+                            <button className="btn-confirm" onClick={handleDossierExportPDF}>{t('Exporter PDF')}</button>
+                            <button className="btn-confirm" onClick={handleDossierConfirm}>{t('Imprimer')}</button>
                         </div>
                     </div>
                 </div>

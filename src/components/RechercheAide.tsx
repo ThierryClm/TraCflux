@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, RefObject } from 'react';
 import { chercherDansAide, indexerAide, preparerRequete, regrouperParRubrique } from '../utils/rechercheAide';
 import type { IndexAide, OccurrenceAide } from '../utils/rechercheAide';
+import { t } from '../i18n';
 import './RechercheAide.css';
 
 /** Ce qui n'est pas du texte d'aide : le sommaire, la recherche elle-même, les boutons. */
@@ -102,8 +103,8 @@ const RechercheAide = ({
 
     // Recherche au fil de la frappe, une fois la saisie posée.
     useEffect(() => {
-        const t = setTimeout(() => lancer(saisie), 150);
-        return () => clearTimeout(t);
+        const minuterie = setTimeout(() => lancer(saisie), 150);
+        return () => clearTimeout(minuterie);
     }, [saisie, lancer]);
 
     const { requete, occurrences } = resultat;
@@ -189,8 +190,8 @@ const RechercheAide = ({
     const premiereRubrique = rubrique <= 0;
     const derniereRubrique = rubrique >= rubriquesAide.length - 1;
     const compteur = actif
-        ? total === 0 ? 'Aucun résultat' : `${Math.min(courante, total - 1) + 1} / ${total}`
-        : modeRubriques ? `Rubrique ${rubrique + 1} / ${rubriquesAide.length}` : '';
+        ? total === 0 ? t('Aucun résultat') : `${Math.min(courante, total - 1) + 1} / ${total}`
+        : modeRubriques ? t('Rubrique {n} / {total}', { n: rubrique + 1, total: rubriquesAide.length }) : '';
 
     return (
         <div className="help-recherche" ref={barre} role="search">
@@ -200,8 +201,8 @@ const RechercheAide = ({
                     ref={champ}
                     type="search"
                     className="help-recherche-champ"
-                    placeholder="Rechercher dans l'aide…"
-                    aria-label="Rechercher dans l'aide"
+                    placeholder={t("Rechercher dans l'aide…")}
+                    aria-label={t("Rechercher dans l'aide")}
                     value={saisie}
                     onChange={(e) => setSaisie(e.target.value)}
                     onKeyDown={surToucheChamp}
@@ -210,24 +211,24 @@ const RechercheAide = ({
                 <button type="button" className="help-recherche-btn"
                     onClick={modeRubriques ? () => onAllerRubrique?.(rubrique - 1) : () => aller(-1)}
                     disabled={modeRubriques ? premiereRubrique : total === 0 || premiere}
-                    title={tip(modeRubriques ? 'Rubrique précédente' : 'Occurrence précédente (Maj+Entrée)')}
-                    aria-label={modeRubriques ? 'Rubrique précédente' : 'Occurrence précédente'}>▲</button>
+                    title={tip(modeRubriques ? t('Rubrique précédente') : t('Occurrence précédente (Maj+Entrée)'))}
+                    aria-label={modeRubriques ? t('Rubrique précédente') : t('Occurrence précédente')}>▲</button>
                 <button type="button" className="help-recherche-btn"
                     onClick={modeRubriques ? () => onAllerRubrique?.(rubrique + 1) : () => aller(1)}
                     disabled={modeRubriques ? derniereRubrique : total === 0 || derniere}
-                    title={tip(modeRubriques ? 'Rubrique suivante' : 'Occurrence suivante (Entrée)')}
-                    aria-label={modeRubriques ? 'Rubrique suivante' : 'Occurrence suivante'}>▼</button>
+                    title={tip(modeRubriques ? t('Rubrique suivante') : t('Occurrence suivante (Entrée)'))}
+                    aria-label={modeRubriques ? t('Rubrique suivante') : t('Occurrence suivante')}>▼</button>
                 <button type="button" className="help-recherche-btn help-recherche-chapitres" onClick={() => setListeOuverte(o => !o)}
                     disabled={total === 0} aria-expanded={listeOuverte} aria-haspopup="listbox"
-                    title={tip('Chapitres qui contiennent ce mot')}>
-                    Chapitres{total > 0 ? ` (${rubriques.length})` : ''} ▾
+                    title={tip(t('Chapitres qui contiennent ce mot'))}>
+                    {t('Chapitres')}{total > 0 ? ` (${rubriques.length})` : ''} ▾
                 </button>
                 {saisie && (
-                    <button type="button" className="help-recherche-btn" onClick={vider} title={tip('Effacer la recherche (Échap)')} aria-label="Effacer la recherche">✕</button>
+                    <button type="button" className="help-recherche-btn" onClick={vider} title={tip(t('Effacer la recherche (Échap)'))} aria-label={t('Effacer la recherche')}>✕</button>
                 )}
             </div>
             {listeOuverte && total > 0 && (
-                <ul className="help-recherche-liste" role="listbox" aria-label="Chapitres qui contiennent ce mot">
+                <ul className="help-recherche-liste" role="listbox" aria-label={t('Chapitres qui contiennent ce mot')}>
                     {rubriques.map((r, i) => {
                         const nouveauChapitre = r.chapitre && (i === 0 || rubriques[i - 1].chapitre !== r.chapitre);
                         const enCours = courante >= r.premiere && courante < r.premiere + r.nombre;
@@ -238,7 +239,7 @@ const RechercheAide = ({
                             <li key={`r-${r.rubrique?.id ?? 'debut'}-${i}`} role="option" aria-selected={enCours}>
                                 <button type="button" className={`help-recherche-liste-rubrique${enCours ? ' en-cours' : ''}`}
                                     onClick={() => { setCourante(r.premiere); setListeOuverte(false); }}>
-                                    <span>{r.rubrique && r.rubrique !== r.chapitre ? r.rubrique.titre : 'Titre du chapitre'}</span>
+                                    <span>{r.rubrique && r.rubrique !== r.chapitre ? r.rubrique.titre : t('Titre du chapitre')}</span>
                                     <span className="help-recherche-nombre">{r.nombre}</span>
                                 </button>
                             </li>,

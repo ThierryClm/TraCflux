@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { PlanDeFeu } from '../types/projet';
 import Modal from './Modal';
 import './ExportPfModal.css';
+import { selon, t } from '../i18n';
 
 interface ImportPfModalProps {
     name: string;
@@ -33,14 +34,17 @@ const ImportPfModal = ({ name, pfTabs = [], onImport, onClose }: ImportPfModalPr
     const toggleAll = () => setSelected(allSelected ? new Set() : new Set(pfTabs.map(p => p.id)));
 
     return (
-        <Modal isOpen onClose={onClose} title="Importer un projet TraCflux" className="export-pf-modal">
+        <Modal isOpen onClose={onClose} title={t('Importer un projet TraCflux')} className="export-pf-modal">
             <p className="export-pf-hint">
-                Depuis «&nbsp;{name}&nbsp;». Les plans cochés sont ajoutés à la suite des vôtres, suffixés <code>_ext</code>. Même carrefour requis (mêmes groupes).
+                {selon(
+                    <>Depuis «&nbsp;{name}&nbsp;». Les plans cochés sont ajoutés à la suite des vôtres, suffixés <code>_ext</code>. Même carrefour requis (mêmes groupes).</>,
+                    <>From “{name}”. The selected plans are added after yours, with the suffix <code>_ext</code>. Same intersection required (same signal groups).</>,
+                )}
             </p>
 
             <label className="export-pf-all">
                 <input type="checkbox" checked={allSelected} onChange={toggleAll} />
-                <span>Tout sélectionner</span>
+                <span>{t('Tout sélectionner')}</span>
             </label>
 
             <ul className="export-pf-list">
@@ -57,19 +61,19 @@ const ImportPfModal = ({ name, pfTabs = [], onImport, onClose }: ImportPfModalPr
             <label className="export-pf-readonly">
                 <input type="checkbox" checked={readOnly} onChange={(e) => setReadOnly(e.target.checked)} />
                 <span>
-                    Importer en <strong>lecture seule</strong>
-                    <small>Plans importés verrouillés (référence) ; les vôtres restent éditables.</small>
+                    {selon(<>Importer en <strong>lecture seule</strong></>, <>Import as <strong>read-only</strong></>)}
+                    <small>{t('Plans importés verrouillés (référence) ; les vôtres restent éditables.')}</small>
                 </span>
             </label>
 
             <div className="modal-actions">
-                <button className="modal-btn modal-btn-secondary" onClick={onClose}>Annuler</button>
+                <button className="modal-btn modal-btn-secondary" onClick={onClose}>{t('Annuler')}</button>
                 <button
                     className="modal-btn modal-btn-primary"
                     disabled={selected.size === 0}
                     onClick={() => onImport(Array.from(selected), readOnly)}
                 >
-                    Importer{selected.size > 0 ? ` (${selected.size})` : ''}
+                    {t('Importer')}{selected.size > 0 ? ` (${selected.size})` : ''}
                 </button>
             </div>
         </Modal>

@@ -3,6 +3,7 @@ import { calculateSimulatedDiagram } from './calculSimulation';
 import { conflitsSimules } from './conflits';
 import { actionsDuScenario, scenarioChoisi, scenariosDuPlan, estScenarioFixe } from './scenarios';
 import type { SimulationResult } from './types';
+import { t } from '../i18n';
 
 /**
  * Les scénarios au dossier imprimé.
@@ -21,11 +22,11 @@ type Sections = Record<string, boolean>;
 
 /** Options de contenu, communes à tous les scénarios imprimés. */
 export const OPTIONS_SCENARIO = [
-    ['simulationDiagramme', 'Diagramme simulé'],
-    ['simulationActions', 'Liste des actions'],
-    ['simulationConflits', 'Liste des conflits'],
-    ['simulationTrafic', 'Données de trafic et calcul de capacité'],
-    ['simulationReserve', 'Réserve de capacité']
+    ['simulationDiagramme', t('Diagramme simulé')],
+    ['simulationActions', t('Liste des actions')],
+    ['simulationConflits', t('Liste des conflits')],
+    ['simulationTrafic', t('Données de trafic et calcul de capacité')],
+    ['simulationReserve', t('Réserve de capacité')]
 ] as const;
 
 export const cleScenarioImpression = (pfId: number | string, nom: string) => `scenario:${pfId}:${nom}`;

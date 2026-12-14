@@ -5,6 +5,7 @@ import { analyserDiagramme, ORDRE_NIVEAUX } from '../utils/analyseDiagramme';
 import type { NiveauConstat } from '../utils/analyseDiagramme';
 import type { SeuilsAnalyse } from '../utils/seuilsAnalyse';
 import './AnalyseDiagrammeDialog.css';
+import { t } from '../i18n';
 
 interface AnalyseDiagrammeDialogProps {
     isOpen: boolean;
@@ -24,9 +25,9 @@ interface AnalyseDiagrammeDialogProps {
 }
 
 const LIBELLES: Record<NiveauConstat, string> = {
-    obligation: 'Règles non respectées',
-    recommandation: 'Recommandations et points d\'attention',
-    information: 'Suggestions'
+    obligation: t('Règles non respectées'),
+    recommandation: t('Recommandations et points d\'attention'),
+    information: t('Suggestions')
 };
 
 /**
@@ -63,17 +64,19 @@ const AnalyseDiagrammeDialog = ({
             <p className="analyse-resume">
                 {constats.length === 0
                     ? (aucunGroupeRenseigne
-                        ? "Aucun groupe renseigné : l'analyse n'a rien à contrôler pour l'instant."
-                        : `Les ${controles} contrôles sont respectés pour ce plan de feu.`)
-                    : `${constats.length} point${constats.length > 1 ? 's' : ''} à examiner sur ${controles} contrôles.`}
-                {' '}Les règles non respectées, à corriger en priorité, sont en rouge et viennent en premier ;
-                les recommandations et points d'attention en orange ; les suggestions en bleu.
-                {' '}Règlement : ISR, 6e partie ; recommandations : guide Certu 2010. L'analyse signale, le concepteur décide.
+                        ? t("Aucun groupe renseigné : l'analyse n'a rien à contrôler pour l'instant.")
+                        : t('Les {n} contrôles sont respectés pour ce plan de feu.', { n: controles }))
+                    : (constats.length > 1
+                        ? t('{n} points à examiner sur {controles} contrôles.', { n: constats.length, controles })
+                        : t('{n} point à examiner sur {controles} contrôles.', { n: constats.length, controles }))}
+                {' '}{t('Les règles non respectées, à corriger en priorité, sont en rouge et viennent en premier ; les recommandations et points d\'attention en orange ; les suggestions en bleu.')}
+                {' '}{t('Règlement : ISR, 6e partie ; recommandations : guide Certu 2010. L\'analyse signale, le concepteur décide.')}
             </p>
             {groupesIgnores > 0 && (
                 <p className="analyse-ignores">
-                    {groupesIgnores} groupe{groupesIgnores > 1 ? 's' : ''} sans type ou sans vert
-                    {groupesIgnores > 1 ? ' sont ignorés' : ' est ignoré'} : l'analyse ne porte que sur les groupes renseignés.
+                    {groupesIgnores > 1
+                        ? t('{n} groupes sans type ou sans vert sont ignorés : l\'analyse ne porte que sur les groupes renseignés.', { n: groupesIgnores })
+                        : t('{n} groupe sans type ou sans vert est ignoré : l\'analyse ne porte que sur les groupes renseignés.', { n: groupesIgnores })}
                 </p>
             )}
             {parNiveau.map(({ n, liste }) => (
@@ -84,7 +87,7 @@ const AnalyseDiagrammeDialog = ({
                             <li key={c.id} data-testid={`constat-${c.id}`}>
                                 <div className="analyse-entete">
                                     <span className={`analyse-theme${c.pointAttention ? ' analyse-point-attention' : ''}`}>
-                                        {c.pointAttention ? `Point d'attention · ${c.theme}` : c.theme}
+                                        {c.pointAttention ? t('Point d\'attention · {theme}', { theme: c.theme }) : c.theme}
                                     </span>
                                     <span className="analyse-message">{c.message}</span>
                                 </div>
@@ -119,6 +122,6 @@ const AnalyseDiagrammeDialog = ({
     );
 };
 
-export const titreAnalyseDiagramme = (planName: string) => `Analyse du diagramme — ${planName || 'plan actif'}`;
+export const titreAnalyseDiagramme = (planName: string) => t('Analyse du diagramme — {plan}', { plan: planName || t('plan actif') });
 
 export default AnalyseDiagrammeDialog;

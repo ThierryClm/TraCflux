@@ -93,6 +93,7 @@ import ReglageSeuilsDialog, { TITRE_REGLAGE_SEUILS } from './components/ReglageS
 import { chargerSeuilsAnalyse, enregistrerSeuilsAnalyse } from './utils/seuilsAnalyse';
 import type { SeuilsAnalyse } from './utils/seuilsAnalyse';
 import { basculerVerrou, basculerVerrouTout, definirPrefsVerrou, prefsVerrouAEnregistrer, usePrefsVerrou } from './utils/verrouSaisie';
+import { t } from './i18n';
 
 /** Options d'un export PNG de section (cf. exportSectionAsPng). */
 interface OptionsExportPng {
@@ -494,12 +495,12 @@ function App() {
     // de projet ouvert.
     useEffect(() => {
         if (!hasActiveProject) {
-            document.title = 'TraCflux — logiciel libre de diagrammes de feux tricolores';
+            document.title = t('TraCflux — logiciel libre de diagrammes de feux tricolores');
             return;
         }
         const prefix = isDirty ? '* ' : '';
         const name = intersectionName || projectName;
-        document.title = `${prefix}${name} — Diagramme de Feux`;
+        document.title = prefix + t('{nom} — Diagramme de Feux', { nom: name });
     }, [hasActiveProject, projectName, intersectionName, isDirty]);
 
     // Deep link vers une section de l'aide : si l'URL contient
@@ -521,7 +522,7 @@ function App() {
     useEffect(() => {
         if (!showSaveReminder || !isDirty) return;
         const timer = setTimeout(() => {
-            toast.info('Pensez à sauvegarder vos modifications');
+            toast.info(t('Pensez à sauvegarder vos modifications'));
         }, 10 * 60 * 1000); // 10 minutes
         return () => clearTimeout(timer);
     }, [isDirty, projectName, intersectionName, groups, actionData, cycleLength, conflictMatrix, projectProperties, showSaveReminder]);
@@ -669,7 +670,7 @@ function App() {
         geometryKey: 'capacityComparison',
         isOpen: capacityCompareModal,
         onClose: () => setCapacityCompareModal(false),
-        title: 'Capacité des plans de feu et scénarios',
+        title: t('Capacité des plans de feu et scénarios'),
         width: 920,
         height: 620,
         contentSize: capacityCompareModal ? tailleComparateur : null
@@ -681,7 +682,7 @@ function App() {
         geometryKey: 'conflicts',
         isOpen: showFloatingConflicts,
         onClose: () => setShowFloatingConflicts(false),
-        title: `Conflits${activePFName ? ` — ${activePFName}` : ''}`,
+        title: `${t('Conflits')}${activePFName ? ` — ${activePFName}` : ''}`,
         width: 460,
         height: 420
     });
@@ -691,7 +692,7 @@ function App() {
         geometryKey: 'legend',
         isOpen: showFloatingLegend,
         onClose: () => setShowFloatingLegend(false),
-        title: 'Légende du diagramme',
+        title: t('Légende du diagramme'),
         width: 380,
         height: 580
     });
@@ -743,7 +744,7 @@ function App() {
         // Le miroir n'affiche plus sa ligne de titre : elle est ici, donc
         // lisible aussi dans la barre du navigateur et sur une fenêtre reléguée
         // en arrière-plan. Le cycle suit la simulation quand elle tourne.
-        title: `Diagramme${simulationEnabled && simulationName ? ` (${simulationName})` : ''}${activePFName ? ` — ${activePFName}` : ''} · Cycle ${(simulationEnabled && simulationResult?.simulatedCycleLength) || cycleLength} s`,
+        title: `${t('Diagramme')}${simulationEnabled && simulationName ? ` (${simulationName})` : ''}${activePFName ? ` — ${activePFName}` : ''} · ${t('Cycle {n} s', { n: (simulationEnabled && simulationResult?.simulatedCycleLength) || cycleLength })}`,
         width: 1180,
         height: 620
     });
@@ -895,12 +896,12 @@ function App() {
             const text = await file.text();
             const parsed = JSON.parse(text);
             if (!parsed || !Array.isArray(parsed.pfTabs) || parsed.pfTabs.length === 0) {
-                showAlert({ title: 'Import impossible', message: 'Ce fichier ne contient pas de plans de feux exploitables.' });
+                showAlert({ title: t('Import impossible'), message: t('Ce fichier ne contient pas de plans de feux exploitables.') });
                 return;
             }
             setImportPfData({ name: file.name.replace(/\.json$/i, ''), state: parsed });
         } catch (err) {
-            showAlert({ title: 'Import impossible', message: 'Fichier illisible : ' + (err?.message || err) });
+            showAlert({ title: t('Import impossible'), message: t('Fichier illisible : {erreur}', { erreur: err?.message || err }) });
         }
     };
 
@@ -915,13 +916,13 @@ function App() {
         const { state, warnings, error, addedCount = 0 } = mergePfFromProject(getFullState(), filteredImported, { readOnly });
         setImportPfData(null);
         if (error) {
-            showAlert({ title: 'Import des plans de feux impossible', message: error });
+            showAlert({ title: t('Import des plans de feux impossible'), message: error });
             return;
         }
         applyMergedPf(state);
-        toast.success(`${addedCount} plan${addedCount > 1 ? 's' : ''} de feux importé${addedCount > 1 ? 's' : ''}${readOnly ? ' (lecture seule)' : ''}`);
+        toast.success((addedCount > 1 ? t('{n} plans de feux importés', { n: addedCount }) : t('{n} plan de feux importé', { n: addedCount })) + (readOnly ? t(' (lecture seule)') : ''));
         if (warnings && warnings.length) {
-            showAlert({ title: 'Import — points à vérifier', message: warnings.map(w => '• ' + w).join('\n') });
+            showAlert({ title: t('Import — points à vérifier'), message: warnings.map(w => '• ' + w).join('\n') });
         }
     };
 
@@ -931,13 +932,13 @@ function App() {
         if (e.target) e.target.value = '';
         if (!file) return;
         {
-            const reserve = "L'importateur DiagFeux est en cours de développement : il n'a pas encore été confronté à un fichier .dfe réel, et le résultat demande vérification.";
+            const reserve = t("L'importateur DiagFeux est en cours de développement : il n'a pas encore été confronté à un fichier .dfe réel, et le résultat demande vérification.");
             const ok = await askConfirm({
-                title: 'Importer un projet DiagFeux',
+                title: t('Importer un projet DiagFeux'),
                 message: hasActiveProject
-                    ? 'Le projet courant sera remplacé par le projet DiagFeux importé.\n\n' + reserve
+                    ? t('Le projet courant sera remplacé par le projet DiagFeux importé.') + '\n\n' + reserve
                     : reserve,
-                confirmLabel: 'Importer',
+                confirmLabel: t('Importer'),
                 danger: hasActiveProject
             });
             if (!ok) return;
@@ -946,7 +947,7 @@ function App() {
             const text = await file.text();
             const { state, warnings, error } = parseDiagfeux(text);
             if (error || !state) {
-                showAlert({ title: 'Import DiagFeux impossible', message: error || 'Données illisibles.' });
+                showAlert({ title: t('Import DiagFeux impossible'), message: error || t('Données illisibles.') });
                 return;
             }
             loadFullState(state);
@@ -956,15 +957,15 @@ function App() {
             setProjectModified(true);
             projectModifiedSkip.current = true;
             setHasUnsavedChanges(false);
-            toast.success(`Projet DiagFeux importé : ${state.projectName}`);
+            toast.success(t('Projet DiagFeux importé : {nom}', { nom: state.projectName }));
             if (warnings.length) {
                 showAlert({
-                    title: 'Import DiagFeux — points à vérifier',
-                    message: 'Import réalisé. À contrôler :\n\n' + warnings.map(w => '• ' + w).join('\n')
+                    title: t('Import DiagFeux — points à vérifier'),
+                    message: t('Import réalisé. À contrôler :') + '\n\n' + warnings.map(w => '• ' + w).join('\n')
                 });
             }
         } catch (err) {
-            showAlert({ title: 'Import DiagFeux', message: 'Erreur : ' + (err?.message || err) });
+            showAlert({ title: t('Import DiagFeux'), message: t('Erreur : {erreur}', { erreur: err?.message || err }) });
         }
     };
 
@@ -1171,9 +1172,9 @@ function App() {
     // Delete a saved green wave
     const deleteGreenWave = async (name: string) => {
         const ok = await askConfirm({
-            title: 'Supprimer l\'onde verte',
-            message: `Êtes-vous sûr de vouloir supprimer l'onde verte « ${name} » ?`,
-            confirmLabel: 'Supprimer',
+            title: t('Supprimer l\'onde verte'),
+            message: t('Êtes-vous sûr de vouloir supprimer l\'onde verte « {nom} » ?', { nom: name }),
+            confirmLabel: t('Supprimer'),
             danger: true,
         });
         if (!ok) return;
@@ -1251,12 +1252,12 @@ function App() {
                 ? await waitForElement(selector, 1500)
                 : document.querySelector<HTMLElement>(selector);
             if (!el) {
-                toast.error(`${errorLabel} introuvable — vérifiez que la vue correspondante est affichée`);
+                toast.error(t('{element} introuvable — vérifiez que la vue correspondante est affichée', { element: errorLabel }));
                 return;
             }
             const pfName = pfTabs.find(pf => pf.id === activePFId)?.name || '';
             const filename = buildExportFilename(intersectionName, `${pfName}_${suffix}`);
-            toast.info('Export PNG en cours...');
+            toast.info(t('Export PNG en cours...'));
             const {
                 exportElementAsPNG,
                 getTimelineCaptureDimensions,
@@ -1304,13 +1305,13 @@ function App() {
                 } : {})
             });
             if (result?.clipboardSuccess) {
-                toast.success(`📥 Téléchargé : ${filename}.png  •  📋 Copié dans le presse-papiers (Ctrl+V)`);
+                toast.success(t('📥 Téléchargé : {fichier}.png  •  📋 Copié dans le presse-papiers (Ctrl+V)', { fichier: filename }));
             } else {
-                toast.success(`📥 Téléchargé : ${filename}.png  •  Presse-papiers non disponible`);
+                toast.success(t('📥 Téléchargé : {fichier}.png  •  Presse-papiers non disponible', { fichier: filename }));
             }
         } catch (e) {
             console.error('Erreur export PNG:', e);
-            toast.error('Échec de l\'export PNG : ' + e.message);
+            toast.error(t('Échec de l\'export PNG : {erreur}', { erreur: e.message }));
         } finally {
             if (restore) restore();
         }
@@ -1329,7 +1330,7 @@ function App() {
                 setActivePFId(id);
                 choisirScenarioDuPlan(id, nom);
                 setSimulationEnabled(true);
-                toast.success(`Scénario « ${nom} » ouvert`);
+                toast.success(t('Scénario « {nom} » ouvert', { nom }));
             }
             return;
         }
@@ -1338,9 +1339,9 @@ function App() {
                 // Confirmation uniquement s'il y a des modifications à perdre.
                 // Pas de confirmation sur écran d'accueil ou projet inchangé.
                 const okNew = !isDirty || await askConfirm({
-                    title: 'Nouveau projet',
-                    message: 'Créer un nouveau projet ? Les modifications non enregistrées seront perdues.',
-                    confirmLabel: 'Créer',
+                    title: t('Nouveau projet'),
+                    message: t('Créer un nouveau projet ? Les modifications non enregistrées seront perdues.'),
+                    confirmLabel: t('Créer'),
                     danger: true,
                 });
                 if (okNew) {
@@ -1378,7 +1379,7 @@ function App() {
                     definirPrefsVerrou(); // rien de verrouillé dans un nouveau projet
                     // Active l'interface principale : on quitte l'écran d'accueil.
                     setHasActiveProject(true);
-                    toast.success('Nouveau projet créé');
+                    toast.success(t('Nouveau projet créé'));
                     // Place focus on project name input after render
                     setTimeout(() => {
                         if (projectNameInputRef.current) {
@@ -1400,7 +1401,7 @@ function App() {
                 // Filet de sécurité pour le raccourci clavier (l'entrée de
                 // menu est déjà grisée en mode exemple).
                 if (isExampleSession()) {
-                    toast.info('Projet exemple : non enregistrable. Faites « Nouveau projet » pour démarrer le vôtre.');
+                    toast.info(t('Projet exemple : non enregistrable. Faites « Nouveau projet » pour démarrer le vôtre.'));
                     break;
                 }
                 (async () => {
@@ -1410,20 +1411,20 @@ function App() {
                 })();
                 break;
             case 'exportPngFormulaire':
-                exportSectionAsPng('.group-table-container', 'Formulaire', 'Formulaire des groupes');
+                exportSectionAsPng('.group-table-container', 'Formulaire', t('Formulaire des groupes'));
                 break;
             case 'exportPngDiagramme':
-                exportSectionAsPng('.timeline-container', 'Diagramme', 'Diagramme', { fullTimeline: true });
+                exportSectionAsPng('.timeline-container', 'Diagramme', t('Diagramme'), { fullTimeline: true });
                 break;
             case 'exportPngMatrice':
-                exportSectionAsPng('.matrix-container-inline', 'Matrice', 'Matrice interverts');
+                exportSectionAsPng('.matrix-container-inline', 'Matrice', t('Matrice interverts'));
                 break;
             case 'exportPngMicroRegulation':
-                exportSectionAsPng('.action-table', 'MicroRegulation', 'Tableau des conditions de micro-régulation');
+                exportSectionAsPng('.action-table', 'MicroRegulation', t('Tableau des conditions de micro-régulation'));
                 break;
             case 'exportPngImageCarrefour':
                 // Cible la zone d'image elle-même (sans le header avec titre/boutons)
-                exportSectionAsPng('.intersection-image-area', 'Carrefour', 'Image du carrefour');
+                exportSectionAsPng('.intersection-image-area', 'Carrefour', t('Image du carrefour'));
                 break;
             case 'exportPngCapaciteUtilisee': {
                 // Titre principal sur la première ligne ; mention du trafic
@@ -1435,9 +1436,9 @@ function App() {
                 // une clé dans la LISTE des noms, ce qui ne renvoyait jamais
                 // rien : le sous-titre n'apparaissait jamais.
                 const datasetName = trafficDatasetNames.includes(activeTrafficDataset) ? activeTrafficDataset : '';
-                const titleLine1 = `Capacité utilisée par groupe de feu — Diagramme ${pfName}`;
-                const titleLine2 = datasetName ? `avec le trafic ${datasetName}` : '';
-                exportSectionAsPng('.traffic-table-container', 'Capacite', 'Tableau de capacité utilisée', {
+                const titleLine1 = t('Capacité utilisée par groupe de feu — Diagramme {plan}', { plan: pfName });
+                const titleLine2 = datasetName ? t('avec le trafic {jeu}', { jeu: datasetName }) : '';
+                exportSectionAsPng('.traffic-table-container', 'Capacite', t('Tableau de capacité utilisée'), {
                     onCloneExtra: (clonedDoc) => {
                         const header = clonedDoc.querySelector<HTMLElement>('.traffic-header');
                         if (header) {
@@ -1462,7 +1463,7 @@ function App() {
                 break;
             }
             case 'exportPngPhasageBulle':
-                exportSectionAsPng('.phasage-bulle-container', 'PhasageBulle', 'Phasage bulle');
+                exportSectionAsPng('.phasage-bulle-container', 'PhasageBulle', t('Phasage bulle'));
                 break;
             case 'printDossier':
                 // Relever les largeurs d'écran MAINTENANT : le tableau des
@@ -1506,9 +1507,9 @@ function App() {
             case 'duplicate': {
                 const newId = duplicatePF();
                 if (newId) {
-                    toast.success(`PF dupliqué en PF${newId}`);
+                    toast.success(t('PF dupliqué en PF{id}', { id: newId }));
                 } else {
-                    toast.error(`Limite de ${MAX_PF} plans de feux atteinte. Supprimez-en un avant d'en ajouter un nouveau.`);
+                    toast.error(t('Limite de {max} plans de feux atteinte. Supprimez-en un avant d\'en ajouter un nouveau.', { max: MAX_PF }));
                 }
                 break;
             }
@@ -1517,16 +1518,16 @@ function App() {
                     const activePF = pfTabs.find(pf => pf.id === activePFId);
                     const tabName = activePF?.name || `PF${activePFId}`;
                     if (await askConfirm({
-                        title: 'Supprimer le plan de feu',
-                        message: `Êtes-vous sûr de vouloir supprimer l'onglet « ${tabName} » ?\n\nCette action est irréversible.`,
-                        confirmLabel: 'Supprimer',
+                        title: t('Supprimer le plan de feu'),
+                        message: t('Êtes-vous sûr de vouloir supprimer l\'onglet « {nom} » ?', { nom: tabName }) + '\n\n' + t('Cette action est irréversible.'),
+                        confirmLabel: t('Supprimer'),
                         danger: true,
                     })) {
                         deletePF(activePFId);
-                        toast.success(`${tabName} supprimé`);
+                        toast.success(t('{nom} supprimé', { nom: tabName }));
                     }
                 } else {
-                    toast.error('Impossible de supprimer le dernier onglet.');
+                    toast.error(t('Impossible de supprimer le dernier onglet.'));
                 }
                 break;
             case 'moveGroup':
@@ -1536,7 +1537,7 @@ function App() {
                     setMoveGroupTouched(false);
                     setMoveGroupModal(true);
                 } else {
-                    showAlert({ title: 'Action impossible', message: 'Il faut au moins 2 groupes pour effectuer un déplacement.' });
+                    showAlert({ title: t('Action impossible'), message: t('Il faut au moins 2 groupes pour effectuer un déplacement.') });
                 }
                 break;
             case 'biCarrefour':
@@ -1545,7 +1546,7 @@ function App() {
                     setBiCarrefourTouched(false);
                     setBiCarrefourModal(true);
                 } else {
-                    showAlert({ title: 'Action impossible', message: 'Il faut au moins 2 groupes pour intégrer un bi-carrefour.' });
+                    showAlert({ title: t('Action impossible'), message: t('Il faut au moins 2 groupes pour intégrer un bi-carrefour.') });
                 }
                 break;
             case 'uniCarrefour':
@@ -1644,7 +1645,7 @@ function App() {
             case 'newPF': {
                 const newId = nouveauPF();
                 if (newId) setNouveauPlanModal(true);
-                else toast.error(`Limite de ${MAX_PF} plans de feux atteinte. Supprimez-en un avant d'en ajouter un nouveau.`);
+                else toast.error(t('Limite de {max} plans de feux atteinte. Supprimez-en un avant d\'en ajouter un nouveau.', { max: MAX_PF }));
                 break;
             }
             case 'cycleSuggestion':
@@ -1760,9 +1761,9 @@ function App() {
             case 'enableAccounts':
                 (async () => {
                     const ok = await askConfirm({
-                        title: 'Activer les comptes utilisateurs',
-                        message: "Destiné aux postes partagés : chacun ouvrira une session avec ses droits. Vous allez créer le compte administrateur. Les comptes restent locaux à cet ordinateur, rien n'est envoyé sur un réseau.",
-                        confirmLabel: 'Activer'
+                        title: t('Activer les comptes utilisateurs'),
+                        message: t("Destiné aux postes partagés : chacun ouvrira une session avec ses droits. Vous allez créer le compte administrateur. Les comptes restent locaux à cet ordinateur, rien n'est envoyé sur un réseau."),
+                        confirmLabel: t('Activer')
                     });
                     if (ok) activerComptes();
                 })();
@@ -1770,9 +1771,9 @@ function App() {
             case 'disableAccounts':
                 (async () => {
                     const ok = await askConfirm({
-                        title: 'Désactiver les comptes utilisateurs',
-                        message: "L'application s'ouvrira sans demander de connexion. Les comptes déjà créés sont conservés et seront retrouvés si vous les réactivez.",
-                        confirmLabel: 'Désactiver',
+                        title: t('Désactiver les comptes utilisateurs'),
+                        message: t("L'application s'ouvrira sans demander de connexion. Les comptes déjà créés sont conservés et seront retrouvés si vous les réactivez."),
+                        confirmLabel: t('Désactiver'),
                         danger: true
                     });
                     if (ok) desactiverComptes();
@@ -1980,7 +1981,7 @@ function App() {
             }
         } catch (e) {
             console.error('Failed to open green wave', e);
-            showAlert({ title: 'Erreur', message: "Erreur lors de l'ouverture de l'onde verte." });
+            showAlert({ title: t('Erreur'), message: t("Erreur lors de l'ouverture de l'onde verte.") });
         }
     };
 
@@ -1993,9 +1994,9 @@ function App() {
         // sauvegardées, demander confirmation avant de l'écraser.
         if (isDirty) {
             const ok = await askConfirm({
-                title: 'Modifications non enregistrées',
+                title: t('Modifications non enregistrées'),
                 message: confirmationMessage,
-                confirmLabel: 'Continuer',
+                confirmLabel: t('Continuer'),
                 danger: true,
             });
             if (!ok) return;
@@ -2054,7 +2055,7 @@ function App() {
     const handleOpenProject = (projectNameToOpen = selectedProject) => {
         return openSavedProject(
             projectNameToOpen,
-            `Le projet courant a des modifications non enregistrées qui seront perdues.\n\nContinuer et ouvrir « ${projectNameToOpen} » ?`,
+            t('Le projet courant a des modifications non enregistrées qui seront perdues.') + '\n\n' + t('Continuer et ouvrir « {nom} » ?', { nom: projectNameToOpen }),
         );
     };
 
@@ -2111,10 +2112,10 @@ function App() {
 
             if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
                 e.preventDefault();
-                if (undo() !== false) toast.info('Action annulée');
+                if (undo() !== false) toast.info(t('Action annulée'));
             } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
                 e.preventDefault();
-                if (redo() !== false) toast.info('Action rétablie');
+                if (redo() !== false) toast.info(t('Action rétablie'));
             } else if ((e.ctrlKey || e.metaKey) && e.key === 'n' && !isInput) {
                 e.preventDefault();
                 handleMenuActionRef.current('new');
@@ -2759,8 +2760,8 @@ function App() {
                     directories: getRecentDirectories(),
                     formatDate,
                     onFileClick: (file) => showAlert({
-                        title: 'Re-sélection du fichier nécessaire',
-                        message: `Pour réimporter « ${file.name} », veuillez le sélectionner à nouveau via le bouton ci-dessus.\n\nPour des raisons de sécurité, le navigateur ne permet pas d'accéder directement aux fichiers précédemment sélectionnés.`,
+                        title: t('Re-sélection du fichier nécessaire'),
+                        message: t('Pour réimporter « {nom} », veuillez le sélectionner à nouveau via le bouton ci-dessus.', { nom: file.name }) + '\n\n' + t('Pour des raisons de sécurité, le navigateur ne permet pas d\'accéder directement aux fichiers précédemment sélectionnés.'),
                     }),
                 }}
             />
@@ -2883,7 +2884,7 @@ function App() {
                         fontSize: '16px',
                         fontWeight: 'bold'
                     }}>
-                        Sauvegarde en cours...
+                        {t('Sauvegarde en cours...')}
                     </div>
                 </div>
             )}
@@ -2911,9 +2912,9 @@ function App() {
                         setShowCopyMatrixModal(false);
                         const srcName = pfTabs.find(p => p.id === sourceId)?.name || '';
                         if (copyMatrixFromPF(sourceId)) {
-                            toast.success(`Matrice copiée depuis « ${srcName} »`);
+                            toast.success(t('Matrice copiée depuis « {nom} »', { nom: srcName }));
                         } else {
-                            showAlert({ title: 'Copie impossible', message: 'La matrice n\'a pas pu être copiée (tailles différentes ou plan en lecture seule).' });
+                            showAlert({ title: t('Copie impossible'), message: t('La matrice n\'a pas pu être copiée (tailles différentes ou plan en lecture seule).') });
                         }
                     }}
                     onClose={() => setShowCopyMatrixModal(false)}

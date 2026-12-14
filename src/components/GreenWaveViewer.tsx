@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import type { Groupe } from '../types/projet';
 import './GreenWaveViewer.css';
+import { t } from '../i18n';
 
 /** Carrefour d'une onde verte, tel que l'aperçu le dessine. */
 export interface ViewerIntersection {
@@ -202,10 +203,10 @@ const GreenWaveViewer = ({ isOpen, onClose, intersections, folderName }: GreenWa
         <div className="green-wave-overlay">
             <div className="green-wave-container">
                 <div className="green-wave-header">
-                    <h2>Onde Verte {(folderName || intersections?.[0]?.projectName) && <span className="folder-name">- {folderName || intersections?.[0]?.projectName}</span>}</h2>
+                    <h2>{t('Onde Verte')} {(folderName || intersections?.[0]?.projectName) && <span className="folder-name">- {folderName || intersections?.[0]?.projectName}</span>}</h2>
                     <div className="green-wave-controls">
                         <label>
-                            V. montante :
+                            {t('V. montante :')}
                             <input
                                 type="number"
                                 value={speedUp}
@@ -216,7 +217,7 @@ const GreenWaveViewer = ({ isOpen, onClose, intersections, folderName }: GreenWa
                             km/h
                         </label>
                         <label>
-                            V. descendante :
+                            {t('V. descendante :')}
                             <input
                                 type="number"
                                 value={speedDown}
@@ -227,7 +228,7 @@ const GreenWaveViewer = ({ isOpen, onClose, intersections, folderName }: GreenWa
                             km/h
                         </label>
                         <label>
-                            Zoom X :
+                            {t('Zoom X :')}
                             <input
                                 type="range"
                                 min="3"
@@ -238,7 +239,7 @@ const GreenWaveViewer = ({ isOpen, onClose, intersections, folderName }: GreenWa
                             {pixelsPerSecond}px/s
                         </label>
                         <label>
-                            Zoom Y :
+                            {t('Zoom Y :')}
                             <input
                                 type="range"
                                 min="0.5"
@@ -674,7 +675,7 @@ const GreenWaveViewer = ({ isOpen, onClose, intersections, folderName }: GreenWa
                             fill="#aaa"
                             fontSize="12"
                         >
-                            Temps (s)
+                            {t('Temps (s)')}
                         </text>
 
                         {/* Y Axis (Distance) */}
@@ -718,7 +719,7 @@ const GreenWaveViewer = ({ isOpen, onClose, intersections, folderName }: GreenWa
                             fontSize="12"
                             transform={`rotate(-90, 15, ${diagramHeight / 2})`}
                         >
-                            Distance (m)
+                            {t('Distance (m)')}
                         </text>
                     </svg>
                 </div>
@@ -726,30 +727,30 @@ const GreenWaveViewer = ({ isOpen, onClose, intersections, folderName }: GreenWa
                 <div className="green-wave-legend">
                     <div className="legend-item">
                         <div className="legend-color" style={{ background: '#4CAF50' }}></div>
-                        <span>GF descendant</span>
+                        <span>{t('GF descendant')}</span>
                     </div>
                     <div className="legend-item">
                         <div className="legend-color" style={{ background: '#8BC34A' }}></div>
-                        <span>GF montant</span>
+                        <span>{t('GF montant')}</span>
                     </div>
                     <div className="legend-item">
                         <div className="legend-line" style={{ borderColor: '#4CAF50' }}></div>
-                        <span>V. montante: {speedUp} km/h</span>
+                        <span>{t('V. montante: {v} km/h', { v: speedUp })}</span>
                     </div>
                     <div className="legend-item">
                         <div className="legend-line" style={{ borderColor: '#FF9800' }}></div>
-                        <span>V. descendante: {speedDown} km/h</span>
+                        <span>{t('V. descendante: {v} km/h', { v: speedDown })}</span>
                     </div>
                     {bandwidthData?.ascending && (
                         <div className="legend-item">
                             <div className="legend-bandwidth" style={{ background: 'rgba(76, 175, 80, 0.3)', borderColor: '#4CAF50' }}></div>
-                            <span>Montant: {bandwidthData.ascending.width.toFixed(1)}s</span>
+                            <span>{t('Montant: {d}s', { d: bandwidthData.ascending.width.toFixed(1) })}</span>
                         </div>
                     )}
                     {bandwidthData?.descending && (
                         <div className="legend-item">
                             <div className="legend-bandwidth" style={{ background: 'rgba(255, 152, 0, 0.3)', borderColor: '#FF9800' }}></div>
-                            <span>Descendant: {bandwidthData.descending.width.toFixed(1)}s</span>
+                            <span>{t('Descendant: {d}s', { d: bandwidthData.descending.width.toFixed(1) })}</span>
                         </div>
                     )}
                 </div>

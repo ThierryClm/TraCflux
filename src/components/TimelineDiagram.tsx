@@ -1,4 +1,5 @@
 import { groupeEnConflit } from './timeline/conflitsVisibles';
+import { t } from '../i18n';
 import { useRef, useState, useCallback, useEffect } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from 'react';
 import CustomTooltip from './CustomTooltip';
@@ -800,15 +801,15 @@ const TimelineDiagram = ({ groups, onGroupClick = () => {}, pixelsPerSecond = 3,
                 {showComments && <div className="timeline-comments no-print">
                     {/* Header for comments */}
                     <div className="comments-header">
-                        <span>Commentaire</span>
-                        <CustomTooltip text={tip('Couleur verte (+)')}><span className="comment-color-btn comment-color-plus" role="button" aria-label="Colorer le texte sélectionné en vert">+</span></CustomTooltip>
-                        <CustomTooltip text={tip('Couleur rouge (-)')}><span className="comment-color-btn comment-color-minus" role="button" aria-label="Colorer le texte sélectionné en rouge">−</span></CustomTooltip>
-                        <CustomTooltip text={tip('Réinitialiser la couleur et la taille du commentaire actif')}><span
+                        <span>{t('Commentaire')}</span>
+                        <CustomTooltip text={tip(t('Couleur verte (+)'))}><span className="comment-color-btn comment-color-plus" role="button" aria-label={t('Colorer le texte sélectionné en vert')}>+</span></CustomTooltip>
+                        <CustomTooltip text={tip(t('Couleur rouge (-)'))}><span className="comment-color-btn comment-color-minus" role="button" aria-label={t('Colorer le texte sélectionné en rouge')}>−</span></CustomTooltip>
+                        <CustomTooltip text={tip(t('Réinitialiser la couleur et la taille du commentaire actif'))}><span
                             className="comment-reset-btn"
                             role="button"
-                            aria-label="Réinitialiser la couleur et la taille du commentaire actif"
+                            aria-label={t('Réinitialiser la couleur et la taille du commentaire actif')}
                             onMouseDown={resetActiveCommentFormatting}
-                        >Réinit.</span></CustomTooltip>
+                        >{t('Réinit.')}</span></CustomTooltip>
                     </div>
 
                     {/* Comment input for each group */}
@@ -867,7 +868,7 @@ const TimelineDiagram = ({ groups, onGroupClick = () => {}, pixelsPerSecond = 3,
                                         }
                                     }
                                 }}
-                                data-tooltip={tip('Commentaire (50 caractères max) - Sélectionnez du texte puis + pour vert, - pour rouge')}
+                                data-tooltip={tip(t('Commentaire (50 caractères max) - Sélectionnez du texte puis + pour vert, - pour rouge'))}
                             />
                         </div>
                     ))}

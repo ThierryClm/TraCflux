@@ -6,6 +6,7 @@ import './GroupTable.css';
 import { ZoneVerrouSaisie, MentionVerrou } from '../utils/verrouSaisie';
 import { libelleSignalIsr, signalAdmis, typeFormulaire } from '../utils/signauxIsr';
 import SignalSelect from './SignalSelect';
+import { t } from '../i18n';
 
 type GroupUpdates = Omit<Partial<Groupe>, 'durations'> & {
     durations?: Partial<Groupe['durations']>;
@@ -26,20 +27,17 @@ interface GroupTableProps {
 // art. 110 C1). Les feux piétons R12 n'ont pas de jaune : pour un piéton (et
 // un cycle géré par R12m), la colonne Jaune porte le temps de dégagement,
 // dessiné en rouge après le vert.
-const INFOBULLE_SIGNAL = "Signal lumineux de circulation du groupe (ISR, livre 1, 6e partie, art. 109-3)";
-const INFOBULLE_MINI = "Durée minimale du vert : 6 s au moins (ISR, 6e partie, art. 110 C1)";
-const INFOBULLE_JAUNE_ENTETE = "Véhicules : jaune fixe de 3 s (agglomération) ou 5 s (hors agglomération, feu au jaune clignotant). "
-    + "Piétons : temps de dégagement, les feux piétons n'ayant pas de jaune (ISR, 6e partie, art. 110 C1)";
+const INFOBULLE_SIGNAL = t("Signal lumineux de circulation du groupe (ISR, livre 1, 6e partie, art. 109-3)");
+const INFOBULLE_MINI = t("Durée minimale du vert : 6 s au moins (ISR, 6e partie, art. 110 C1)");
+const INFOBULLE_JAUNE_ENTETE = t("Véhicules : jaune fixe de 3 s (agglomération) ou 5 s (hors agglomération, feu au jaune clignotant). Piétons : temps de dégagement, les feux piétons n'ayant pas de jaune (ISR, 6e partie, art. 110 C1)");
 const infobulleJaune = (type: string | undefined): string => {
     if (type === 'P' || type === 'Piéton') {
-        return "Temps de dégagement piéton : les feux piétons R12 n'ont pas de jaune (ISR, 6e partie, art. 110 C1). "
-            + "Durée de traversée à 1 m/s, dessinée en rouge après le vert";
+        return t("Temps de dégagement piéton : les feux piétons R12 n'ont pas de jaune (ISR, 6e partie, art. 110 C1). Durée de traversée à 1 m/s, dessinée en rouge après le vert");
     }
     if (type === 'CY' || type === 'Cycliste') {
-        return "Temps de dégagement du cycle, dessiné en pointillé rouge après le vert. "
-            + "Sur feu tricolore cycles (R13c), jaune fixe de 3 s ou 5 s (ISR, 6e partie, art. 110 C1)";
+        return t("Temps de dégagement du cycle, dessiné en pointillé rouge après le vert. Sur feu tricolore cycles (R13c), jaune fixe de 3 s ou 5 s (ISR, 6e partie, art. 110 C1)");
     }
-    return "Jaune fixe : 3 s en agglomération, 5 s hors agglomération ou pour un feu au jaune clignotant (ISR, 6e partie, art. 110 C1)";
+    return t("Jaune fixe : 3 s en agglomération, 5 s hors agglomération ou pour un feu au jaune clignotant (ISR, 6e partie, art. 110 C1)");
 };
 
 /** Signal et courant proposés au choix du type, quand ces champs sont libres. */
@@ -88,14 +86,14 @@ const GroupTable = ({ groups, updateGroupParams, cycleLength, showGroupNames = t
             {/* En fenêtre détachée, le bandeau porte déjà ce titre. */}
             {!titreEnBandeau && (
                 <h3 className="group-table-title" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    Formulaire <MentionVerrou section="configuration" />
+                    {t('Formulaire')} <MentionVerrou section="configuration" />
                     {onDetach && (
                         <button
                             className="detach-btn"
                             onClick={onDetach}
-                            title={tip("Détacher dans une fenêtre séparée")}
+                            title={tip(t("Détacher dans une fenêtre séparée"))}
                         >
-                            Détacher
+                            {t('Détacher')}
                         </button>
                     )}
                 </h3>
@@ -105,8 +103,8 @@ const GroupTable = ({ groups, updateGroupParams, cycleLength, showGroupNames = t
                 <div className="empty-state-overlay">
                     <EmptyState
                         icon="list"
-                        title="Formulaire non renseigné"
-                        hint="Saisissez les noms des groupes de feu ainsi que les types (Véhicules, Piéton, Cycliste, etc.) dans la colonne « Type »."
+                        title={t('Formulaire non renseigné')}
+                        hint={t("Saisissez les noms des groupes de feu ainsi que les types (Véhicules, Piéton, Cycliste, etc.) dans la colonne « Type ».")}
                     />
                 </div>
             )}
@@ -114,12 +112,12 @@ const GroupTable = ({ groups, updateGroupParams, cycleLength, showGroupNames = t
                 <thead>
                     <tr>
                         <th>GF</th>
-                        {showGroupNames && <th>Nom</th>}
-                        <th>Type</th>
-                        <th title={tip(INFOBULLE_SIGNAL)}>Signal</th>
-                        <th>Courant</th>
-                        <th title={tip(INFOBULLE_MINI)}>Mini</th>
-                        <th title={tip(INFOBULLE_JAUNE_ENTETE)}>Jaune</th>
+                        {showGroupNames && <th>{t('Nom')}</th>}
+                        <th>{t('Type')}</th>
+                        <th title={tip(INFOBULLE_SIGNAL)}>{t('Signal')}</th>
+                        <th>{t('Courant')}</th>
+                        <th title={tip(INFOBULLE_MINI)}>{t('Mini')}</th>
+                        <th title={tip(INFOBULLE_JAUNE_ENTETE)}>{t('Jaune')}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -162,7 +160,7 @@ const GroupTable = ({ groups, updateGroupParams, cycleLength, showGroupNames = t
                                         type={g.type}
                                         courant={g.courant}
                                         onChange={(signal) => updateGroupParams(g.id, { signal })}
-                                        label={`Signal du groupe ${g.id}`}
+                                        label={t('Signal du groupe {n}', { n: g.id })}
                                         title={tip(libelleSignalIsr(g.signal) ?? INFOBULLE_SIGNAL)}
                                         tooltipsEnabled={tooltipsEnabled}
                                     />
@@ -174,15 +172,15 @@ const GroupTable = ({ groups, updateGroupParams, cycleLength, showGroupNames = t
                                         value={g.courant || ''}
                                         onChange={(e) => updateGroupParams(g.id, { courant: e.target.value })}
                                         title={tip(
-                                            g.courant === 'TD' ? 'Flèche tout droit' :
-                                            g.courant === 'TàD' ? 'Flèche tourne à droite' :
-                                            g.courant === 'TàG' ? 'Flèche tourne à gauche' :
-                                            g.courant === 'TD_TàD' ? 'Flèche tout droit - tourne à droite' :
-                                            g.courant === 'TD_TàG' ? 'Flèche tout droit - tourne à gauche' :
-                                            g.courant === 'TD_G_D' ? 'Flèche tout droit - tourne à gauche et à droite' :
-                                            g.courant === 'Piéton' ? 'Flèche 2 sens' :
-                                            g.courant === 'Cycle' ? 'Flèche 1 sens, trait fin' :
-                                            g.courant === 'PP' ? 'Triangle de priorité piéton' : ''
+                                            g.courant === 'TD' ? t('Flèche tout droit') :
+                                            g.courant === 'TàD' ? t('Flèche tourne à droite') :
+                                            g.courant === 'TàG' ? t('Flèche tourne à gauche') :
+                                            g.courant === 'TD_TàD' ? t('Flèche tout droit - tourne à droite') :
+                                            g.courant === 'TD_TàG' ? t('Flèche tout droit - tourne à gauche') :
+                                            g.courant === 'TD_G_D' ? t('Flèche tout droit - tourne à gauche et à droite') :
+                                            g.courant === 'Piéton' ? t('Flèche 2 sens') :
+                                            g.courant === 'Cycle' ? t('Flèche 1 sens, trait fin') :
+                                            g.courant === 'PP' ? t('Triangle de priorité piéton') : ''
                                         )}
                                     >
                                         <option value=""></option>
@@ -192,8 +190,8 @@ const GroupTable = ({ groups, updateGroupParams, cycleLength, showGroupNames = t
                                         <option value="TD_TàD">TD_TàD</option>
                                         <option value="TD_TàG">TD_TàG</option>
                                         <option value="TD_G_D">TD_G_D</option>
-                                        <option value="Piéton">Piéton</option>
-                                        <option value="Cycle">Cycle</option>
+                                        <option value="Piéton">{t('Piéton')}</option>
+                                        <option value="Cycle">{t('Cycle')}</option>
                                         <option value="PP">PP</option>
                                     </select>
                                 </td>

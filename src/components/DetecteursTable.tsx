@@ -16,6 +16,7 @@ import {
 } from '../utils/detecteurs';
 import type { CategorieDetecteur, Detecteur, Groupe } from '../types/projet';
 import './DetecteursTable.css';
+import { t } from '../i18n';
 
 interface DetecteursTableProps {
     detecteurs: Detecteur[];
@@ -50,7 +51,7 @@ const DetecteursTable = ({
 
     const enTeteTriable = (colonne: ColonneTriDetecteur, libelle: string, aide: string) => {
         const sens = tri?.colonne === colonne ? tri.sens : null;
-        const prochain = sens === null ? 'croissant' : sens === 'croissant' ? 'décroissant' : 'ordre de saisie';
+        const prochain = sens === null ? t('croissant') : sens === 'croissant' ? t('décroissant') : t('ordre de saisie');
         return (
             <th aria-sort={sens === 'croissant' ? 'ascending' : sens === 'decroissant' ? 'descending' : 'none'}>
                 <button
@@ -58,7 +59,7 @@ const DetecteursTable = ({
                     className={`detecteurs-tri ${sens ? 'actif' : ''}`}
                     data-verrou-autorise
                     onClick={() => changerTri(colonne)}
-                    title={`${aide} — cliquer pour trier : ${prochain}`}
+                    title={t('{aide} — cliquer pour trier : {ordre}', { aide, ordre: prochain })}
                 >
                     {libelle}
                     <span className="detecteurs-tri-sens" aria-hidden="true">
@@ -83,9 +84,11 @@ const DetecteursTable = ({
 
     const supprimer = async (detecteur: Detecteur) => {
         const ok = await askConfirm({
-            title: 'Supprimer le détecteur',
-            message: `Supprimer « ${detecteur.nom.trim() || 'ce détecteur'} » ?`,
-            confirmLabel: 'Supprimer',
+            title: t('Supprimer le détecteur'),
+            message: detecteur.nom.trim()
+                ? t('Supprimer « {nom} » ?', { nom: detecteur.nom.trim() })
+                : t('Supprimer « ce détecteur » ?'),
+            confirmLabel: t('Supprimer'),
             danger: true
         });
         if (ok) onChange(detecteurs.filter(d => d.id !== detecteur.id));
@@ -102,15 +105,15 @@ const DetecteursTable = ({
             <div className="detecteurs-container">
                 {!titreEnBandeau && (
                     <h3 className="detecteurs-titre">
-                        Détecteurs <MentionVerrou section="detecteurs" />
+                        {t('Détecteurs')} <MentionVerrou section="detecteurs" />
                         {onDetach && (
                             <button
                                 className="detach-btn"
                                 data-verrou-autorise
                                 onClick={onDetach}
-                                title="Détacher dans une fenêtre séparée"
+                                title={t('Détacher dans une fenêtre séparée')}
                             >
-                                Détacher
+                                {t('Détacher')}
                             </button>
                         )}
                     </h3>
@@ -119,11 +122,11 @@ const DetecteursTable = ({
                 <table className="detecteurs-table">
                     <thead>
                         <tr>
-                            {enTeteTriable('nom', 'Nom', 'Nom du détecteur')}
-                            {enTeteTriable('categorie', 'Type', 'Type de détecteur')}
-                            {enTeteTriable('gf', 'GF', 'Groupe de feu concerné')}
-                            <th title="Longueur d’une boucle, en mètres">Dim. (m)</th>
-                            <th aria-label="Actions" />
+                            {enTeteTriable('nom', t('Nom'), t('Nom du détecteur'))}
+                            {enTeteTriable('categorie', t('Type'), t('Type de détecteur'))}
+                            {enTeteTriable('gf', 'GF', t('Groupe de feu concerné'))}
+                            <th title={t('Longueur d’une boucle, en mètres')}>{t('Dim. (m)')}</th>
+                            <th aria-label={t('Actions')} />
                         </tr>
                     </thead>
                     <tbody>
@@ -134,7 +137,7 @@ const DetecteursTable = ({
                                     <td>
                                         <LocalInput
                                             className="input-nom-detecteur"
-                                            aria-label="Nom du détecteur"
+                                            aria-label={t('Nom du détecteur')}
                                             value={d.nom}
                                             onCommit={(valeur) => remplacer(d.id, { nom: valeur })}
                                             selectOnFocus={/^Détecteur \d+$/.test(d.nom)}
@@ -143,7 +146,7 @@ const DetecteursTable = ({
                                     <td>
                                         <select
                                             className="input-categorie-detecteur"
-                                            aria-label="Type du détecteur"
+                                            aria-label={t('Type du détecteur')}
                                             value={d.categorie}
                                             onChange={(e) => {
                                                 const categorie = e.target.value as CategorieDetecteur;
@@ -158,13 +161,13 @@ const DetecteursTable = ({
                                     <td>
                                         <select
                                             className="input-gf-detecteur"
-                                            aria-label="Groupe de feu du détecteur"
+                                            aria-label={t('Groupe de feu du détecteur')}
                                             value={d.gf === null ? '' : String(d.gf)}
                                             onChange={(e) => remplacer(d.id, {
                                                 gf: e.target.value === '' ? null : Number(e.target.value)
                                             })}
                                         >
-                                            <option value="">— Aucun —</option>
+                                            <option value="">{t('— Aucun —')}</option>
                                             {groups.map(g => (
                                                 <option key={g.id} value={g.id}>{libelleGroupe(g.id)}</option>
                                             ))}
@@ -173,7 +176,7 @@ const DetecteursTable = ({
                                     <td>
                                         <LocalInput
                                             className="input-dimension-detecteur"
-                                            aria-label="Dimension du détecteur"
+                                            aria-label={t('Dimension du détecteur')}
                                             value={dimensionSaisissable(d.categorie) ? (d.dimension ?? '') : ''}
                                             onCommit={(valeur) => remplacer(d.id, {
                                                 dimension: dimensionDepuisSaisie(valeur, d.categorie)
@@ -187,14 +190,14 @@ const DetecteursTable = ({
                                         <button
                                             className="btn-dupliquer-detecteur"
                                             onClick={() => dupliquer(d.id)}
-                                            title="Dupliquer ce détecteur"
+                                            title={t('Dupliquer ce détecteur')}
                                         >
                                             ⧉
                                         </button>
                                         <button
                                             className="btn-supprimer-detecteur"
                                             onClick={() => { void supprimer(d); }}
-                                            title="Supprimer ce détecteur"
+                                            title={t('Supprimer ce détecteur')}
                                         >
                                             ×
                                         </button>
@@ -207,17 +210,16 @@ const DetecteursTable = ({
 
                 {detecteurs.length === 0 && (
                     <p className="detecteurs-vide">
-                        Aucun détecteur. Ajoutez-en un avec le bouton ci-dessous.
+                        {t('Aucun détecteur. Ajoutez-en un avec le bouton ci-dessous.')}
                     </p>
                 )}
 
                 <button className="btn-ajouter-detecteur" onClick={ajouter}>
-                    + Ajouter un détecteur
+                    {t('+ Ajouter un détecteur')}
                 </button>
 
                 <p className="detecteurs-note">
-                    Les boucles font 1 m de large : seule leur longueur se saisit.
-                    La boucle de comptage est proposée à 2 m, posée après le carrefour.
+                    {t('Les boucles font 1 m de large : seule leur longueur se saisit. La boucle de comptage est proposée à 2 m, posée après le carrefour.')}
                 </p>
             </div>
         </ZoneVerrouSaisie>

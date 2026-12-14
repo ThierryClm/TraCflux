@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 /**
  * TraCflux affiché dans un cadre (iframe) d'un autre site — le panneau
  * Aperçu de Molted, par exemple. Le navigateur y refuse les fenêtres
@@ -34,7 +36,7 @@ export const acceptDesTypes = (options?: FilePickerOptionsLike): string =>
 const handleLectureSeule = (fichier: File): FileSystemFileHandleLike => ({
     name: fichier.name,
     getFile: () => Promise.resolve(fichier),
-    createWritable: () => Promise.reject(new DOMException('Fichier ouvert en lecture seule.', 'NotAllowedError'))
+    createWritable: () => Promise.reject(new DOMException(t('Fichier ouvert en lecture seule.'), 'NotAllowedError'))
 });
 
 /** showOpenFilePicker par le sélecteur classique ; rejette en AbortError si l'on annule. */
@@ -49,12 +51,12 @@ export const ouvrirParSelecteurClassique = (options?: FilePickerOptionsLike, doc
         champ.addEventListener('change', () => {
             const fichiers = Array.from(champ.files || []);
             finir();
-            if (fichiers.length === 0) reject(new DOMException('Aucun fichier choisi.', 'AbortError'));
+            if (fichiers.length === 0) reject(new DOMException(t('Aucun fichier choisi.'), 'AbortError'));
             else resolve(fichiers.map(handleLectureSeule));
         });
         champ.addEventListener('cancel', () => {
             finir();
-            reject(new DOMException('Sélection annulée.', 'AbortError'));
+            reject(new DOMException(t('Sélection annulée.'), 'AbortError'));
         });
         doc.body.appendChild(champ);
         champ.click();

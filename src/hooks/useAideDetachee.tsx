@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import usePopupWindow from './usePopupWindow';
 import HelpContentDiffere from '../components/HelpContentDiffere';
 import { ECRAN_MOBILE } from '../utils/ecranMobile';
+import { t } from '../i18n';
 
 const chargerAide = () => import('../components/HelpContent');
 
@@ -19,7 +20,7 @@ const useAideDetachee = (helpModal: boolean, setHelpModal: (ouverte: boolean) =>
         geometryKey: 'aide',
         isOpen: helpModal && !aideDansLaPage,
         onClose: () => setHelpModal(false),
-        title: 'Aide - TraCflux',
+        title: t('Aide - TraCflux'),
         width: 960,
         height: 820
     });

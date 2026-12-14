@@ -1,4 +1,5 @@
 import type { RecentGreenWave } from '../../utils/greenWaveStorage';
+import { localeIntl, t } from '../../i18n';
 
 interface GreenWaveRestoreModalProps {
     entries: RecentGreenWave[];
@@ -11,7 +12,7 @@ interface GreenWaveRestoreModalProps {
 const formatDate = (iso: string | undefined): string => {
     if (!iso) return '—';
     try {
-        return new Date(iso).toLocaleDateString('fr-FR', {
+        return new Date(iso).toLocaleDateString(localeIntl(), {
             day: '2-digit', month: '2-digit', year: 'numeric',
             hour: '2-digit', minute: '2-digit'
         });
@@ -27,19 +28,19 @@ const formatDate = (iso: string | undefined): string => {
 const GreenWaveRestoreModal = ({ entries, selectedName, onSelect, onRestore, onClose }: GreenWaveRestoreModalProps) => (
     <div className="gw-about-overlay" onClick={onClose}>
         <div className="gw-about-modal" onClick={(e) => e.stopPropagation()} style={{ minWidth: '500px', maxWidth: '700px' }}>
-            <h3 style={{ margin: '0 0 12px 0', color: '#4ecdc4' }}>Restaurer un projet récent</h3>
+            <h3 style={{ margin: '0 0 12px 0', color: '#4ecdc4' }}>{t('Restaurer un projet récent')}</h3>
             {entries.length === 0 ? (
                 <div style={{ color: '#aaa', padding: '20px', textAlign: 'center' }}>
-                    Aucune onde verte sauvegardée dans le cache navigateur.
+                    {t('Aucune onde verte sauvegardée dans le cache navigateur.')}
                 </div>
             ) : (
                 <div style={{ maxHeight: '50vh', overflowY: 'auto', border: '1px solid #555', borderRadius: '4px' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9em' }}>
                         <thead>
                             <tr style={{ background: '#444', color: '#eee' }}>
-                                <th style={{ padding: '8px', textAlign: 'left' }}>Nom</th>
-                                <th style={{ padding: '8px', textAlign: 'right', whiteSpace: 'nowrap' }}>Carrefours</th>
-                                <th style={{ padding: '8px', textAlign: 'right', whiteSpace: 'nowrap' }}>Modifié le</th>
+                                <th style={{ padding: '8px', textAlign: 'left' }}>{t('Nom')}</th>
+                                <th style={{ padding: '8px', textAlign: 'right', whiteSpace: 'nowrap' }}>{t('Carrefours')}</th>
+                                <th style={{ padding: '8px', textAlign: 'right', whiteSpace: 'nowrap' }}>{t('Modifié le')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -69,7 +70,7 @@ const GreenWaveRestoreModal = ({ entries, selectedName, onSelect, onRestore, onC
                     onClick={onClose}
                     style={{ background: '#555', color: '#fff', border: '1px solid #666', padding: '6px 16px', borderRadius: '4px', cursor: 'pointer' }}
                 >
-                    Annuler
+                    {t('Annuler')}
                 </button>
                 <button
                     onClick={() => selectedName && onRestore(selectedName)}
@@ -84,7 +85,7 @@ const GreenWaveRestoreModal = ({ entries, selectedName, onSelect, onRestore, onC
                         fontWeight: 'bold'
                     }}
                 >
-                    Restaurer
+                    {t('Restaurer')}
                 </button>
             </div>
         </div>

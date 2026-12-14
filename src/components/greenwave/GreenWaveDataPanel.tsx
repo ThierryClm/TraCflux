@@ -1,5 +1,6 @@
 import { intersectionTitle } from '../../utils/greenWaveRelink';
 import type { GreenWaveIntersection } from '../../types/greenWave';
+import { t } from '../../i18n';
 
 /** Sens de la ligne survolée dans le tableau : GF montant (M) ou descendant (D). */
 export type GreenWaveDirection = 'M' | 'D';
@@ -50,35 +51,35 @@ const GreenWaveDataPanel = ({
     return (
         <div className="green-wave-params-panel">
             <h3>
-                Tableau des données saisies
+                {t('Tableau des données saisies')}
                 <button
                     className="btn-add-intersection"
                     onClick={onAddIntersection}
-                    title="Ajouter un carrefour"
+                    title={t('Ajouter un carrefour')}
                 >+</button>
                 {showDetachButton && (
                     <button
                         className="btn-detach-datatable"
                         onClick={onDetach}
-                        title="Ouvrir le tableau dans une fenêtre séparée pour libérer l'espace"
-                    >Détacher</button>
+                        title={t("Ouvrir le tableau dans une fenêtre séparée pour libérer l'espace")}
+                    >{t('Détacher')}</button>
                 )}
             </h3>
             <table className="green-wave-data-table">
                 <thead>
                     <tr>
-                        <th rowSpan={2}>Ordre</th>
-                        <th rowSpan={2}>Carrefour</th>
-                        <th rowSpan={2}>PF</th>
-                        <th rowSpan={2}>Cycle</th>
-                        <th colSpan={2} className="gf-montant-header">GF Montant</th>
-                        <th colSpan={2} className="gf-descendant-header">GF Descendant</th>
+                        <th rowSpan={2}>{t('Ordre')}</th>
+                        <th rowSpan={2}>{t('Carrefour')}</th>
+                        <th rowSpan={2}>{t('PF')}</th>
+                        <th rowSpan={2}>{t('Cycle')}</th>
+                        <th colSpan={2} className="gf-montant-header">{t('GF Montant')}</th>
+                        <th colSpan={2} className="gf-descendant-header">{t('GF Descendant')}</th>
                     </tr>
                     <tr className="sub-header">
-                        <th style={{ color: '#4CAF50' }}>Groupe</th>
-                        <th style={{ color: '#4CAF50' }}>Dist</th>
-                        <th style={{ color: '#FF9800' }}>Groupe</th>
-                        <th style={{ color: '#FF9800' }}>Dist</th>
+                        <th style={{ color: '#4CAF50' }}>{t('Groupe')}</th>
+                        <th style={{ color: '#4CAF50' }}>{t('Dist')}</th>
+                        <th style={{ color: '#FF9800' }}>{t('Groupe')}</th>
+                        <th style={{ color: '#FF9800' }}>{t('Dist')}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -89,7 +90,7 @@ const GreenWaveDataPanel = ({
                             <tr
                                 key={idx}
                                 className={hasCycleConflict ? 'row-cycle-conflict' : ''}
-                                title={`Fichier : ${intersection.projectName}`}
+                                title={t('Fichier : {fichier}', { fichier: intersection.projectName })}
                             >
                                 <td className="col-order">
                                     <div className="order-controls">
@@ -97,14 +98,14 @@ const GreenWaveDataPanel = ({
                                             className="btn-move"
                                             onClick={() => onMove(idx, 'up')}
                                             disabled={idx === 0}
-                                            title="Monter"
+                                            title={t('Monter')}
                                         >↑</button>
                                         <span>{idx + 1}</span>
                                         <button
                                             className="btn-move"
                                             onClick={() => onMove(idx, 'down')}
                                             disabled={idx === intersections.length - 1}
-                                            title="Descendre"
+                                            title={t('Descendre')}
                                         >↓</button>
                                     </div>
                                 </td>
@@ -114,7 +115,7 @@ const GreenWaveDataPanel = ({
                                         <button
                                             className="btn-relink-dossier"
                                             onClick={() => onRelink(idx)}
-                                            title="Changer de dossier… (dossier renommé ou nouvelle version)"
+                                            title={t('Changer de dossier… (dossier renommé ou nouvelle version)')}
                                         >⇄</button>
                                     </div>
                                 </td>
@@ -130,7 +131,7 @@ const GreenWaveDataPanel = ({
                                         ))}
                                     </select>
                                 </td>
-                                <td className={`col-cycle ${hasCycleConflict ? 'cycle-conflict' : ''}`} title={hasCycleConflict ? `Cycle différent du cycle de référence (${referenceCycle}s)` : undefined}>
+                                <td className={`col-cycle ${hasCycleConflict ? 'cycle-conflict' : ''}`} title={hasCycleConflict ? t('Cycle différent du cycle de référence ({cycle}s)', { cycle: referenceCycle }) : undefined}>
                                     {intersection.cycleLength}
                                 </td>
                                 <td
@@ -145,7 +146,7 @@ const GreenWaveDataPanel = ({
                                     >
                                         {intersection.groups.map(g => (
                                             <option key={g.id} value={g.id}>
-                                                G{g.id} - {g.name || 'Sans nom'}
+                                                G{g.id} - {g.name || t('Sans nom')}
                                             </option>
                                         ))}
                                     </select>
@@ -176,7 +177,7 @@ const GreenWaveDataPanel = ({
                                     >
                                         {intersection.groups.map(g => (
                                             <option key={g.id} value={g.id}>
-                                                G{g.id} - {g.name || 'Sans nom'}
+                                                G{g.id} - {g.name || t('Sans nom')}
                                             </option>
                                         ))}
                                     </select>

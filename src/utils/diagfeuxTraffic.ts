@@ -1,5 +1,6 @@
 import type { Groupe, JeuTrafic } from '../types/projet';
 import { attr, boolOf, kid, kids, numOf, txt, value } from './diagfeuxXml';
+import { t } from '../i18n';
 
 /**
  * Agrège uniquement les couples O-D dont le groupe est déterminable. Les voies
@@ -43,16 +44,16 @@ export const readDiagfeuxTraffic = (variante: Element, groups: Groupe[], warning
     const owners = new Map<number, number[]>();
     couples.forEach((keys, i) => keys.forEach(key => owners.set(key, [...(owners.get(key) ?? []), i])));
 
-    trafics.forEach((t, ti) => {
-        const original = txt(t, 'Nom') || `Trafic ${ti + 1}`;
+    trafics.forEach((trafic, ti) => {
+        const original = txt(trafic, 'Nom') || `Trafic ${ti + 1}`;
         let name = original;
         for (let suffix = 2; Object.hasOwn(datasets, name); suffix++) name = `${original} (${suffix})`;
         names.push(name);
         const dataset: JeuTrafic = Object.create(null);
         datasets[name] = dataset;
-        const q = kids(t, 'QVéhicule').map(value);
-        const qp = kids(t, 'QPiéton').map(value);
-        const uvp = boolOf(t, 'UVP');
+        const q = kids(trafic, 'QVéhicule').map(value);
+        const qp = kids(trafic, 'QPiéton').map(value);
+        const uvp = boolOf(trafic, 'UVP');
         const stride = uvp ? 1 : 3;
         const validQ = count > 0 && q.length === count * count * stride && q.every(v => Number.isFinite(v) && v >= 0);
         const validQP = count > 0 && qp.length === count && qp.every(v => Number.isFinite(v) && v >= 0);
@@ -73,16 +74,16 @@ export const readDiagfeuxTraffic = (variante: Element, groups: Groupe[], warning
             if (volume !== undefined) dataset[g.id] = { trafficVol: Math.round(volume * 10) / 10 };
             else missing++;
         });
-        if (missing) warnings.push(`Trafic « ${name} » : ${missing} groupe(s) sans affectation certaine (mode tableur, trajectoires absentes, courant partagé ou données incomplètes). Matrices O-D conservées dans les commentaires du projet.`);
-        if (!uvp && Object.keys(dataset).length) warnings.push(`Trafic « ${name} » : conversion en uvp/h avec PL × 2 et deux-roues × 0,3.`);
+        if (missing) warnings.push(t('Trafic « {nom} » : {n} groupe(s) sans affectation certaine (mode tableur, trajectoires absentes, courant partagé ou données incomplètes). Matrices O-D conservées dans les commentaires du projet.', { nom: name, n: missing }));
+        if (!uvp && Object.keys(dataset).length) warnings.push(t('Trafic « {nom} » : conversion en uvp/h avec PL × 2 et deux-roues × 0,3.', { nom: name }));
         // Conserver aussi les données sources non affectables, sans transformer
         // une absence d'information en débit nul.
         comments.push([
             `Trafic DiagFeux « ${name} » — ${uvp ? 'uvp/h' : 'véhicules/h, triplets VL/PL/2R'}.`,
             `Branches dans l'ordre : ${branches.map((b, i) => `${i}: ${txt(b, 'NomRue') || i}`).join(', ')}.`,
-            `QVéhicule (origine puis destination, diagonale comprise) : ${kids(t, 'QVéhicule').map(e => e.textContent?.trim()).join(', ')}.`,
-            `QPiéton (piétons/h, par branche) : ${kids(t, 'QPiéton').map(e => e.textContent?.trim()).join(', ')}.`,
-            txt(t, 'TraficComment')
+            `QVéhicule (origine puis destination, diagonale comprise) : ${kids(trafic, 'QVéhicule').map(e => e.textContent?.trim()).join(', ')}.`,
+            `QPiéton (piétons/h, par branche) : ${kids(trafic, 'QPiéton').map(e => e.textContent?.trim()).join(', ')}.`,
+            txt(trafic, 'TraficComment')
         ].filter(Boolean).join('\n'));
     });
     return { datasets, names, comments };

@@ -3,6 +3,7 @@ import { MAX_GROUPS } from '../../utils/pfHelpers';
 import { PERMISSIONS } from '../../hooks/useAuth';
 import { toast } from '../../utils/toast';
 import { PF_EN_SERVICE, PF_INVALIDE, PF_VALIDE } from '../../utils/pfCouleurs';
+import { selon, t } from '../../i18n';
 
 type PermissionLevel = keyof typeof PERMISSIONS;
 type PlanId = number;
@@ -94,12 +95,18 @@ function ProjectHeader({
 
             {isExample && (
                 <div className="example-banner" role="status">
-                    🧪 Projet exemple — librement modifiable, mais <strong>non enregistrable</strong> (sauvegarde et stockage désactivés). Faites <strong>Fichier → Nouveau projet</strong> pour démarrer le vôtre.
+                    {selon(
+                        <>🧪 Projet exemple — librement modifiable, mais <strong>non enregistrable</strong> (sauvegarde et stockage désactivés). Faites <strong>Fichier → Nouveau projet</strong> pour démarrer le vôtre.</>,
+                        <>🧪 Example project — free to edit, but <strong>cannot be saved</strong> (saving and storage disabled). Use <strong>File → New project</strong> to start your own.</>,
+                    )}
                 </div>
             )}
             {dossierReadOnly && (
                 <div className="readonly-banner" role="status">
-                    🔒 Dossier en <strong>lecture seule</strong> — les données d'entrée sont verrouillées et la sauvegarde est désactivée, pour préserver l'intégrité du dossier transmis. Consultation, simulation et fenêtres détachées restent disponibles.
+                    {selon(
+                        <>🔒 Dossier en <strong>lecture seule</strong> — les données d'entrée sont verrouillées et la sauvegarde est désactivée, pour préserver l'intégrité du dossier transmis. Consultation, simulation et fenêtres détachées restent disponibles.</>,
+                        <>🔒 <strong>Read-only</strong> file — input data is locked and saving is disabled to preserve the integrity of the file supplied. Viewing, simulation and detached windows remain available.</>,
+                    )}
                 </div>
             )}
             <header className="app-header" onMouseEnter={() => { helpZoneRef.current = 'interface'; }}>
@@ -110,16 +117,16 @@ function ProjectHeader({
                         type="text"
                         value={intersectionName}
                         onChange={(e) => setIntersectionName(e.currentTarget.value)}
-                        placeholder="Nom du carrefour"
-                        aria-label="Nom du carrefour"
+                        placeholder={t("Nom du carrefour")}
+                        aria-label={t("Nom du carrefour")}
                         size={60}
-                        title={tip("Nom du carrefour — indépendant du nom du fichier JSON")}
+                        title={tip(t("Nom du carrefour — indépendant du nom du fichier JSON"))}
                     />
                     {isDirty && (
                         <span
                             className="unsaved-indicator"
-                            title={tip("Modifications non sauvegardées")}
-                            aria-label="Modifications non sauvegardées"
+                            title={tip(t("Modifications non sauvegardées"))}
+                            aria-label={t("Modifications non sauvegardées")}
                         >*</span>
                     )}
                     <label className="gfx-label">
@@ -139,11 +146,11 @@ function ProjectHeader({
                                 if (!isNaN(newCount) && newCount >= 1 && newCount <= MAX_GROUPS && newCount !== groups.length) {
                                     const isReduce = newCount < groups.length;
                                     const ok = await askConfirm({
-                                        title: isReduce ? 'Réduire le nombre de groupes' : 'Ajouter des groupes',
+                                        title: isReduce ? t('Réduire le nombre de groupes') : t('Ajouter des groupes'),
                                         message: isReduce
-                                            ? `Réduire de ${groups.length} à ${newCount} groupes de feu supprimera les paramètres des groupes supprimés sur l'ensemble des plans de feu.\n\nConfirmer ?`
-                                            : `L'ajout de groupes de feux s'appliquera pour l'ensemble des plans de feu.\n\nConfirmer ?`,
-                                        confirmLabel: 'Confirmer',
+                                            ? t("Réduire de {avant} à {apres} groupes de feu supprimera les paramètres des groupes supprimés sur l'ensemble des plans de feu.\n\nConfirmer ?", { avant: groups.length, apres: newCount })
+                                            : t("L'ajout de groupes de feux s'appliquera pour l'ensemble des plans de feu.\n\nConfirmer ?"),
+                                        confirmLabel: t('Confirmer'),
                                         danger: isReduce,
                                     });
                                     if (ok) {
@@ -163,26 +170,26 @@ function ProjectHeader({
                 <div className="header-actions">
                     <button
                         className="undo-btn"
-                        onClick={() => { if (undo() !== false) toast.info('Action annulée'); }}
+                        onClick={() => { if (undo() !== false) toast.info(t('Action annulée')); }}
                         disabled={!canUndo}
-                        title={tip("Annuler (Ctrl+Z)")}
+                        title={tip(t("Annuler (Ctrl+Z)"))}
                     >
-                        ↶ Annuler
+                        {t('↶ Annuler')}
                     </button>
                     <button
                         className="undo-btn"
-                        onClick={() => { if (redo() !== false) toast.info('Action rétablie'); }}
+                        onClick={() => { if (redo() !== false) toast.info(t('Action rétablie')); }}
                         disabled={!canRedo}
-                        title={tip("Refaire (Ctrl+Y)")}
+                        title={tip(t("Refaire (Ctrl+Y)"))}
                     >
-                        ↷ Refaire
+                        {t('↷ Refaire')}
                     </button>
                     <button
                         className={`toggle-btn ${showDependencies ? 'active' : ''}`}
                         onClick={() => setShowDependencies(!showDependencies)}
-                        title={tip("Afficher/masquer les temps de dégagement")}
+                        title={tip(t("Afficher/masquer les temps de dégagement"))}
                     >
-                        ⟷ Dépendance
+                        {t('⟷ Dépendance')}
                     </button>
                     {showDependencies && (
                         <input
@@ -195,7 +202,7 @@ function ProjectHeader({
                                 setDependencyGap(Math.max(1, Math.min(99, val)));
                             }}
                             className="input-dependency-gap"
-                            title={tip("Écart maximum pour afficher les dépendances (secondes)")}
+                            title={tip(t("Écart maximum pour afficher les dépendances (secondes)"))}
                         />
                     )}
                 </div>
@@ -203,7 +210,7 @@ function ProjectHeader({
                 <div className="status-bar">
                     {displayActiveConflicts.length > 0 ? (
                         <div className="status-error">
-                            {displayActiveConflicts.length} CONFLITS !
+                            {t('{n} CONFLITS !', { n: displayActiveConflicts.length })}
                         </div>
                     ) : (
                         <button
@@ -224,18 +231,18 @@ function ProjectHeader({
                                     setPFColor(activePFId, PF_VALIDE);
                                 }
                             }}
-                            title={tip("Clic : valider / Ctrl+clic : invalider / Alt+clic : plan de feu en service")}
+                            title={tip(t("Clic : valider / Ctrl+clic : invalider / Alt+clic : plan de feu en service"))}
                         >
-                            {pfTabs.find(pf => pf.id === activePFId)?.color === PF_INVALIDE ? 'Invalidé'
-                            : pfTabs.find(pf => pf.id === activePFId)?.color === PF_VALIDE ? 'Validé'
-                            : pfTabs.find(pf => pf.id === activePFId)?.color === PF_EN_SERVICE ? 'En service'
-                            : 'Valider'}
+                            {pfTabs.find(pf => pf.id === activePFId)?.color === PF_INVALIDE ? t('Invalidé')
+                            : pfTabs.find(pf => pf.id === activePFId)?.color === PF_VALIDE ? t('Validé')
+                            : pfTabs.find(pf => pf.id === activePFId)?.color === PF_EN_SERVICE ? t('En service')
+                            : t('Valider')}
                         </button>
                     )}
                 </div>
 
                 {accountsEnabled && (<div className="user-info">
-                    <span className="user-name" title={tip(`Permissions: ${permissionLabel || 'Inconnues'}`)}>
+                    <span className="user-name" title={tip(t('Permissions: {niveau}', { niveau: permissionLabel || t('Inconnues') }))}>
                         {currentUser?.username}
                         {currentUser?.isAdmin && ' (Admin)'}
                     </span>
@@ -246,9 +253,9 @@ function ProjectHeader({
                         <button
                             className="logout-btn"
                             onClick={logout}
-                            title={tip("Se déconnecter")}
+                            title={tip(t("Se déconnecter"))}
                         >
-                            Déconnexion
+                            {t('Déconnexion')}
                         </button>
                     )}
                 </div>)}
