@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './MenuBar.css';
+import LanguageSwitch from './LanguageSwitch';
 
 /**
  * Barre de menu de la fenêtre Onde verte.
@@ -316,6 +317,7 @@ const GreenWaveMenuBar = ({
                     )}
                 </div>
             ))}
+            <LanguageSwitch />
         </div>
     );
 };

@@ -8,6 +8,7 @@ import { SECTIONS_VERROU, usePrefsVerrou } from '../utils/verrouSaisie';
 import { definirOuvertureMenu, libelleMenu, trouverEntreeMenu } from '../utils/renvoiMenu';
 import { toast } from '../utils/toast';
 import './MenuBar.css';
+import LanguageSwitch from './LanguageSwitch';
 import { INFOBULLE_ASSISTANT } from '../utils/prerequisAssistant';
 
 /** Une entrée de menu : action, case à cocher, séparateur, en-tête, sous-menu ou curseur. */
@@ -1036,6 +1037,7 @@ const MenuBar = ({
                     )}
                 </div>
             ))}
+            <LanguageSwitch />
         </div>
     );
 };
