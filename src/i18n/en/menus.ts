@@ -160,7 +160,7 @@ const en: Record<string, string> = {
     'Dilatation (zoom)': 'Scale (zoom)',
     'Zoom': 'Zoom',
     'Matrice': 'Matrix',
-    'Détachement': 'Detach',
+    'Détachement': 'Detached windows',
     'Propriétés': 'Properties',
     'Détecteurs': 'Detectors',
     'Données trafic': 'Traffic data',
