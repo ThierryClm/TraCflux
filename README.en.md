@@ -230,6 +230,10 @@ Fixed versions exist only on `cdn.sheetjs.com` (SheetJS withdrew its community e
 
 An [FAQ](FAQ.en.md) answers common questions (data confidentiality, import/export formats, licence, sharing projects, etc.).
 
+## With an AI agent
+
+TraCflux works with **Molted agents**: an AI agent with its own computer can open TraCflux, draft a project from traffic counts and a plan, check the intergreen matrix and conflicts, compare plans and capacity, or prepare the printed dossier, then report back. The engineering calls stay with the traffic engineer. Overview: [molted.studio](https://molted.studio/dreams/ai-agent-for-traffic-signal-design).
+
 ## Services & support
 
 A support service for designing signal timing diagrams is **being considered for a later stage** of the project. The idea: to offer, for complex intersections, help that makes the most of the tool's combined phase-based and signal-group-based control.

@@ -230,6 +230,10 @@ Les versions corrigées existent uniquement sur `cdn.sheetjs.com` (SheetJS a ret
 
 Une [FAQ](FAQ.md) répond aux questions courantes (confidentialité des données, formats d'import/export, licence, partage de projets, etc.).
 
+## Avec un agent IA
+
+TraCflux fonctionne avec les **agents Molted** : un agent IA qui dispose de son propre ordinateur peut ouvrir TraCflux, préparer un projet à partir de comptages et d'un plan, vérifier la matrice et les conflits, comparer les plans et la capacité, ou préparer le dossier imprimé, puis rendre compte. Les choix d'ingénierie restent au traficien. Présentation : [molted.studio](https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design).
+
 ## Services & accompagnement
 
 Un service d'accompagnement à la conception de diagrammes de feux est **envisagé pour une étape ultérieure** du projet. L'idée : proposer, pour les carrefours complexes, une aide tirant parti des capacités combinées de gestion par phase et par groupe de feux qu'offre l'outil.
