@@ -29,3 +29,21 @@
     opacity: 1;
     border-color: currentColor;
 }
+
+/* Téléphone en portrait : les cinq menus occupent presque toute la largeur de
+   390 px. On ne garde que la langue vers laquelle basculer ; la langue
+   courante se lit déjà dans les menus. */
+@media (max-width: 600px) {
+    .language-switch {
+        padding: 0 4px;
+    }
+
+    .language-switch-btn {
+        opacity: 1;
+        border-color: currentColor;
+    }
+
+    .language-switch-btn.active {
+        display: none;
+    }
+}
