@@ -126,13 +126,13 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
 
             {/* Modal À propos */}
             <Modal isOpen={aboutModal} onClose={() => setAboutModal(false)} title={`À propos — ${APP_NAME}`} className="modal-apropos">
-                <div style={{ padding: '10px 4px', textAlign: 'center', position: 'relative' }}>
+                <div style={{ padding: '2px 4px', textAlign: 'center', position: 'relative' }}>
                     <img
                         src="./logo.svg"
                         alt=""
                         style={{
                             position: 'absolute',
-                            top: '4px',
+                            top: '0',
                             right: '8px',
                             width: '80px',
                             height: '80px',
@@ -140,20 +140,23 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                             pointerEvents: 'none'
                         }}
                     />
-                    <div style={{ fontSize: '1.4em', fontWeight: 'bold', color: '#4ecdc4', marginBottom: '8px' }}>
+                    <div style={{ fontSize: '1.4em', fontWeight: 'bold', color: '#4ecdc4', marginBottom: '4px' }}>
                         {APP_NAME}
                     </div>
                     <div style={{ fontSize: '1.1em', color: '#aaa', marginBottom: '4px' }}>
                         Version {APP_VERSION}
                     </div>
-                    <div style={{ fontSize: '0.9em', color: '#888', marginBottom: '20px', maxWidth: '400px', margin: '0 auto 20px' }}>
+                    <div style={{ fontSize: '0.9em', color: '#888' }}>
                         {APP_DESCRIPTION}
                     </div>
-                    <hr style={{ border: 'none', borderTop: '1px solid #444', margin: '16px 0' }} />
+                    <hr style={{ border: 'none', borderTop: '1px solid #444', margin: '10px 0' }} />
                     <div style={{ fontSize: '0.85em', color: '#888', lineHeight: '1.6' }}>
-                        <div>Développée avec <strong>React</strong> + <strong>Vite</strong></div>
-                        <div style={{ marginTop: '8px' }}>© 2026 Thierry Colmon</div>
-                        <div style={{ marginTop: '12px' }}>
+                        <div>
+                            Développée en <strong>TypeScript</strong> avec <strong>React</strong> et <strong>Vite</strong>
+                            {' '}· application web installable (PWA)
+                        </div>
+                        <div style={{ marginTop: '4px' }}>© 2026 Thierry Colmon</div>
+                        <div style={{ marginTop: '4px' }}>
                             Licence{' '}
                             <a
                                 href="https://www.gnu.org/licenses/agpl-3.0.html"
@@ -163,9 +166,7 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                             >
                                 GNU AGPL v3
                             </a>
-                        </div>
-                        <div style={{ marginTop: '4px' }}>
-                            Code source :{' '}
+                            {' '}· Code source :{' '}
                             <a
                                 href="https://github.com/ThierryClm/TraCflux"
                                 target="_blank"
@@ -175,9 +176,9 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                                 github.com/ThierryClm/TraCflux
                             </a>
                         </div>
-                        <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #444' }}>
+                        <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid #444' }}>
                             <strong style={{ color: '#aaa' }}>Confidentialité</strong>
-                            <div style={{ marginTop: '6px', maxWidth: '440px', marginLeft: 'auto', marginRight: 'auto' }}>
+                            <div style={{ marginTop: '4px' }}>
                                 Les données de vos projets restent sur votre ordinateur et ne sont jamais
                                 envoyées par la mesure d’audience. Sur tracflux.com uniquement, une mesure
                                 agrégée des ouvertures, des performances et des sources de visite est réalisée
@@ -185,8 +186,6 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                                 désactivée lorsque le navigateur active Do Not Track ou Global Privacy Control.
                             </div>
                         </div>
-                    </div>
-                    <div style={{ fontSize: '0.9em' }}>
                         <ReglementationAppliquee />
                     </div>
                 </div>
