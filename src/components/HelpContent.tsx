@@ -40,6 +40,39 @@ interface ChapitreAide {
     title: string;
     sections: { id: string; title: string }[];
 }
+/**
+ * Figure de l'aide : une capture du carrefour exemple, légendée et agrandissable.
+ * L'adresse est absolue (à partir de la page), pour rester valide dans la
+ * fenêtre détachée de l'aide, dont le document est vide.
+ */
+const AideFigure = ({ nom, legende, zoom, petite = false, reduite = false, demiZoom = false }: {
+    nom: string; legende: string; zoom?: string; petite?: boolean; reduite?: boolean; demiZoom?: boolean;
+}) => {
+    const [agrandie, setAgrandie] = useState(false);
+    const src = new URL(`aide/${nom}`, window.location.href).href;
+    // Le clic remplace l'image par un détail recadré sur le sujet de la section,
+    // dans le fil du texte, sans voile : l'aide reste utilisable.
+    const srcZoom = zoom ? new URL(`aide/${zoom}`, window.location.href).href : src;
+    const classes = ['aide-figure'];
+    if (petite) classes.push('aide-figure-petite');
+    if (reduite) classes.push('aide-figure-reduite');
+    if (agrandie) classes.push('aide-figure-agrandie');
+    if (agrandie && demiZoom) classes.push('aide-figure-demi-zoom');
+    return (
+        <figure className={classes.join(' ')}>
+            <button type="button" className="aide-figure-image" disabled={!zoom}
+                onClick={() => { if (zoom) setAgrandie(a => !a); }}
+                title={zoom ? (agrandie ? 'Revenir à l\'image' : 'Cliquez pour agrandir') : undefined}>
+                <img src={agrandie ? srcZoom : src} alt={legende} loading="lazy" />
+            </button>
+            <figcaption>
+                {legende}
+                {zoom && <span className="aide-figure-agrandir"> ({agrandie ? 'cliquez pour revenir' : 'cliquez pour agrandir'})</span>}
+            </figcaption>
+        </figure>
+    );
+};
+
 
 const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }: HelpContentProps) => {
     const helpContentRef = useRef<HTMLDivElement>(null);
@@ -334,6 +367,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             <section id="help-config-groupes" className="help-section">
                 <h4>Formulaire</h4>
                 <p>Champs du formulaire (panneau de configuration), dans l'ordre des colonnes :</p>
+                <AideFigure nom="formulaire.webp" legende="Les cinq premiers groupes du formulaire exemple : GF, nom, type, signal, courant, vert mini et jaune." />
                 <ul>
                     <li><strong>GF :</strong> Numéro du groupe de feux (1, 2, 3…), attribué automatiquement. Sert de référence dans la matrice et les actions de micro-régulation.</li>
                     <li><strong>Nom :</strong> Libellé descriptif libre (ex. <em>« rue Tabaga »</em>). Affiché dans le diagramme.</li>
@@ -395,6 +429,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
                 <h4>Matrice des temps interverts</h4>
                 <p>Définit les temps de dégagement (intervert) entre groupes conflictuels.
                 Valeurs acceptées : 3 à 20 secondes.</p>
+                <AideFigure nom="matrice.webp" legende="La matrice du plan PF_90 comparée à celle de PF1 : en vert les valeurs plus courtes, en rouge celles qui sont plus contraignantes." />
                 <p>Dans les différents plans de feux, les valeurs de la matrice sont affichées selon un code couleur :</p>
                 <ul>
                     <li><strong style={{ color: '#fff' }}>Blanc :</strong> Valeur de base, telle que définie dans le plan de feux de référence : le <em>premier onglet</em> de la barre des plans, quel que soit son nom. Déplacer un plan en première position en fait la référence.</li>
@@ -414,6 +449,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             <section id="help-trafic" className="help-section">
                 <h4>Données Trafic</h4>
                 <p>L'onglet Trafic permet de saisir les données de trafic par groupe :</p>
+                <AideFigure nom="trafic.webp" legende="Les données de trafic : coefficient, volume, V.Utile, capacité utilisée (verte, orange, rouge), retard et file maximum." />
                 <ul>
                     <li><strong>Coef :</strong> Coefficient de voie correspondant aux courants de circulation du groupe de feu (partagé entre tous les jeux de données)</li>
                     <li><strong>Trafic :</strong> Volume de trafic (véh/h) - spécifique à chaque jeu de données. Appuyez sur la touche <em>c</em> pour indiquer un trafic coordonné : les véhicules arrivent en peloton pendant le vert, grâce à la coordination avec le carrefour amont (onde verte par exemple), et n'attendent pas au feu. Un petit "c" apparaît à côté de la valeur ; le Retard et la File d'attente du groupe sont mis à 0, tandis que le V.Utile et la capacité utilisée restent calculés sur le volume saisi. Appuyez à nouveau sur <em>c</em> pour retirer la coordination. Une infobulle le rappelle après 2,5 s de survol du champ.</li>
@@ -442,6 +478,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
 
             <section id="help-diagramme" className="help-section">
                 <h4>Champs de saisie</h4>
+                <AideFigure nom="diagramme.webp" zoom="zoom-champs.webp" demiZoom legende="Le diagramme espace-temps du plan PF1_120 ; le clic agrandit les champs de saisie : GF, nom, DA, début, fin et durée." />
                 <ul>
                     <li><strong>DA :</strong> Correspond au code trajet d'une ligne de bus en délai d'approche, communément noté T0, T1, T2... Il identifie la ligne : l'assistant conception y reconnaît les groupes à reposer (chapitre « Points de repos bus ») et indicera les variables de la condition d'attente (T1 donne DA1, TMAB1), et l'animation des boucles s'en sert pour le suivi du bus. Un groupe de bus sans code trajet n'est donc proposé à aucun repos.</li>
                     <li><strong>Déb (Début de vert) :</strong> Position de départ du vert dans le cycle (en secondes depuis le début du cycle)</li>
@@ -509,6 +546,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
 
             <section id="help-actions" className="help-section">
                 <h4>Tableau des conditions de micro-régulation</h4>
+                <AideFigure nom="conditions.webp" zoom="zoom-conditions.webp" legende="Les conditions du plan ACTUEL : actions, plages, Action GF et variables micro indicées." />
                 <ul>
                     <li><strong>GF :</strong> Groupe fonctionnel concerné par l'action</li>
                     <li><strong>Action :</strong> Type d'action (liste déroulante)</li>
@@ -816,6 +854,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             <section className="help-section">
                 <h4>Impression du dossier</h4>
                 <p>Le menu <strong><VoirMenu chemin="Fichier → Imprimer le projet..." /></strong> ouvre un dialog de sélection des sections à inclure dans le dossier imprimé, et du format de page.</p>
+                <AideFigure nom="dossier.webp" petite legende="La fenêtre d'impression du dossier : format de page et sections à inclure, plan de feu par plan de feu." />
                 <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>Format de page : paysage ou portrait</h5>
                 <p>Le sélecteur se trouve en tête du dialog. Le <strong>paysage</strong> est la valeur par défaut : c'est lui qui donne au diagramme la largeur qu'exige un cycle long. Le <strong>portrait</strong> offre 190 mm utiles au lieu de 277, mais 240 mm de hauteur au lieu de 148 — plus favorable aux pages de tableaux. Le format retenu est mémorisé avec le projet.</p>
                 <p>Le choix se fait sur la durée du cycle, par une règle simple. Chaque format a un <strong>cycle de référence</strong> : 120 secondes en paysage, 80 en portrait. En deçà de ce seuil, une seconde vaut toujours la même largeur, quel que soit le plan de feu — deux plans de durées différentes restent donc comparables à la règle. Au-delà, le diagramme est comprimé pour tenir dans la page.</p>
@@ -1028,6 +1067,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             <section className="help-section">
                 <h4>Simulation</h4>
                 <p>L'onglet Simulation permet de tester l'effet des actions de micro-régulation sur le diagramme, <strong>sans modifier le projet original</strong>. Vous cochez les actions à activer, le diagramme se redessine avec le cycle simulé, et vous visualisez conflits et décalages. Décocher les cases revient instantanément à l'état initial.</p>
+                <AideFigure nom="simulation.webp" reduite legende="L'onglet Simulation : scénario choisi et actions du plan, à cocher pour voir leur effet." />
                 <p><strong>Les actions se combinent :</strong> chacune s'applique au cycle déjà transformé par les précédentes. Un point de repos décale la suite pour tous les groupes, un adaptatif partiel seulement pour les groupes de sa plage. Une action dont la zone chevauche la fin du cycle (de 102 à 8 s sur un cycle de 120 s, par exemple) est prise en compte de part et d'autre. Le vert escamotable est barré d'un <strong>bandeau hachuré</strong> sur sa moitié basse, le vert restant visible au-dessus ; l'escamotage coché le fait disparaître. Survoler une action dans la liste allume ses flèches dans l'image du carrefour.</p>
                 <p><strong>Un scénario</strong> est une combinaison d'actions cochées, sous un titre. Chaque <strong>plan de feu</strong> peut en porter plusieurs : ils sont enregistrés avec le projet et se retrouvent à la réouverture. La liste <em>Scénario</em>, en tête du panneau, propose dans l'ordre les deux scénarios fixes <em>Tout coché</em> et <em>Tout décoché</em>, les scénarios du plan (par ordre alphabétique, avec leur nombre d'actions), puis <em>+ Nouveau scénario…</em>, qui demande un titre et retient les cases cochées à cet instant. Les scénarios fixes ne se modifient ni ne se suppriment, et leurs titres sont réservés : des cases changées à partir de l'un d'eux s'enregistrent sous un nouveau scénario. Le titre du scénario choisi titre la section correspondante du dossier imprimé.</p>
                 <p>Cocher ou décocher une action ne modifie pas le scénario enregistré : un <strong>●</strong> orange signale l'écart, et le bouton <em>Enregistrer…</em> le met à jour. Dans sa fenêtre, changer le titre propose de <em>Renommer</em> le scénario ou d'en <em>Créer une copie</em>. <em>Supprimer…</em> retire le scénario de la liste, après confirmation, en laissant les cases cochées. Ouvrir un scénario alors que le ● est affiché demande quoi faire des modifications : <em>Annuler</em> reste sur le scénario modifié sans rien perdre, <em>Abandonner</em> ouvre le scénario demandé en oubliant les modifications, <em>Enregistrer</em> les garde avant de l'ouvrir. Rechoisir le scénario modifié lui-même permet ainsi de revenir à sa version enregistrée.</p>
@@ -1066,6 +1106,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             <section className="help-section">
                 <h4>Assistant conception</h4>
                 <p>L'<strong>assistant de conception de diagramme</strong> sert à <strong>dégrossir rapidement un plan de feux</strong> à partir des trafics. En quelques minutes, il pose une base cohérente et chiffrée — chemin critique, durée de cycle, répartition des verts, placement des groupes, premières conditions de micro-régulation — que l'on affine ensuite plutôt que de partir d'une page blanche. Le menu <strong><VoirMenu chemin="Diagramme → Nouveau plan de feu…" /></strong> crée un plan vierge (verts, débuts et fins vides, sans micro-régulation) et invite à lui associer un jeu de trafic, ou à en saisir un dans l'onglet <em>Trafic</em>.</p>
+                <AideFigure nom="assistant.webp" legende="L'assistant conception : groupes déterminants, capacité prévue, cycle proposé et chapitres de micro-régulation." />
                 <p>Sur le carrefour du TD « croix avec couloir bus d'approche », l'assistant produit en un clic un diagramme complet, <strong>sans aucun conflit</strong> avec la matrice. Les groupes sans vert n'étant pas comptés dans les conflits, un plan en cours de construction n'est pas couvert d'alertes. Ce qu'il apporte surtout : <strong>la rigueur et le temps</strong>. Les calculs fastidieux et les vérifications mécaniques sont faits, chaque proposition est justifiée, et l'on peut consacrer son énergie aux vrais choix de conception.</p>
                 <p>Le menu <strong><VoirMenu chemin="Diagramme → Assistant conception…" /></strong> (disponible dès que le plan de feu affiché a du trafic dans son jeu de données) calcule une durée de cycle par la <strong>méthode de Webster</strong>.</p>
                 <ul>
@@ -1084,6 +1125,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
                     <li><strong>Points de repos bus (proposition) :</strong> pour chaque groupe porteur d'un <strong>code trajet</strong> dans la colonne DA, un point de repos dans les 5 dernières secondes de son vert, à l'instant où le plus de groupes sont au vert (ils profitent tous de l'attente), le plus tard possible à égalité. <em>Appliquer le cycle</em> l'inscrit : abréviation « Att bus », description « attente bus théorique maxi 10 secondes » (la valeur de TMABx, qui fixe la durée du repos en simulation), condition « Attente quittée si TPPh_L<em>n</em> + DAx &gt; N + TMABx », N étant le temps passé dans la phase bus à l'instant du repos, moins 1. Le code trajet du groupe est conservé et sert d'indice aux variables : pour un code T1, la condition utilise DA1 et TMAB1 (et AVert1 lorsqu'elle y figure), et la variable micro « TMAB1 = 10 » est ajoutée si le plan ne l'a pas. Sans chiffre dans le code, x reste à remplacer. Seuls les repos « attente bus théorique » d'un passage précédent sont remplacés ; un repos écrit à la main n'est pas touché.</li>
                     <li><strong>Phasage bulle :</strong> une fois le diagramme saisi, le bouton <em>Initialiser depuis les groupes déterminants</em> du panneau de réglage du phasage bulle crée une bulle par phase, au milieu du vert de son groupe déterminant.</li>
                 </ul>
+                <AideFigure nom="phasage.webp" legende="Le cadre du phasage bulle : les groupes affichés, et les boutons Tout cocher et Tout décocher." />
                 <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>Ce que l'assistant laisse au concepteur</h5>
                 <p>L'assistant est un <strong>excellent point de départ</strong>, pas une conception clé en main. Il est d'autant plus utile qu'on sait ce qu'il fait et ce qu'il laisse à l'utilisateur :</p>
                 <ul>
@@ -1100,6 +1142,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             <section className="help-section">
                 <h4>Analyse du diagramme</h4>
                 <p>Le menu <strong><VoirMenu chemin="Diagramme → Analyse du diagramme..." /></strong> ouvre une fenêtre qui <strong>relit le plan de feu actif</strong> et rassemble ce qu'il n'applique pas : durées, attentes, traversées piétonnes, matrice des temps interverts, signaux, image du carrefour et capacité. Elle ne juge pas à votre place et ne modifie rien : elle <strong>signale</strong>, vous <strong>décidez</strong>.</p>
+                <AideFigure nom="analyse.webp" legende="L'analyse du plan PF_90 : règles non respectées, recommandations et points d'attention, suggestions." />
                 <p>L'intérêt est de disposer, avant de livrer un dossier, d'un <strong>regard systématique</strong> sur le plan : les oublis de saisie, les incohérences entre la matrice et le diagramme et les réglages qui s'écartent des règles ou des bonnes pratiques ressortent sans qu'il faille les chercher. L'analyse ne produit pas de note ni de score : un carrefour n'est pas « bon » ou « mauvais » en soi, et un point signalé peut être un choix assumé.</p>
                 <p>Les constats sont classés en trois familles, affichées dans cet ordre :</p>
                 <ul>
