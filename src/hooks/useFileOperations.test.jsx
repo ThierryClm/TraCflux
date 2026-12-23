@@ -211,6 +211,16 @@ describe('Fichier et carrefour : noms indépendants', () => {
         }
     );
 
+    it.each(['handleSaveFileWithPicker', 'handleSaveFileToRecentDir'])(
+        '%s propose le nom du fichier ouvert plutôt que celui du dossier', async (chemin) => {
+            interceptantLEcriture();
+            const props = proprietes({ projectName: 'Carrefour_exemple', currentProjectPath: 'Mon_carrefour.json' });
+            const { result } = renderHook(() => useFileOperations(props));
+            await act(async () => { await result.current[chemin](0); });
+            expect(window.showSaveFilePicker.mock.calls[0][0].suggestedName).toBe('Mon_carrefour.json');
+        }
+    );
+
     it('Enregistrer sous garde le nom du dossier et celui du carrefour', async () => {
         let contenu;
         window.showSaveFilePicker = vi.fn(async () => ({

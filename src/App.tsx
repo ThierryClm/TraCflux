@@ -1105,7 +1105,7 @@ function App() {
         handleSaveFileToRecentDir,
         handleExportPfSubset
     } = useFileOperations({
-        projectName, diagramHeight, floatingCrop, floatingZoom,
+        projectName, currentProjectPath, diagramHeight, floatingCrop, floatingZoom,
         setSelectedProject, setOpenModal, setCurrentProjectPath, setProjectModified,
         projectModifiedSkip, hasUnsavedChanges, setHasUnsavedChanges,
         isDirty,
