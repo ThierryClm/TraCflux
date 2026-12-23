@@ -183,7 +183,7 @@ describe('ExpertIADialog — nouveau carrefour sans données', () => {
 });
 
 describe('ExpertIADialog — prompt Molted et suggestions', () => {
-    const phraseExcel = 'Je souhaite importer les données du carrefour depuis un fichier Excel (joint).';
+    const phraseExcel = 'Je souhaite importer les données du carrefour depuis un fichier CSV (joint, exporté du tableur).';
 
     it('garde la liste fermée par défaut, et une case cochée écrit sa phrase dans le prompt', () => {
         afficher();
@@ -215,5 +215,24 @@ describe('ExpertIADialog — prompt Molted et suggestions', () => {
         expect(basculerPhrase('', 'A.')).toBe('A.');
         expect(basculerPhrase('Début\nA.\nFin', 'A.')).toBe('Début\nFin');
         expect(basculerPhrase('Début A. suite', 'A.')).toBe('Début  suite');
+    });
+});
+
+describe('ExpertIADialog — sans projet ouvert', () => {
+    it('propose de concevoir un nouveau carrefour à partir du seul prompt', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        const onValider = vi.fn();
+        render(<ExpertIADialog isOpen onClose={() => {}} projetOuvert={false} nomCarrefour="" nomPlan="" planExistant={false}
+            elements={[]} onValider={onValider}
+            resumer={d => resumeDemandeExpertIA(d, { nomCarrefour: '', nomPlan: '', elements: [], nouveau: true })} />);
+        expect(screen.getByText('Concevoir un nouveau carrefour')).toBeInTheDocument();
+        expect(screen.queryByText('Éléments transmis à l’expert :')).toBeNull();
+        const valider = screen.getByRole('button', { name: 'Valider et continuer' });
+        expect(valider).toBeDisabled();
+        fireEvent.change(screen.getByLabelText('Objectif ou autre information'), { target: { value: 'X = 4,85 ; Y = 45,76' } });
+        fireEvent.click(valider);
+        expect(onValider).toHaveBeenCalledWith({ mode: 'conception', elements: [], objectif: 'X = 4,85 ; Y = 45,76' });
+        expect(writeText).toHaveBeenCalledWith('Expertise TraCflux : concevoir un nouveau carrefour\n\nX = 4,85 ; Y = 45,76');
     });
 });

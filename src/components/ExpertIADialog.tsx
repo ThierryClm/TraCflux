@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Modal from './Modal';
 import './ExpertIADialog.css';
 import logoMolted from '../assets/molted-logo.svg';
@@ -28,7 +28,7 @@ export const infobulleContexte = () => t('Déterminez les premiers éléments de
 /** Phrases toutes faites de la liste « Suggestions » : cochée, la phrase rejoint le prompt. */
 export const suggestionsPrompt = (): { id: string; texte: string }[] => [
     { id: 'xy', texte: t('Je fournis les coordonnées XY du carrefour pour récupérer toutes les données d’entrée :') },
-    { id: 'excel', texte: t('Je souhaite importer les données du carrefour depuis un fichier Excel (joint).') },
+    { id: 'excel', texte: t('Je souhaite importer les données du carrefour depuis un fichier CSV (joint, exporté du tableur).') },
     { id: 'diagfeux', texte: t('Je souhaite importer les données du carrefour depuis l’application DiagFeux (fichier joint).') },
     { id: 'tc', texte: t('Donner la priorité aux bus et aux tramways.') },
     { id: 'modes-doux', texte: t('Sécuriser les traversées piétonnes et cyclables.') },
@@ -87,6 +87,18 @@ const ExpertIADialog = ({
     const [objectif, setObjectif] = useState('');
     const [listeOuverte, setListeOuverte] = useState(false);
     const liste = useRef<HTMLDivElement>(null);
+    const listeDeroulante = useRef<HTMLDivElement>(null);
+    // La liste s'arrête au bas de la fenêtre Expert IA ; au-delà, ascenseur.
+    useLayoutEffect(() => {
+        const el = listeDeroulante.current;
+        const fenetre = el?.closest('.expert-ia');
+        if (!el || !fenetre) return;
+        const cadre = el.closest('.modal-body') ?? fenetre;
+        const place = () => Math.min(cadre.getBoundingClientRect().bottom, fenetre.getBoundingClientRect().bottom) - el.getBoundingClientRect().top - 12;
+        // Peu de place sous « Molted › » : on fait défiler la fenêtre pour amener le prompt en haut.
+        if (place() < 240) el.closest('.eia-champ')?.scrollIntoView?.({ block: 'start' });
+        el.style.maxHeight = `${Math.max(120, Math.floor(place()))}px`;
+    }, [listeOuverte]);
     useEffect(() => {
         if (!listeOuverte) return;
         const fermer = (ev: MouseEvent) => { if (!liste.current?.contains(ev.target as Node)) setListeOuverte(false); };
@@ -116,7 +128,7 @@ const ExpertIADialog = ({
     const basculer = (id: string) => setRetires(r => r.includes(id) ? r.filter(x => x !== id) : [...r, id]);
     const manquants = elements.filter(e => !e.renseigne).length;
     const valider = () => {
-        const demande: DemandeExpertIA = { mode, elements: retenus.map(e => e.id), objectif: objectif.trim() };
+        const demande: DemandeExpertIA = { mode, elements: nouveau ? [] : retenus.map(e => e.id), objectif: objectif.trim() };
         onValider?.(demande);
         setEnvoye(demande);
         setCopie(false);
@@ -130,16 +142,9 @@ const ExpertIADialog = ({
         navigator.clipboard?.writeText(resumer(envoye)).then(() => setCopie(true), () => {});
     };
 
-    if (!projetOuvert) {
-        return (
-            <Modal isOpen={isOpen} onClose={onClose} nonModale tooltipsEnabled={tooltipsEnabled} className="expert-ia" title={t('Expert IA')}>
-                <p className="eia-intro">{t('Ouvrez ou créez un projet : l’Expert IA part des données saisies dans le dossier.')}</p>
-                <div className="modal-actions">
-                    <button className="modal-btn modal-btn-primary" onClick={onClose}>{t('Fermer')}</button>
-                </div>
-            </Modal>
-        );
-    }
+    // Sans projet ouvert : conception d'un nouveau carrefour à partir du seul
+    // prompt (coordonnées, fichier CSV, DiagFeux…), sans éléments du dossier.
+    const nouveau = !projetOuvert;
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} nonModale tooltipsEnabled={tooltipsEnabled} className="expert-ia" title={t('Expert IA')}>
@@ -151,7 +156,9 @@ const ExpertIADialog = ({
                             ? t('Votre demande est copiée : elle reprend la nature de l’étude, les éléments transmis et votre contexte.')
                             : t('Copiez votre demande : elle reprend la nature de l’étude, les éléments transmis et votre contexte.')}</li>
                         <li>{t('Ouvrez Molted : créez votre compte (5 jours d’essai offerts, résiliables en un clic) ou, si vous êtes déjà abonné, retrouvez directement votre agent.')}</li>
-                        <li>{t('Dans la discussion avec l’agent, collez la demande et joignez votre fichier projet. L’étude rendue se relit dans TraCflux.')}</li>
+                        <li>{nouveau
+                            ? t('Dans la discussion avec l’agent, collez la demande et joignez vos fichiers de données s’il y en a. Le projet rendu s’ouvre dans TraCflux.')
+                            : t('Dans la discussion avec l’agent, collez la demande et joignez votre fichier projet. L’étude rendue se relit dans TraCflux.')}</li>
                     </ol>
                     {moltedBloque && (
                         <p className="eia-note" role="status">
@@ -176,12 +183,19 @@ const ExpertIADialog = ({
                 <div className="eia-etape">
                     <div className={`eia-mode-etude eia-${mode}`}>
                         <span className="eia-choix-icone" aria-hidden="true">{planExistant ? '⚙' : '＋'}</span>
-                        <span className="eia-choix-texte">
-                            <b>{planExistant ? t('Optimiser le plan de feux {plan}', { plan: nomPlan }) : t('Concevoir le plan de feux {plan}', { plan: nomPlan })}</b>
-                            <span>{nomCarrefour || t('Carrefour sans nom')} — {planExistant
-                                ? t('formulaire, matrice et diagramme sont saisis : l’expert améliore le plan.')
-                                : t('le plan n’est pas encore établi : l’expert le propose.')}</span>
-                        </span>
+                        {nouveau ? (
+                            <span className="eia-choix-texte">
+                                <b>{t('Concevoir un nouveau carrefour')}</b>
+                                <span>{t('Aucun projet ouvert : décrivez le carrefour ou indiquez d’où viennent ses données.')}</span>
+                            </span>
+                        ) : (
+                            <span className="eia-choix-texte">
+                                <b>{planExistant ? t('Optimiser le plan de feux {plan}', { plan: nomPlan }) : t('Concevoir le plan de feux {plan}', { plan: nomPlan })}</b>
+                                <span>{nomCarrefour || t('Carrefour sans nom')} — {planExistant
+                                    ? t('formulaire, matrice et diagramme sont saisis : l’expert améliore le plan.')
+                                    : t('le plan n’est pas encore établi : l’expert le propose.')}</span>
+                            </span>
+                        )}
                         <a className="eia-molted" href={adresseMolted()} target="_blank" rel="noopener noreferrer" onClick={ouvrirMolted}
                             title={tooltipsEnabled ? t('Expert IA propulsé par Molted') : undefined}>
                             <span>Molted.cloud</span>
@@ -196,6 +210,7 @@ const ExpertIADialog = ({
                         </p>
                     )}
 
+                    {!nouveau && (<>
                     <p className="eia-intro">{t('Éléments transmis à l’expert :')}</p>
                     <div className="eia-elements" role="group" aria-label={t('Éléments transmis')}>
                         {elements.map(e => {
@@ -225,6 +240,7 @@ const ExpertIADialog = ({
                               : t('{n} éléments manquent : l’étude sera moins précise. Complétez-les, la liste se met à jour d’elle-même.', { n: manquants })}
                         </p>
                     )}
+                    </>)}
 
                     <div className="eia-champ">
                         <div className="eia-prompt-entete">
@@ -238,7 +254,7 @@ const ExpertIADialog = ({
                                     {t('Suggestions')} <span aria-hidden="true">{listeOuverte ? '▴' : '▾'}</span>
                                 </button>
                                 {listeOuverte && (
-                                    <div className="eia-suggestions-liste" role="group" aria-label={t('Suggestions')}>
+                                    <div className="eia-suggestions-liste" ref={listeDeroulante} role="group" aria-label={t('Suggestions')}>
                                         {suggestionsPrompt().map(sug => (
                                             <label key={sug.id} className="eia-suggestion">
                                                 <input type="checkbox" checked={objectif.includes(sug.texte)}
@@ -252,7 +268,9 @@ const ExpertIADialog = ({
                         </div>
                         <textarea id="eia-prompt" rows={6} value={objectif} onChange={ev => setObjectif(ev.target.value)}
                             title={tooltipsEnabled ? infobulleContexte() : undefined}
-                            placeholder={planExistant
+                            placeholder={nouveau
+                                ? t('Carrefour à concevoir : localisation, origine des données, contraintes…')
+                                : planExistant
                                 ? t('Objectifs, contexte, contraintes, difficultés : réduire l’attente, favoriser les bus…')
                                 : t('Contexte, contraintes, difficultés observées…')}
                             aria-label={t('Objectif ou autre information')} />
@@ -260,7 +278,7 @@ const ExpertIADialog = ({
 
                     <div className="modal-actions">
                         <button className="modal-btn modal-btn-secondary" onClick={onClose}>{t('Annuler')}</button>
-                        <button className="modal-btn modal-btn-primary" disabled={retenus.length === 0 && objectif.trim() === ''}
+                        <button className="modal-btn modal-btn-primary" disabled={(nouveau || retenus.length === 0) && objectif.trim() === ''}
                             title={tooltipsEnabled ? t('Prépare la demande et indique comment la poursuivre avec l’agent Molted.') : undefined}
                             onClick={valider}>
                             {t('Valider et continuer')}

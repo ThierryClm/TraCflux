@@ -2773,7 +2773,7 @@ function App() {
                         nomPlan={activePFName}
                         planExistant={planExistant}
                         elements={elements}
-                        resumer={demande => resumeDemandeExpertIA(demande, { nomCarrefour: intersectionName, nomPlan: activePFName, elements })}
+                        resumer={demande => resumeDemandeExpertIA(demande, { nomCarrefour: intersectionName, nomPlan: activePFName, elements, nouveau: !hasActiveProject })}
                         tooltipsEnabled={tooltipPrefs.main}
                     />
                 );

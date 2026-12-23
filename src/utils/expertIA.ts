@@ -81,7 +81,12 @@ export function elementsExpertIA(e: EntreesExpertIA): { elements: ElementEntree[
  */
 export function resumeDemandeExpertIA(demande: DemandeExpertIA, contexte: {
     nomCarrefour: string; nomPlan: string; elements: ElementEntree[];
+    /** Aucun projet ouvert : nouveau carrefour, décrit par le seul prompt. */
+    nouveau?: boolean;
 }): string {
+    if (contexte.nouveau) {
+        return [t('Expertise TraCflux : concevoir un nouveau carrefour'), '', demande.objectif].join('\n').trim();
+    }
     const retenus = contexte.elements.filter(e => demande.elements.includes(e.id));
     const absents = contexte.elements.filter(e => !demande.elements.includes(e.id));
     const lignes = [

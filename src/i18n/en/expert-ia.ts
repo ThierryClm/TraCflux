@@ -3,13 +3,10 @@ const en: Record<string, string> = {
     // Menu
     'Faire appel à un agent IA Molted pour concevoir ou optimiser le plan de feu.': 'Call on a Molted AI agent to design or optimise the signal plan.',
     'Présentation de l’agent Molted pour TraCflux : ce qu’il apporte, ses limites (nouvel onglet).': 'Overview of the Molted agent for TraCflux: what it brings, its limits (new tab).',
-    'Expert IA...': 'AI expert...',
-    'Préparer la demande à l’agent : éléments du dossier transmis, contexte et contraintes.': 'Prepare the request to the agent: project items sent, context and constraints.',
 
     // Fenêtre
     'Expert IA': 'AI expert',
     'Déterminez les premiers éléments de contexte et de contraintes. Ensuite, l’agent entrera en discussion avec vous pour affiner l’expertise.': 'Set out the first elements of context and constraints. The agent will then discuss them with you to refine the review.',
-    'Ouvrez ou créez un projet : l’Expert IA part des données saisies dans le dossier.': 'Open or create a project: the AI expert starts from the data entered in the project.',
     'Demande prête': 'Request ready',
     'Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Adresse copiée : collez-la dans un onglet.': 'This page is shown in a frame that blocks new tabs. Address copied: paste it into a tab.',
     'Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Ouvrez {adresse} dans un onglet.': 'This page is shown in a frame that blocks new tabs. Open {adresse} in a tab.',
@@ -81,7 +78,6 @@ const en: Record<string, string> = {
     'Objectifs, contexte, contraintes, difficultés : réduire l’attente, favoriser les bus…': 'Objectives, context, constraints, difficulties: reduce waiting, favour buses…',
     'Prépare la demande et indique comment la poursuivre avec l’agent Molted.': 'Prepares the request and explains how to continue with the Molted agent.',
     'Je fournis les coordonnées XY du carrefour pour récupérer toutes les données d’entrée :': 'Here are the XY coordinates of the intersection, to retrieve all input data:',
-    'Je souhaite importer les données du carrefour depuis un fichier Excel (joint).': 'I want to import the intersection data from an Excel file (attached).',
     'Je souhaite importer les données du carrefour depuis l’application DiagFeux (fichier joint).': 'I want to import the intersection data from the DiagFeux application (file attached).',
     'Donner la priorité aux bus et aux tramways.': 'Give priority to buses and trams.',
     'Sécuriser les traversées piétonnes et cyclables.': 'Make pedestrian and cycle crossings safer.',
@@ -89,5 +85,11 @@ const en: Record<string, string> = {
     'Proposer une micro-régulation adaptée (détecteurs, escamotages, adaptatif).': 'Propose suitable micro-regulation (detectors, phase skipping, adaptive control).',
     'Proposer un plan de feux par période (heure de pointe du matin, du soir, heures creuses).': 'Propose one signal plan per period (morning peak, evening peak, off-peak).',
     'Vérifier la conformité à l’IISR, 6e partie.': 'Check compliance with the IISR, part 6.',
+    'Je souhaite importer les données du carrefour depuis un fichier CSV (joint, exporté du tableur).': 'I want to import the intersection data from a CSV file (attached, exported from the spreadsheet).',
+    'Concevoir un nouveau carrefour': 'Design a new intersection',
+    'Aucun projet ouvert : décrivez le carrefour ou indiquez d’où viennent ses données.': 'No project open: describe the intersection or say where its data comes from.',
+    'Carrefour à concevoir : localisation, origine des données, contraintes…': 'Intersection to design: location, data source, constraints…',
+    'Dans la discussion avec l’agent, collez la demande et joignez vos fichiers de données s’il y en a. Le projet rendu s’ouvre dans TraCflux.': 'In the conversation with the agent, paste the request and attach any data files. The resulting project opens in TraCflux.',
+    'Expertise TraCflux : concevoir un nouveau carrefour': 'TraCflux review: design a new intersection',
 };
 export default en;

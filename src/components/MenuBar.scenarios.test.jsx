@@ -87,32 +87,32 @@ describe('MenuBar — menu Diagramme ▸ Scénarios', () => {
     });
 });
 
-describe('MenuBar — menu Diagramme ▸ Expertise IA', () => {
-    const ouvrirExpertise = () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Diagramme' }));
-        const entree = screen.getByRole('button', { name: /^Expertise IA/ }).closest('.menu-item-with-submenu');
-        fireEvent.mouseEnter(entree);
-        act(() => vi.runAllTimers());
-        return entree;
-    };
-
-    it('propose Molted.studio puis la fenêtre Expert IA', () => {
-        vi.useFakeTimers();
+describe('MenuBar — Expertise IA et Molted.studio', () => {
+    it('ouvre directement la fenêtre Expert IA depuis Diagramme', () => {
         const onAction = vi.fn();
         render(<MenuBar onAction={onAction} scenariosPlans={[]} />);
-        const entree = ouvrirExpertise();
-        const libelles = within(entree).getAllByRole('button').map(b => b.textContent.trim());
-        expect(libelles.slice(-2)).toEqual(['Molted.studio', 'Expert IA...']);
-        fireEvent.click(within(entree).getByRole('button', { name: 'Molted.studio' }));
-        expect(onAction).toHaveBeenCalledWith('moltedStudio');
+        fireEvent.click(screen.getByRole('button', { name: 'Diagramme' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Expertise IA' }));
+        expect(onAction).toHaveBeenCalledWith('expertiseIA');
     });
 
-    it('ouvre la fenêtre Expert IA', () => {
-        vi.useFakeTimers();
+    it('reste disponible sans projet ouvert, seule entrée active du menu Diagramme', () => {
+        const onAction = vi.fn();
+        render(<MenuBar onAction={onAction} scenariosPlans={[]} hasActiveProject={false} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Diagramme' }));
+        expect(screen.getByRole('button', { name: 'Nouveau plan de feu...' })).toBeDisabled();
+        fireEvent.click(screen.getByRole('button', { name: 'Expertise IA' }));
+        expect(onAction).toHaveBeenCalledWith('expertiseIA');
+    });
+
+    it('place Molted.studio sous le rapport de diagnostic, dans À propos', () => {
         const onAction = vi.fn();
         render(<MenuBar onAction={onAction} scenariosPlans={[]} />);
-        const entree = ouvrirExpertise();
-        fireEvent.click(within(entree).getByRole('button', { name: 'Expert IA...' }));
-        expect(onAction).toHaveBeenCalledWith('expertiseIA');
+        fireEvent.click(screen.getByRole('button', { name: 'A propos' }));
+        const diag = screen.getByRole('button', { name: 'Rapport de diagnostic...' });
+        const studio = screen.getByRole('button', { name: 'Molted.studio' });
+        expect(diag.compareDocumentPosition(studio) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        fireEvent.click(studio);
+        expect(onAction).toHaveBeenCalledWith('moltedStudio');
     });
 });
