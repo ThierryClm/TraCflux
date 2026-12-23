@@ -1147,6 +1147,28 @@ const AideFr = () => (
                 </ul>
             </section>
 
+            <section id="help-agent-ia" className="help-section">
+                <h4>Avec un agent IA</h4>
+                <p>TraCflux est un outil de conception, et le concepteur, c'est vous. Un agent IA, par exemple un <a href="https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design" target="_blank" rel="noopener noreferrer" className="help-lien">agent Molted</a>, peut s'en servir à votre demande, dans un navigateur, pour préparer et contrôler le travail.</p>
+                <p><strong>Ce qu'il apporte</strong></p>
+                <ul>
+                    <li>Il reporte dans un projet les groupes, les trafics et les temps interverts que vous lui fournissez.</li>
+                    <li>Il lance l'assistant de conception, la détection des conflits et l'analyse du diagramme, puis vous résume les résultats.</li>
+                    <li>Il compare la capacité utilisée entre plusieurs plans de feux et scénarios.</li>
+                    <li>Il prépare le dossier imprimé.</li>
+                </ul>
+                <p><strong>Ses limites</strong></p>
+                <ul>
+                    <li>Il peut se tromper : mal lire un comptage ou un plan, inverser deux groupes, combler une donnée absente par une hypothèse.</li>
+                    <li>Il ne connaît pas le site : visibilité, usages réels, contraintes de l'exploitant.</li>
+                    <li>TraCflux contrôle le plan par rapport aux données saisies. Si un temps intervert est faux, l'absence de conflit ne prouve rien.</li>
+                    <li>Ni l'agent ni TraCflux ne certifient la conformité d'un plan à la réglementation.</li>
+                    <li>TraCflux garde vos projets sur votre poste, mais les fichiers que vous confiez à un agent en sortent. Vérifiez que vous pouvez les partager.</li>
+                </ul>
+                <p><strong>Vous gardez la main</strong></p>
+                <p>Le phasage, les verts minimaux, les temps interverts, les priorités et les conditions de micro-régulation restent vos décisions. Demandez à l'agent la source de chaque valeur et la liste de ses hypothèses, puis relisez le projet dans TraCflux. Ce qu'il produit reste une ébauche tant qu'une personne compétente ne l'a pas vérifiée et validée.</p>
+            </section>
+
             <h3 id="help-onde-verte" style={{ color: '#4ecdc4', borderBottom: '1px solid #4ecdc4', paddingBottom: '8px', marginTop: '32px', marginBottom: '16px' }}>Chapitre 7 — Onde verte</h3>
 
             <section className="help-section">
@@ -2306,6 +2328,28 @@ const AideEn = () => (
                     <li><strong>Printed report:</strong> the <em>Signal plan capacity and scenarios</em> box in <em><VoirMenu chemin="Fichier → Imprimer le projet…">File → Print project…</VoirMenu></em> adds the table at the end of the report, as set in this window (plans, scenarios, traffic dataset, effective green). These settings are saved with the project.</li>
                     <li><strong>Export (PNG):</strong> the button generates an image of the table, downloads it and copies it to the clipboard, ready to paste into a report or an email (colours included).</li>
                 </ul>
+            </section>
+
+            <section id="help-agent-ia" className="help-section">
+                <h4>With an AI agent</h4>
+                <p>TraCflux is a design tool, and you are the designer. An AI agent, for example a <a href="https://molted.studio/dreams/ai-agent-for-traffic-signal-design" target="_blank" rel="noopener noreferrer" className="help-lien">Molted agent</a>, can use it at your request, in a browser, to prepare and check the work.</p>
+                <p><strong>What it brings</strong></p>
+                <ul>
+                    <li>It enters the signal groups, traffic flows and intergreen times you provide into a project.</li>
+                    <li>It runs the design assistant, conflict detection and diagram analysis, then summarises the results for you.</li>
+                    <li>It compares the capacity used across several signal plans and scenarios.</li>
+                    <li>It prepares the printed report.</li>
+                </ul>
+                <p><strong>Its limits</strong></p>
+                <ul>
+                    <li>It can make mistakes: misread a count or a drawing, swap two groups, fill in missing data with an assumption.</li>
+                    <li>It does not know the site: visibility, actual behaviour, the operator's constraints.</li>
+                    <li>TraCflux checks the plan against the data entered. If an intergreen time is wrong, the absence of conflicts proves nothing.</li>
+                    <li>Neither the agent nor TraCflux certifies that a plan complies with regulations.</li>
+                    <li>TraCflux keeps your projects on your computer, but files you hand to an agent leave it. Check that you are allowed to share them.</li>
+                </ul>
+                <p><strong>You stay in control</strong></p>
+                <p>Phasing, minimum greens, intergreen times, priorities and micro-regulation conditions remain your decisions. Ask the agent for the source of each value and the list of its assumptions, then review the project in TraCflux. What it produces remains a draft until a qualified person has checked and approved it.</p>
             </section>
 
             <h3 id="help-onde-verte" style={{ color: '#4ecdc4', borderBottom: '1px solid #4ecdc4', paddingBottom: '8px', marginTop: '32px', marginBottom: '16px' }}>Chapter 7 — Green wave</h3>

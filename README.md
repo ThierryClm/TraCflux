@@ -232,7 +232,26 @@ Une [FAQ](FAQ.md) répond aux questions courantes (confidentialité des données
 
 ## Avec un agent IA
 
-TraCflux fonctionne avec les **agents Molted** : un agent IA qui dispose de son propre ordinateur peut ouvrir TraCflux, préparer un projet à partir de comptages et d'un plan, vérifier la matrice et les conflits, comparer les plans et la capacité, ou préparer le dossier imprimé, puis rendre compte. Les choix d'ingénierie restent au traficien. Présentation : [molted.studio](https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design).
+TraCflux est un outil de conception, et le concepteur, c'est vous. Un agent IA, par exemple un [agent Molted](https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design), peut s'en servir à votre demande, dans un navigateur, pour préparer et contrôler le travail.
+
+**Ce qu'il apporte**
+
+- Il reporte dans un projet les groupes, les trafics et les temps interverts que vous lui fournissez.
+- Il lance l'assistant de conception, la détection des conflits et l'analyse du diagramme, puis vous résume les résultats.
+- Il compare la capacité utilisée entre plusieurs plans de feux et scénarios.
+- Il prépare le dossier imprimé.
+
+**Ses limites**
+
+- Il peut se tromper : mal lire un comptage ou un plan, inverser deux groupes, combler une donnée absente par une hypothèse.
+- Il ne connaît pas le site : visibilité, usages réels, contraintes de l'exploitant.
+- TraCflux contrôle le plan par rapport aux données saisies. Si un temps intervert est faux, l'absence de conflit ne prouve rien.
+- Ni l'agent ni TraCflux ne certifient la conformité d'un plan à la réglementation.
+- TraCflux garde vos projets sur votre poste, mais les fichiers que vous confiez à un agent en sortent. Vérifiez que vous pouvez les partager.
+
+**Vous gardez la main**
+
+Le phasage, les verts minimaux, les temps interverts, les priorités et les conditions de micro-régulation restent vos décisions. Demandez à l'agent la source de chaque valeur et la liste de ses hypothèses, puis relisez le projet dans TraCflux. Ce qu'il produit reste une ébauche tant qu'une personne compétente ne l'a pas vérifiée et validée.
 
 ## Services & accompagnement
 

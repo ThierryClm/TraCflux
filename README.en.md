@@ -232,7 +232,26 @@ An [FAQ](FAQ.en.md) answers common questions (data confidentiality, import/expor
 
 ## With an AI agent
 
-TraCflux works with **Molted agents**: an AI agent with its own computer can open TraCflux, draft a project from traffic counts and a plan, check the intergreen matrix and conflicts, compare plans and capacity, or prepare the printed dossier, then report back. The engineering calls stay with the traffic engineer. Overview: [molted.studio](https://molted.studio/dreams/ai-agent-for-traffic-signal-design).
+TraCflux is a design tool, and you are the designer. An AI agent, for example a [Molted agent](https://molted.studio/dreams/ai-agent-for-traffic-signal-design), can use it at your request, in a browser, to prepare and check the work.
+
+**What it brings**
+
+- It enters the signal groups, traffic flows and intergreen times you provide into a project.
+- It runs the design assistant, conflict detection and diagram analysis, then summarises the results for you.
+- It compares the capacity used across several signal plans and scenarios.
+- It prepares the printed report.
+
+**Its limits**
+
+- It can make mistakes: misread a count or a drawing, swap two groups, fill in missing data with an assumption.
+- It does not know the site: visibility, actual behaviour, the operator's constraints.
+- TraCflux checks the plan against the data entered. If an intergreen time is wrong, the absence of conflicts proves nothing.
+- Neither the agent nor TraCflux certifies that a plan complies with regulations.
+- TraCflux keeps your projects on your computer, but files you hand to an agent leave it. Check that you are allowed to share them.
+
+**You stay in control**
+
+Phasing, minimum greens, intergreen times, priorities and micro-regulation conditions remain your decisions. Ask the agent for the source of each value and the list of its assumptions, then review the project in TraCflux. What it produces remains a draft until a qualified person has checked and approved it.
 
 ## Services & support
 
