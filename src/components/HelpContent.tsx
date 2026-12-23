@@ -63,12 +63,12 @@ const AideFigure = ({ nom, legende, zoom, petite = false, reduite = false, demiZ
         <figure className={classes.join(' ')}>
             <button type="button" className="aide-figure-image" disabled={!zoom}
                 onClick={() => { if (zoom) setAgrandie(a => !a); }}
-                title={zoom ? (agrandie ? 'Revenir à l\'image' : 'Cliquez pour agrandir') : undefined}>
+                title={zoom ? (agrandie ? t("Revenir à l'image") : t('Cliquez pour agrandir')) : undefined}>
                 <img src={agrandie ? srcZoom : src} alt={legende} loading="lazy" />
             </button>
             <figcaption>
                 {legende}
-                {zoom && <span className="aide-figure-agrandir"> ({agrandie ? 'cliquez pour revenir' : 'cliquez pour agrandir'})</span>}
+                {zoom && <span className="aide-figure-agrandir"> ({agrandie ? t('cliquez pour revenir') : t('cliquez pour agrandir')})</span>}
             </figcaption>
         </figure>
     );
@@ -1580,6 +1580,7 @@ const AideEn = () => (
             <section id="help-config-groupes" className="help-section">
                 <h4>Form</h4>
                 <p>Form fields (configuration panel), in column order:</p>
+                <AideFigure nom="formulaire.webp" legende="The first five groups of the example form: GF, name, type, signal, movement, min. green and amber." />
                 <ul>
                     <li><strong>GF:</strong> Signal group number (1, 2, 3…), assigned automatically. Used as the reference in the matrix and in micro-regulation actions.</li>
                     <li><strong>Name:</strong> Free descriptive label (e.g. <em>“rue Tabaga”</em>). Shown in the diagram.</li>
@@ -1641,6 +1642,7 @@ const AideEn = () => (
                 <h4>Intergreen matrix</h4>
                 <p>Defines the clearance (intergreen) times between conflicting groups.
                 Accepted values: 3 to 20 seconds.</p>
+                <AideFigure nom="matrice.webp" legende="The matrix of plan PF_90 compared with that of PF1: shorter values in green, more restrictive ones in red." />
                 <p>In the different signal plans, the matrix values are shown with a colour code:</p>
                 <ul>
                     <li><strong style={{ color: '#fff' }}>White:</strong> Base value, as defined in the reference signal plan: the <em>first tab</em> of the plan bar, whatever its name. Moving a plan to first position makes it the reference.</li>
@@ -1660,6 +1662,7 @@ const AideEn = () => (
             <section id="help-trafic" className="help-section">
                 <h4>Traffic data</h4>
                 <p>The Traffic tab is used to enter traffic data per signal group:</p>
+                <AideFigure nom="trafic.webp" legende="Traffic data: coefficient, volume, eff. green, capacity used (green, orange, red), delay and maximum queue." />
                 <ul>
                     <li><strong>Coef:</strong> Lane coefficient matching the traffic movements of the signal group (shared by all datasets)</li>
                     <li><strong>Traffic:</strong> Traffic volume (veh/h), specific to each dataset. Press the <em>c</em> key to mark the traffic as coordinated: vehicles arrive in a platoon during the green, thanks to coordination with the upstream intersection (a green wave, for example), and do not wait at the signal. A small "c" appears next to the value; the group's Delay and Queue are set to 0, while Eff. green and used capacity are still calculated from the entered volume. Press <em>c</em> again to remove the coordination. A tooltip reminds you of this after hovering over the field for 2.5 s.</li>
@@ -1688,6 +1691,7 @@ const AideEn = () => (
 
             <section id="help-diagramme" className="help-section">
                 <h4>Input fields</h4>
+                <AideFigure nom="diagramme.webp" zoom="zoom-champs.webp" demiZoom legende="The time-space diagram of plan PF1_120; click to enlarge the input fields: GF, name, DA, start, end and duration." />
                 <ul>
                     <li><strong>DA:</strong> The route code of a bus line for approach time, commonly written T0, T1, T2... It identifies the line: the design assistant uses it to recognise the groups to hold at a rest point (« Bus rest points » step) and to index the variables of the waiting condition (T1 gives DA1, TMAB1), and the loop animation uses it to track the bus. A bus group without a route code is therefore not offered any rest point.</li>
                     <li><strong>Start (Start of green):</strong> Position of the start of green in the cycle (in seconds from the start of the cycle)</li>
@@ -1755,6 +1759,7 @@ const AideEn = () => (
 
             <section id="help-actions" className="help-section">
                 <h4>Micro-regulation conditions table</h4>
+                <AideFigure nom="conditions.webp" zoom="zoom-conditions.webp" legende="The conditions of plan ACTUEL: actions, ranges, Action GF and indexed micro variables." />
                 <ul>
                     <li><strong>GF:</strong> Signal group concerned by the action</li>
                     <li><strong>Action:</strong> Action type (drop-down list)</li>
@@ -2063,6 +2068,7 @@ const AideEn = () => (
             <section className="help-section">
                 <h4>Printing the report</h4>
                 <p>The <strong><VoirMenu chemin="Fichier → Imprimer le projet...">File → Print project...</VoirMenu></strong> menu opens a dialog for selecting the sections to include in the printed report, and the page orientation.</p>
+                <AideFigure nom="dossier.webp" petite legende="The report print window: page orientation and sections to include, signal plan by signal plan." />
                 <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>Page orientation: landscape or portrait</h5>
                 <p>The selector is at the top of the dialog. <strong>Landscape</strong> is the default: it gives the diagram the width a long cycle needs. <strong>Portrait</strong> offers 190 mm of usable width instead of 277, but 240 mm of height instead of 148 — better suited to pages of tables. The chosen orientation is saved with the project.</p>
                 <p>The choice depends on the cycle time, following a simple rule. Each orientation has a <strong>reference cycle</strong>: 120 seconds in landscape, 80 in portrait. Below this threshold, one second always takes the same width, whatever the signal plan — so two plans of different durations remain comparable with a ruler. Above it, the diagram is compressed to fit on the page.</p>
@@ -2275,6 +2281,7 @@ const AideEn = () => (
             <section className="help-section">
                 <h4>Simulation</h4>
                 <p>The Simulation tab lets you test the effect of micro-regulation actions on the diagram, <strong>without changing the original project</strong>. You tick the actions to activate, the diagram is redrawn with the simulated cycle, and you see conflicts and shifts. Unticking the boxes instantly returns to the initial state.</p>
+                <AideFigure nom="simulation.webp" reduite legende="The Simulation tab: chosen scenario and actions of the plan, to tick to see their effect." />
                 <p><strong>Actions combine:</strong> each one applies to the cycle already transformed by the previous ones. A rest point shifts what follows for all groups, a partial vertical actuation only for the groups in its range. An action whose zone overlaps the end of the cycle (from 102 to 8 s on a 120 s cycle, for example) is taken into account on both sides. Skippable green is struck through by a <strong>hatched band</strong> on its lower half, with the remaining green visible above; ticking the skipping makes it disappear. Hovering over an action in the list lights up its arrows on the intersection image.</p>
                 <p><strong>A scenario</strong> is a combination of ticked actions, under a title. Each <strong>signal plan</strong> can hold several: they are saved with the project and restored when it is reopened. The <em>Scenario</em> list, at the top of the panel, offers in order the two fixed scenarios <em>All ticked</em> and <em>All unticked</em>, the plan's scenarios (in alphabetical order, with their number of actions), then <em>+ New scenario…</em>, which asks for a title and keeps the boxes ticked at that moment. Fixed scenarios cannot be modified or deleted, and their titles are reserved: boxes changed from one of them are saved under a new scenario. The title of the chosen scenario heads the corresponding section of the printed report.</p>
                 <p>Ticking or unticking an action does not change the saved scenario: an orange <strong>●</strong> flags the difference, and the <em>Save…</em> button updates it. In its window, changing the title offers to <em>Rename</em> the scenario or <em>Create a copy</em>. <em>Delete…</em> removes the scenario from the list, after confirmation, leaving the boxes ticked. Opening a scenario while the ● is shown asks what to do with the changes: <em>Cancel</em> stays on the modified scenario without losing anything, <em>Discard</em> opens the requested scenario and forgets the changes, <em>Save</em> keeps them before opening it. Choosing the modified scenario itself again therefore takes you back to its saved version.</p>
@@ -2313,6 +2320,7 @@ const AideEn = () => (
             <section className="help-section">
                 <h4>Design assistant</h4>
                 <p>The <strong>diagram design assistant</strong> is used to <strong>rough out a signal plan quickly</strong> from traffic flows. In a few minutes it lays down a consistent, quantified base — critical path, cycle time, green split, group placement, first micro-regulation conditions — which you then refine rather than starting from a blank page. The <strong><VoirMenu chemin="Diagramme → Nouveau plan de feu…">Diagram → New signal plan…</VoirMenu></strong> menu creates a blank plan (empty greens, starts and ends, no micro-regulation) and invites you to associate a traffic dataset with it, or to enter one in the <em>Traffic</em> tab.</p>
+                <AideFigure nom="assistant.webp" legende="The design assistant: critical groups, expected capacity, proposed cycle and micro-regulation chapters." />
                 <p>On the tutorial intersection “cross with bus approach lane”, the assistant produces a complete diagram in one click, <strong>without any conflict</strong> with the matrix. Since groups without green are not counted in conflicts, a plan under construction is not covered in alerts. What it mainly brings: <strong>rigour and time</strong>. The tedious calculations and mechanical checks are done, each proposal is justified, and you can devote your energy to the real design choices.</p>
                 <p>The <strong><VoirMenu chemin="Diagramme → Assistant conception…">Diagram → Design assistant…</VoirMenu></strong> menu (available as soon as the displayed signal plan has traffic in its dataset) calculates a cycle time using <strong>Webster's method</strong>.</p>
                 <ul>
@@ -2331,6 +2339,7 @@ const AideEn = () => (
                     <li><strong>Bus rest points (proposal):</strong> for each group carrying a <strong>route code</strong> in the DA column, a rest point in the last 5 seconds of its green, at the instant when the most groups are on green (they all benefit from the wait), as late as possible in case of a tie. <em>Apply cycle</em> writes it: abbreviation “Att bus”, description “attente bus théorique maxi 10 secondes” (the value of TMABx, which sets the rest duration in simulation), condition “Attente quittée si TPPh_L<em>n</em> + DAx &gt; N + TMABx”, N being the time spent in the bus phase at the instant of the rest, minus 1. The group's route code is kept and used as the index of the variables: for a code T1, the condition uses DA1 and TMAB1 (and AVert1 where it appears), and the micro variable “TMAB1 = 10” is added if the plan does not have it. Without a digit in the code, x remains to be replaced. Only “attente bus théorique” rests from a previous pass are replaced; a rest written by hand is not touched.</li>
                     <li><strong>Bubble phasing diagram:</strong> once the diagram is entered, the <em>Initialise from critical groups</em> button of the bubble phasing settings panel creates one bubble per phase, in the middle of its critical group's green.</li>
                 </ul>
+                <AideFigure nom="phasage.webp" legende="The bubble phasing frame: the displayed groups, and the Select all and Deselect all buttons." />
                 <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>What the assistant leaves to the designer</h5>
                 <p>The assistant is an <strong>excellent starting point</strong>, not a turnkey design. It is all the more useful when you know what it does and what it leaves to the user:</p>
                 <ul>
@@ -2347,6 +2356,7 @@ const AideEn = () => (
             <section className="help-section">
                 <h4>Diagram analysis</h4>
                 <p>The <strong><VoirMenu chemin="Diagramme → Analyse du diagramme...">Diagram → Diagram analysis...</VoirMenu></strong> menu opens a window that <strong>reviews the active signal plan</strong> and gathers what it does not comply with: durations, waits, pedestrian crossings, intergreen matrix, signals, intersection image and capacity. It does not judge for you and changes nothing: it <strong>flags</strong>, you <strong>decide</strong>.</p>
+                <AideFigure nom="analyse.webp" legende="The analysis of plan PF_90: rules not respected, recommendations and points of attention, suggestions." />
                 <p>The point is to have, before delivering a report, a <strong>systematic review</strong> of the plan: input omissions, inconsistencies between the matrix and the diagram and settings that depart from the rules or good practice stand out without having to look for them. The analysis produces no rating or score: an intersection is not “good” or “bad” in itself, and a flagged point may be a deliberate choice.</p>
                 <p>Findings are grouped into three families, shown in this order:</p>
                 <ul>

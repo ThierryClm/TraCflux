@@ -1,6 +1,10 @@
 /** Aide en ligne : coque, recherche et fenêtre (la prose est dans HelpContent, via selon()). */
 const en: Record<string, string> = {
     'Sommaire': 'Contents',
+    "Revenir à l'image": 'Back to the image',
+    'Cliquez pour agrandir': 'Click to enlarge',
+    'cliquez pour revenir': 'click to go back',
+    'cliquez pour agrandir': 'click to enlarge',
     'Retour au sommaire': 'Back to contents',
     "Retour au sommaire de l'aide": 'Back to help contents',
     'Chargement de l’aide…': 'Loading help…',
