@@ -10,6 +10,8 @@ Open-source software for designing and optimising traffic signal plans, for traf
 
 TraCflux is a French project: French is its original language, and the interface is also available in English. The **FR / EN** button at the right of the menu bar switches language; on first visit, the interface follows your browser's language.
 
+**Applicable regulations:** TraCflux applies the French regulations for signalised intersections, the *Instruction interministérielle sur la signalisation routière* (IISR, the French interministerial instruction on road signs), Book I, Part 6. Its checks and default values follow from it. Rules differ in other countries, sometimes on essential points: check the regulations in force where you work, and have every signal plan approved by the competent authority.
+
 ### Signal Timing Diagram module
 
 ![Overview of the application: intergreen matrix on the left, timing diagram of a 13-group intersection in the centre, micro-regulation conditions at the bottom](docs/screenshots/diagramme-principal.png)

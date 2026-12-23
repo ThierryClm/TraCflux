@@ -7,11 +7,13 @@
 <!-- english -->
 🇫🇷 Français · 🇬🇧 [English](README.en.md)
 
-> **English:** TraCflux is a free, open-source web app to design and optimise traffic signal timing plans, right in the browser: no install, no account, data stays on your computer. The interface is available in English.
+> **English:** TraCflux is a free, open-source web app to design and optimise traffic signal timing plans, right in the browser: no install, no account, data stays on your computer. The interface is available in English; its checks follow French regulations (IISR).
 > [Read the README in English](README.en.md) · [Open the app in English](https://tracflux.com/?example=carrefour&lang=en)
 <!-- /english -->
 
 Solution open source pour la conception et l'optimisation de plans de feux tricolores, pour les traficiens, étudiants, bureaux d’études et collectivités.
+
+**Réglementation appliquée :** TraCflux applique la réglementation française des carrefours à feux, l'*Instruction interministérielle sur la signalisation routière* (IISR), livre I, 6e partie. Ses contrôles et ses valeurs par défaut en découlent.
 
 ### Module Diagramme de Feux
 
