@@ -211,7 +211,17 @@ describe('Fichier et carrefour : noms indépendants', () => {
         }
     );
 
-    it('Enregistrer sous change le nom de la sauvegarde dans le JSON, sans renommer le carrefour', async () => {
+    it.each(['handleSaveFileWithPicker', 'handleSaveFileToRecentDir'])(
+        '%s propose le nom du fichier ouvert plutôt que celui du dossier', async (chemin) => {
+            interceptantLEcriture();
+            const props = proprietes({ projectName: 'Carrefour_exemple', currentProjectPath: 'Mon_carrefour.json' });
+            const { result } = renderHook(() => useFileOperations(props));
+            await act(async () => { await result.current[chemin](0); });
+            expect(window.showSaveFilePicker.mock.calls[0][0].suggestedName).toBe('Mon_carrefour.json');
+        }
+    );
+
+    it('Enregistrer sous garde le nom du dossier et celui du carrefour', async () => {
         let contenu;
         window.showSaveFilePicker = vi.fn(async () => ({
             name: 'Copie.json',
@@ -220,7 +230,8 @@ describe('Fichier et carrefour : noms indépendants', () => {
         const props = proprietes();
         const { result } = renderHook(() => useFileOperations(props));
         await act(async () => { await result.current.handleSaveFileWithPicker(); });
-        expect(JSON.parse(contenu)).toMatchObject({ projectName: 'Copie', intersectionName: 'Carrefour témoin' });
+        // Le dossier garde son nom : « Enregistrer sous » ne renomme que le fichier.
+        expect(JSON.parse(contenu)).toMatchObject({ projectName: 'Essai', intersectionName: 'Carrefour témoin' });
         expect(props.saveProject).toHaveBeenCalledWith('Copie');
         expect(props.setIntersectionName).not.toHaveBeenCalled();
     });

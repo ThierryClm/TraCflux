@@ -117,6 +117,16 @@ describe('ProjectHeader', () => {
         expect(screen.getByLabelText(/modifications non sauvegardées/i)).toBeInTheDocument();
     });
 
+    it('le champ sous le menu est le nom du dossier, pas celui du carrefour', () => {
+        const props = buildHeaderProps();
+        render(<ProjectHeader {...props} />);
+        const champ = screen.getByRole('textbox', { name: 'Nom du dossier' });
+        expect(champ).toHaveValue('Carrefour test');
+        fireEvent.change(champ, { target: { value: 'Dossier 2026' } });
+        expect(props.project.setProjectName).toHaveBeenCalledWith('Dossier 2026');
+        expect(screen.queryByRole('textbox', { name: 'Nom du carrefour' })).toBeNull();
+    });
+
     it('délègue l’affichage des dépendances et la validation du plan', () => {
         const props = buildHeaderProps();
         render(<ProjectHeader {...props} />);
