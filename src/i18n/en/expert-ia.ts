@@ -17,7 +17,6 @@ const en: Record<string, string> = {
     'Modifier la demande': 'Edit the request',
     'Demande copiée': 'Request copied',
     'Copier la demande': 'Copy the request',
-    'Ouvrir Molted': 'Open Molted',
     'Optimiser le plan de feux {plan}': 'Optimise signal plan {plan}',
     'Concevoir le plan de feux {plan}': 'Design signal plan {plan}',
     'Carrefour sans nom': 'Unnamed intersection',
@@ -77,7 +76,9 @@ const en: Record<string, string> = {
     'Contexte et contraintes :': 'Context and constraints:',
     'Votre demande est copiée : elle reprend la nature de l’étude, les éléments transmis et votre contexte.': 'Your request has been copied: it states the type of study, the elements provided and your context.',
     'Copiez votre demande : elle reprend la nature de l’étude, les éléments transmis et votre contexte.': 'Copy your request: it states the type of study, the elements provided and your context.',
-    'Ouvrez Molted et créez votre compte : 5 jours d’essai offerts, résiliables en un clic.': 'Open Molted and create your account: 5-day free trial, cancel in one click.',
+    'Ouvrez Molted : créez votre compte (5 jours d’essai offerts, résiliables en un clic) ou, si vous êtes déjà abonné, retrouvez directement votre agent.': 'Open Molted: create your account (5-day free trial, cancel in one click) or, if you already subscribe, go straight to your agent.',
+    'J’ai déjà un compte': 'I already have an account',
+    'Créer mon compte': 'Create my account',
     'Dans la discussion avec l’agent, collez la demande et joignez votre fichier projet. L’étude rendue se relit dans TraCflux.': 'In the conversation with the agent, paste the request and attach your project file. The resulting study is reviewed in TraCflux.',
 };
 export default en;

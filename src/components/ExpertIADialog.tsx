@@ -5,7 +5,10 @@ import logoMolted from '../assets/molted-logo.svg';
 import { t, selon } from '../i18n';
 
 /** Site de Molted dans la langue de TraCflux (molted.net n'existe qu'en anglais). */
-export const adresseMolted = () => selon('https://www.molted.cloud/fr', 'https://www.molted.cloud/en');
+export const adresseMolted = (page = '') => selon('https://www.molted.cloud/fr', 'https://www.molted.cloud/en') + page;
+/** Nouveau client : création du compte avec l'essai. Abonné : son espace (connexion d'abord si besoin). */
+export const PAGE_ESSAI = '/start-trial';
+export const PAGE_ESPACE = '/dashboard';
 
 /** Un élément d'entrée du dossier (Propriétés, Formulaire, Matrice…). */
 export interface ElementEntree {
@@ -59,12 +62,12 @@ const ExpertIADialog = ({
     const [objectif, setObjectif] = useState('');
     const [envoye, setEnvoye] = useState<DemandeExpertIA | null>(null);
     const [copie, setCopie] = useState(false);
-    // Ouverture de Molted.net refusée (TraCflux affiché dans un cadre qui
+    // Ouverture de Molted refusée (TraCflux affiché dans un cadre qui
     // interdit les nouveaux onglets, comme le panneau Aperçu) : on le dit.
     const [moltedBloque, setMoltedBloque] = useState<'copiee' | 'bloque' | null>(null);
-    const ouvrirMolted = (ev?: { preventDefault: () => void }) => {
+    const ouvrirMolted = (ev?: { preventDefault: () => void }, page = '') => {
         ev?.preventDefault();
-        const onglet = window.open(adresseMolted(), '_blank');
+        const onglet = window.open(adresseMolted(page), '_blank');
         if (onglet) { onglet.opener = null; setMoltedBloque(null); return; }
         setMoltedBloque('bloque');
         navigator.clipboard?.writeText(adresseMolted()).then(() => setMoltedBloque('copiee'), () => {});
@@ -114,7 +117,7 @@ const ExpertIADialog = ({
                         <li>{copie
                             ? t('Votre demande est copiée : elle reprend la nature de l’étude, les éléments transmis et votre contexte.')
                             : t('Copiez votre demande : elle reprend la nature de l’étude, les éléments transmis et votre contexte.')}</li>
-                        <li>{t('Ouvrez Molted et créez votre compte : 5 jours d’essai offerts, résiliables en un clic.')}</li>
+                        <li>{t('Ouvrez Molted : créez votre compte (5 jours d’essai offerts, résiliables en un clic) ou, si vous êtes déjà abonné, retrouvez directement votre agent.')}</li>
                         <li>{t('Dans la discussion avec l’agent, collez la demande et joignez votre fichier projet. L’étude rendue se relit dans TraCflux.')}</li>
                     </ol>
                     {moltedBloque && (
@@ -132,7 +135,8 @@ const ExpertIADialog = ({
                                 {copie ? t('Demande copiée') : t('Copier la demande')}
                             </button>
                         )}
-                        <button className="modal-btn modal-btn-primary" onClick={() => ouvrirMolted()}>{t('Ouvrir Molted')}</button>
+                        <button className="modal-btn modal-btn-secondary" onClick={() => ouvrirMolted(undefined, PAGE_ESPACE)}>{t('J’ai déjà un compte')}</button>
+                        <button className="modal-btn modal-btn-primary" onClick={() => ouvrirMolted(undefined, PAGE_ESSAI)}>{t('Créer mon compte')}</button>
                     </div>
                 </div>
             ) : (
@@ -147,7 +151,7 @@ const ExpertIADialog = ({
                         </span>
                         <a className="eia-molted" href={adresseMolted()} target="_blank" rel="noopener noreferrer" onClick={ouvrirMolted}
                             title={tooltipsEnabled ? t('Expert IA propulsé par Molted') : undefined}>
-                            <span>Molted.net</span>
+                            <span>Molted.cloud</span>
                             <img src={logoMolted} alt={t('Logo Molted')} />
                         </a>
                     </div>

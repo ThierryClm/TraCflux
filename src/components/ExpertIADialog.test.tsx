@@ -82,8 +82,10 @@ describe('ExpertIADialog', () => {
         expect(screen.getByText('Demande prête')).toBeInTheDocument();
         // Pas d'onglet ouvert d'office : l'utilisateur lit la suite, puis ouvre Molted.
         expect(ouvrir).not.toHaveBeenCalled();
-        fireEvent.click(screen.getByRole('button', { name: 'Ouvrir Molted' }));
-        expect(ouvrir).toHaveBeenCalledWith('https://www.molted.cloud/fr', '_blank');
+        fireEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }));
+        expect(ouvrir).toHaveBeenCalledWith('https://www.molted.cloud/fr/start-trial', '_blank');
+        fireEvent.click(screen.getByRole('button', { name: 'J’ai déjà un compte' }));
+        expect(ouvrir).toHaveBeenCalledWith('https://www.molted.cloud/fr/dashboard', '_blank');
     });
 
     it('propose de compléter un élément manquant', () => {
@@ -95,9 +97,9 @@ describe('ExpertIADialog', () => {
 });
 
 describe('ExpertIADialog — signature Molted', () => {
-    it('affiche Molted.net et son logo, lien vers le site', () => {
+    it('affiche Molted.cloud et son logo, lien vers le site', () => {
         afficher();
-        const lien = screen.getByRole('link', { name: /Molted\.net/ });
+        const lien = screen.getByRole('link', { name: /Molted\.cloud/ });
         expect(lien).toHaveAttribute('href', 'https://www.molted.cloud/fr');
         expect(screen.getByAltText('Logo Molted')).toBeInTheDocument();
     });
@@ -111,12 +113,12 @@ describe('ExpertIADialog — champ de contexte', () => {
     });
 });
 
-describe('ExpertIADialog — ouverture de Molted.net', () => {
+describe('ExpertIADialog — ouverture de Molted.cloud', () => {
     it('ouvre le site dans un nouvel onglet', () => {
         const onglet = { opener: {} };
         const open = vi.spyOn(window, 'open').mockReturnValue(onglet as unknown as Window);
         afficher();
-        fireEvent.click(screen.getByRole('link', { name: /Molted\.net/ }));
+        fireEvent.click(screen.getByRole('link', { name: /Molted\.cloud/ }));
         expect(open).toHaveBeenCalledWith('https://www.molted.cloud/fr', '_blank');
         expect(onglet.opener).toBeNull();
         expect(screen.queryByRole('status')).toBeNull();
@@ -126,7 +128,7 @@ describe('ExpertIADialog — ouverture de Molted.net', () => {
     it('dit que le cadre bloque l’onglet, au lieu de ne rien faire', () => {
         const open = vi.spyOn(window, 'open').mockReturnValue(null);
         afficher();
-        fireEvent.click(screen.getByRole('link', { name: /Molted\.net/ }));
+        fireEvent.click(screen.getByRole('link', { name: /Molted\.cloud/ }));
         expect(screen.getByRole('status')).toHaveTextContent('bloque l’ouverture d’un nouvel onglet');
         open.mockRestore();
     });
@@ -163,8 +165,8 @@ describe('ExpertIADialog — en anglais', () => {
         expect(screen.getByRole('button', { name: /^Matrix/ })).toHaveTextContent('2 clearance times entered');
         expect(screen.getByRole('button', { name: 'Confirm and continue' })).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Confirm and continue' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Open Molted' }));
-        expect(ouvrir).toHaveBeenCalledWith('https://www.molted.cloud/en', '_blank');
+        fireEvent.click(screen.getByRole('button', { name: 'I already have an account' }));
+        expect(ouvrir).toHaveBeenCalledWith('https://www.molted.cloud/en/dashboard', '_blank');
     });
 });
 
