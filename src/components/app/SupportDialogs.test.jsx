@@ -92,6 +92,14 @@ describe('SupportDialogs', () => {
         expect(screen.getByText(/Do Not Track ou Global Privacy Control/)).toBeInTheDocument();
     });
 
+    it('présente la réglementation appliquée dans une fenêtre élargie', () => {
+        render(<SupportDialogs model={buildModel({ aboutModal: true })} />);
+
+        expect(screen.getByRole('heading', { name: 'Réglementation appliquée' })).toBeInTheDocument();
+        expect(screen.getByText('ne constitue pas un avis juridique')).toBeInTheDocument();
+        expect(document.querySelector('.modal-content.modal-apropos')).not.toBeNull();
+    });
+
     it('construit et télécharge les deux formats de diagnostic', () => {
         const model = buildModel({ diagnosticModal: true });
         render(<SupportDialogs model={model} />);

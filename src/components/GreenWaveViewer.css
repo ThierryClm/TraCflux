@@ -745,10 +745,23 @@ body.sepia-mode .gw-welcome-screen .gw-welcome-hint code {
     color: #ddd;
     border: 1px solid #444;
     border-radius: 8px;
-    padding: 30px 40px;
-    min-width: 400px;
-    max-width: 600px;
+    padding: 18px 32px;
+    /* Élargie d'environ 50 % (500 → 750 px) pour gagner de la hauteur : les
+       rubriques y prennent moins de lignes. Sur téléphone, elle tient dans
+       l'écran avec 12 px de marge et fait défiler son contenu en hauteur,
+       jamais en largeur. */
+    box-sizing: border-box;
+    width: 750px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 520px) {
+    .gw-about-modal {
+        padding: 20px 16px;
+    }
 }
 
 .gw-about-modal h2 {

@@ -1,0 +1,27 @@
+/* Rubrique « Réglementation appliquée » des fenêtres À propos.
+ *
+ * Elle reprend la présentation de la rubrique « Confidentialité » qui la
+ * précède : même police, même taille et même couleur, héritées du bloc des
+ * mentions ; un filet la sépare, et son titre a le gris plus clair des titres
+ * de rubrique. */
+.reglementation-appliquee {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #444;
+    overflow-wrap: break-word;
+    /* Un peu plus petite que les mentions, pour que la fenêtre tienne sans
+       ascenseur sur un écran de PC. */
+    font-size: 0.94em;
+    line-height: 1.5;
+}
+
+.reglementation-appliquee-titre {
+    margin: 0;
+    font-size: 1.06em;
+    font-weight: bold;
+    color: #aaa;
+}
+
+.reglementation-appliquee p {
+    margin: 3px 0 0;
+}
