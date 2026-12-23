@@ -128,6 +128,110 @@ const useFileOperations = ({
         window.alert(dialogue.message);
         return Promise.resolve();
     }, [showAlert]);
+
+    /**
+     * Installe un projet lu (fichier ouvert, ou étude reprise après un
+     * changement de langue) : état, noms, indicateur « modifié », mise en
+     * page, cadrage de l'image et options du dossier. `charger` permet de
+     * rester en mode exemple (loadFullStateRaw) ; par défaut, on en sort.
+     */
+    const appliquerProjetOuvert = (
+        data: EtatProjet & Record<string, unknown>,
+        nomFichier: string,
+        charger: (etat: EtatProjet) => unknown = loadFullState,
+    ) => {
+        charger({
+            ...data,
+            ...nomsALOuverture(nomFichier, data.intersectionName)
+        });
+
+        // Active l'interface principale (sortie de l'écran d'accueil).
+        setHasActiveProject?.(true);
+
+        // Mémoriser le chemin du projet
+        setCurrentProjectPath(nomFichier);
+        setProjectModified(true); // active "Nouveau projet" dans le menu
+        projectModifiedSkipRef.current = true; // absorbe le prochain changement de deps
+        setHasUnsavedChanges(false); // pas de modifications non sauvegardées
+
+        // Hauteur du diagramme : donnée de projet. Absente du fichier, on
+        // repart de la hauteur automatique — sans quoi le projet héritait de
+        // celle du précédent. resetDiagramHeight et non setDiagramHeight(null) :
+        // il efface aussi la valeur mémorisée par le navigateur, qui sinon
+        // reviendrait au prochain rechargement.
+        if (data.diagramHeight !== undefined && data.diagramHeight !== null) {
+            setDiagramHeight(data.diagramHeight);
+        } else {
+            resetDiagramHeight?.();
+        }
+
+        // Rognage et zoom de l'image détachée : données du projet. Absents
+        // du fichier (projet antérieur, ou jamais rogné), on repart du
+        // cadrage neutre — hériter de celui du projet précédent n'a pas de
+        // sens et laissait les curseurs déjà engagés au premier détachement.
+        setFloatingCrop(data.floatingCrop !== undefined ? data.floatingCrop : { ...DEFAULT_CROP });
+        setFloatingZoom(data.floatingZoom !== undefined ? data.floatingZoom : DEFAULT_ZOOM);
+        markLegacyCrop?.(data.floatingCrop !== undefined && data.floatingCropBasis !== CROP_BASIS);
+
+        // Restaurer les options de mise en page sauvegardées dans le projet :
+        // - Format moderne : data.layoutOptions = { showParameters, showComments, showRemarks, showActionDescription, showFloating* }
+        // - Format ancien (rétrocompatibilité) : auto-détection des coches
+        //   commentaires/remarques selon la présence de contenu
+        if (data.layoutOptions && typeof data.layoutOptions === 'object') {
+            const lo = data.layoutOptions;
+            // Absent d'un projet enregistré avant que l'option n'existe :
+            // panneau affiché, comme pour un projet neuf.
+            setSidebarVisible(typeof lo.showParameters === 'boolean' ? lo.showParameters : true);
+            const modeCommentaires = lireModeAffichage(lo, 'comments');
+            const modeRemarques = lireModeAffichage(lo, 'remarks');
+            if (modeCommentaires) setCommentsMode(modeCommentaires);
+            if (modeRemarques) setRemarksMode(modeRemarques);
+            const modeDescription = lireModeAffichage(lo, 'description');
+            if (modeDescription) setDescriptionMode(modeDescription);
+
+            // Détachements de fenêtres : on applique directement les
+            // valeurs du projet. Pas de close-then-reopen : le setTimeout
+            // casserait la chaîne « geste utilisateur » du clic d'origine
+            // et déclencherait le bloqueur de popups du navigateur.
+            if (typeof lo.showFloatingForm === 'boolean') setShowFloatingForm(lo.showFloatingForm);
+            if (typeof lo.showFloatingMatrix === 'boolean') setShowFloatingMatrix(lo.showFloatingMatrix);
+            if (typeof lo.showFloatingTraffic === 'boolean') setShowFloatingTraffic(lo.showFloatingTraffic);
+            if (typeof lo.showFloatingImage === 'boolean') setShowFloatingImage(lo.showFloatingImage);
+            if (typeof lo.showFloatingConditions === 'boolean') setShowFloatingConditions(lo.showFloatingConditions);
+            if (typeof lo.showFloatingVariables === 'boolean') setShowFloatingVariables(lo.showFloatingVariables);
+            if (typeof lo.showFloatingRemarks === 'boolean') setShowFloatingRemarks(lo.showFloatingRemarks);
+        } else {
+            const hasComments = data.groups?.some(g => g.comment && g.comment.trim() !== '') || (data.pfTabs || []).some(pf => pf.diagram?.some(d => d.comment && d.comment.trim() !== ''));
+            setCommentsMode(modeDuBooleen(!!hasComments));
+            const pfList = data.pfTabs || [];
+            const hasRemarks = pfList.some(pf => pf.remarques && pf.remarques.trim() !== '');
+            setRemarksMode(modeDuBooleen(!!hasRemarks));
+
+            // Projet ancien sans layoutOptions : on décoche tous les
+            // détachements pour repartir d'un espace de travail propre.
+            // L'utilisateur détachera ce dont il a besoin pour ce projet.
+            setSidebarVisible(true);
+            setShowFloatingForm(false);
+            setShowFloatingMatrix(false);
+            setShowFloatingTraffic(false);
+            setShowFloatingImage(false);
+            setShowFloatingConditions(false);
+            setShowFloatingVariables(false);
+            setShowFloatingRemarks(false);
+        }
+
+        // Restaurer les options du dossier d'impression
+        if (data.dossierSections && Object.keys(data.dossierSections).length > 0) {
+            setDossierSections(data.dossierSections);
+        }
+
+        // Ramène les popups détachées au premier plan : après l'ouverture
+        // d'un projet, le focus est revenu sur la fenêtre principale et
+        // les popups peuvent passer derrière. Sans ça, l'utilisateur doit
+        // cliquer sur la fenêtre principale pour les voir réapparaître.
+        setTimeout(() => bringAllPopupsToFront(null), 100);
+    };
+
     // Ouvrir un fichier JSON avec File System Access API
     const handleOpenFileWithPicker = useCallback(async () => {
         if (!window.showOpenFilePicker) {
@@ -210,98 +314,8 @@ const useFileOperations = ({
                 // getParent n'est pas toujours disponible
             }
 
-            // Charger les données du projet
             const projName = file.name.replace(/\.json$/i, '');
-            loadFullState({
-                ...data,
-                ...nomsALOuverture(file.name, data.intersectionName)
-            });
-
-            // Active l'interface principale (sortie de l'écran d'accueil).
-            setHasActiveProject?.(true);
-
-            // Mémoriser le chemin du projet
-            setCurrentProjectPath(file.name);
-            setProjectModified(true); // active "Nouveau projet" dans le menu
-            projectModifiedSkipRef.current = true; // absorbe le prochain changement de deps
-            setHasUnsavedChanges(false); // pas de modifications non sauvegardées
-
-            // Hauteur du diagramme : donnée de projet. Absente du fichier, on
-            // repart de la hauteur automatique — sans quoi le projet héritait de
-            // celle du précédent. resetDiagramHeight et non setDiagramHeight(null) :
-            // il efface aussi la valeur mémorisée par le navigateur, qui sinon
-            // reviendrait au prochain rechargement.
-            if (data.diagramHeight !== undefined && data.diagramHeight !== null) {
-                setDiagramHeight(data.diagramHeight);
-            } else {
-                resetDiagramHeight?.();
-            }
-
-            // Rognage et zoom de l'image détachée : données du projet. Absents
-            // du fichier (projet antérieur, ou jamais rogné), on repart du
-            // cadrage neutre — hériter de celui du projet précédent n'a pas de
-            // sens et laissait les curseurs déjà engagés au premier détachement.
-            setFloatingCrop(data.floatingCrop !== undefined ? data.floatingCrop : { ...DEFAULT_CROP });
-            setFloatingZoom(data.floatingZoom !== undefined ? data.floatingZoom : DEFAULT_ZOOM);
-            markLegacyCrop?.(data.floatingCrop !== undefined && data.floatingCropBasis !== CROP_BASIS);
-
-            // Restaurer les options de mise en page sauvegardées dans le projet :
-            // - Format moderne : data.layoutOptions = { showParameters, showComments, showRemarks, showActionDescription, showFloating* }
-            // - Format ancien (rétrocompatibilité) : auto-détection des coches
-            //   commentaires/remarques selon la présence de contenu
-            if (data.layoutOptions && typeof data.layoutOptions === 'object') {
-                const lo = data.layoutOptions;
-                // Absent d'un projet enregistré avant que l'option n'existe :
-                // panneau affiché, comme pour un projet neuf.
-                setSidebarVisible(typeof lo.showParameters === 'boolean' ? lo.showParameters : true);
-                const modeCommentaires = lireModeAffichage(lo, 'comments');
-                const modeRemarques = lireModeAffichage(lo, 'remarks');
-                if (modeCommentaires) setCommentsMode(modeCommentaires);
-                if (modeRemarques) setRemarksMode(modeRemarques);
-                const modeDescription = lireModeAffichage(lo, 'description');
-                if (modeDescription) setDescriptionMode(modeDescription);
-
-                // Détachements de fenêtres : on applique directement les
-                // valeurs du projet. Pas de close-then-reopen : le setTimeout
-                // casserait la chaîne « geste utilisateur » du clic d'origine
-                // et déclencherait le bloqueur de popups du navigateur.
-                if (typeof lo.showFloatingForm === 'boolean') setShowFloatingForm(lo.showFloatingForm);
-                if (typeof lo.showFloatingMatrix === 'boolean') setShowFloatingMatrix(lo.showFloatingMatrix);
-                if (typeof lo.showFloatingTraffic === 'boolean') setShowFloatingTraffic(lo.showFloatingTraffic);
-                if (typeof lo.showFloatingImage === 'boolean') setShowFloatingImage(lo.showFloatingImage);
-                if (typeof lo.showFloatingConditions === 'boolean') setShowFloatingConditions(lo.showFloatingConditions);
-                if (typeof lo.showFloatingVariables === 'boolean') setShowFloatingVariables(lo.showFloatingVariables);
-                if (typeof lo.showFloatingRemarks === 'boolean') setShowFloatingRemarks(lo.showFloatingRemarks);
-            } else {
-                const hasComments = data.groups?.some(g => g.comment && g.comment.trim() !== '') || (data.pfTabs || []).some(pf => pf.diagram?.some(d => d.comment && d.comment.trim() !== ''));
-                setCommentsMode(modeDuBooleen(!!hasComments));
-                const pfList = data.pfTabs || [];
-                const hasRemarks = pfList.some(pf => pf.remarques && pf.remarques.trim() !== '');
-                setRemarksMode(modeDuBooleen(!!hasRemarks));
-
-                // Projet ancien sans layoutOptions : on décoche tous les
-                // détachements pour repartir d'un espace de travail propre.
-                // L'utilisateur détachera ce dont il a besoin pour ce projet.
-                setSidebarVisible(true);
-                setShowFloatingForm(false);
-                setShowFloatingMatrix(false);
-                setShowFloatingTraffic(false);
-                setShowFloatingImage(false);
-                setShowFloatingConditions(false);
-                setShowFloatingVariables(false);
-                setShowFloatingRemarks(false);
-            }
-
-            // Restaurer les options du dossier d'impression
-            if (data.dossierSections && Object.keys(data.dossierSections).length > 0) {
-                setDossierSections(data.dossierSections);
-            }
-
-            // Ramène les popups détachées au premier plan : après l'ouverture
-            // d'un projet, le focus est revenu sur la fenêtre principale et
-            // les popups peuvent passer derrière. Sans ça, l'utilisateur doit
-            // cliquer sur la fenêtre principale pour les voir réapparaître.
-            setTimeout(() => bringAllPopupsToFront(null), 100);
+            appliquerProjetOuvert(data, file.name);
 
             toast.success(t('Projet ouvert : {nom}', { nom: projName }));
 
@@ -397,93 +411,7 @@ const useFileOperations = ({
             }
 
             const projName = file.name.replace(/\.json$/i, '');
-            loadFullState({
-                ...data,
-                ...nomsALOuverture(file.name, data.intersectionName)
-            });
-
-            // Mémoriser le chemin du projet
-            setCurrentProjectPath(file.name);
-            setProjectModified(true); // active "Nouveau projet" dans le menu
-            projectModifiedSkipRef.current = true; // absorbe le prochain changement de deps
-            setHasUnsavedChanges(false); // pas de modifications non sauvegardées
-
-            // Hauteur du diagramme : donnée de projet. Absente du fichier, on
-            // repart de la hauteur automatique — sans quoi le projet héritait de
-            // celle du précédent. resetDiagramHeight et non setDiagramHeight(null) :
-            // il efface aussi la valeur mémorisée par le navigateur, qui sinon
-            // reviendrait au prochain rechargement.
-            if (data.diagramHeight !== undefined && data.diagramHeight !== null) {
-                setDiagramHeight(data.diagramHeight);
-            } else {
-                resetDiagramHeight?.();
-            }
-
-            // Rognage et zoom de l'image détachée : données du projet. Absents
-            // du fichier (projet antérieur, ou jamais rogné), on repart du
-            // cadrage neutre — hériter de celui du projet précédent n'a pas de
-            // sens et laissait les curseurs déjà engagés au premier détachement.
-            setFloatingCrop(data.floatingCrop !== undefined ? data.floatingCrop : { ...DEFAULT_CROP });
-            setFloatingZoom(data.floatingZoom !== undefined ? data.floatingZoom : DEFAULT_ZOOM);
-            markLegacyCrop?.(data.floatingCrop !== undefined && data.floatingCropBasis !== CROP_BASIS);
-
-            // Restaurer les options de mise en page sauvegardées dans le projet :
-            // - Format moderne : data.layoutOptions = { showParameters, showComments, showRemarks, showActionDescription, showFloating* }
-            // - Format ancien (rétrocompatibilité) : auto-détection des coches
-            //   commentaires/remarques selon la présence de contenu
-            if (data.layoutOptions && typeof data.layoutOptions === 'object') {
-                const lo = data.layoutOptions;
-                // Absent d'un projet enregistré avant que l'option n'existe :
-                // panneau affiché, comme pour un projet neuf.
-                setSidebarVisible(typeof lo.showParameters === 'boolean' ? lo.showParameters : true);
-                const modeCommentaires = lireModeAffichage(lo, 'comments');
-                const modeRemarques = lireModeAffichage(lo, 'remarks');
-                if (modeCommentaires) setCommentsMode(modeCommentaires);
-                if (modeRemarques) setRemarksMode(modeRemarques);
-                const modeDescription = lireModeAffichage(lo, 'description');
-                if (modeDescription) setDescriptionMode(modeDescription);
-
-                // Détachements de fenêtres : on applique directement les
-                // valeurs du projet. Pas de close-then-reopen : le setTimeout
-                // casserait la chaîne « geste utilisateur » du clic d'origine
-                // et déclencherait le bloqueur de popups du navigateur.
-                if (typeof lo.showFloatingForm === 'boolean') setShowFloatingForm(lo.showFloatingForm);
-                if (typeof lo.showFloatingMatrix === 'boolean') setShowFloatingMatrix(lo.showFloatingMatrix);
-                if (typeof lo.showFloatingTraffic === 'boolean') setShowFloatingTraffic(lo.showFloatingTraffic);
-                if (typeof lo.showFloatingImage === 'boolean') setShowFloatingImage(lo.showFloatingImage);
-                if (typeof lo.showFloatingConditions === 'boolean') setShowFloatingConditions(lo.showFloatingConditions);
-                if (typeof lo.showFloatingVariables === 'boolean') setShowFloatingVariables(lo.showFloatingVariables);
-                if (typeof lo.showFloatingRemarks === 'boolean') setShowFloatingRemarks(lo.showFloatingRemarks);
-            } else {
-                const hasComments = data.groups?.some(g => g.comment && g.comment.trim() !== '') || (data.pfTabs || []).some(pf => pf.diagram?.some(d => d.comment && d.comment.trim() !== ''));
-                setCommentsMode(modeDuBooleen(!!hasComments));
-                const pfList = data.pfTabs || [];
-                const hasRemarks = pfList.some(pf => pf.remarques && pf.remarques.trim() !== '');
-                setRemarksMode(modeDuBooleen(!!hasRemarks));
-
-                // Projet ancien sans layoutOptions : on décoche tous les
-                // détachements pour repartir d'un espace de travail propre.
-                // L'utilisateur détachera ce dont il a besoin pour ce projet.
-                setSidebarVisible(true);
-                setShowFloatingForm(false);
-                setShowFloatingMatrix(false);
-                setShowFloatingTraffic(false);
-                setShowFloatingImage(false);
-                setShowFloatingConditions(false);
-                setShowFloatingVariables(false);
-                setShowFloatingRemarks(false);
-            }
-
-            // Restaurer les options du dossier d'impression
-            if (data.dossierSections && Object.keys(data.dossierSections).length > 0) {
-                setDossierSections(data.dossierSections);
-            }
-
-            // Ramène les popups détachées au premier plan : après l'ouverture
-            // d'un projet, le focus est revenu sur la fenêtre principale et
-            // les popups peuvent passer derrière. Sans ça, l'utilisateur doit
-            // cliquer sur la fenêtre principale pour les voir réapparaître.
-            setTimeout(() => bringAllPopupsToFront(null), 100);
+            appliquerProjetOuvert(data, file.name);
 
             toast.success(t('Projet ouvert : {nom}', { nom: projName }));
 
@@ -759,7 +687,8 @@ const useFileOperations = ({
         handleOpenFileFromRecentDir,
         handleSaveFileWithPicker,
         handleSaveFileToRecentDir,
-        handleExportPfSubset
+        handleExportPfSubset,
+        appliquerProjetOuvert
     };
 };
 

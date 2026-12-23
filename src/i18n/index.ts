@@ -13,7 +13,8 @@
  *
  * Changer de langue recharge la page : de nombreux libellés sont calculés au
  * chargement des modules, un rechargement garantit qu'aucun ne reste dans
- * l'ancienne langue.
+ * l'ancienne langue. L'application peut s'inscrire (`avantChangementLangue`)
+ * pour conserver l'étude ouverte pendant ce rechargement.
  */
 import { EN } from './en';
 
@@ -59,10 +60,22 @@ export function definirLangue(l: Langue): void {
     if (typeof document !== 'undefined') document.documentElement.lang = l;
 }
 
+let preparerRechargement: (() => void) | null = null;
+
+/**
+ * Inscrit la fonction appelée juste avant le rechargement d'un changement de
+ * langue (conservation de l'étude ouverte). Renvoie de quoi la désinscrire.
+ */
+export function avantChangementLangue(preparer: () => void): () => void {
+    preparerRechargement = preparer;
+    return () => { if (preparerRechargement === preparer) preparerRechargement = null; };
+}
+
 /** Choix de l'utilisateur : enregistre la langue et recharge l'interface. */
 export function changerLangue(l: Langue): void {
     if (l === langue()) return;
     definirLangue(l);
+    try { preparerRechargement?.(); } catch { /* le garde-fou de sortie reste actif */ }
     const url = new URL(window.location.href);
     url.searchParams.delete('lang');
     window.location.replace(url.toString());

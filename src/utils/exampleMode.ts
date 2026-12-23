@@ -1,3 +1,5 @@
+import { lireEtudeMemorisee } from './repriseLangue';
+
 // Session « projet exemple » (ouverte via ?example=carrefour|ondeverte).
 //
 // Un projet exemple est librement modifiable pour explorer, mais NON
@@ -14,7 +16,10 @@
 
 let _example = false;
 try {
-    _example = new URLSearchParams(window.location.search).has('example');
+    // Un exemple repris après un changement de langue (cf. utils/repriseLangue)
+    // reste un exemple, alors que l'adresse ne porte plus ?example.
+    _example = new URLSearchParams(window.location.search).has('example')
+        || lireEtudeMemorisee()?.exemple === true;
 } catch {
     _example = false;
 }

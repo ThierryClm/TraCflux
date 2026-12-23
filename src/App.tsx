@@ -58,6 +58,7 @@ import useFloatingDiagnostic from './hooks/useFloatingDiagnostic';
 import useFloatingTraffic from './hooks/useFloatingTraffic';
 import useFloatingRemarks from './hooks/useFloatingRemarks';
 import RemarquesEditor from './components/RemarquesEditor';
+import { useRepriseLangue } from './hooks/useRepriseLangue';
 import useFileOperations from './hooks/useFileOperations';
 import useImportOperations from './hooks/useImportOperations';
 import WelcomeScreen from './components/app/WelcomeScreen';
@@ -1099,7 +1100,8 @@ function App() {
         handleOpenFileFromRecentDir,
         handleSaveFileWithPicker,
         handleSaveFileToRecentDir,
-        handleExportPfSubset
+        handleExportPfSubset,
+        appliquerProjetOuvert
     } = useFileOperations({
         projectName, diagramHeight, floatingCrop, floatingZoom,
         setSelectedProject, setOpenModal, setCurrentProjectPath, setProjectModified,
@@ -1128,6 +1130,14 @@ function App() {
         recentOpenDirs, recentSaveDirs,
         addRecentDirectory,
         askConfirm, showAlert
+    });
+
+    // Changement de langue : l'étude ouverte traverse le rechargement
+    // (cf. hooks/useRepriseLangue).
+    useRepriseLangue({
+        hasActiveProject, getFullState, currentProjectPath, projectName,
+        isDirty, isExample, hasUnsavedChanges, projectModifiedSkip, setHasUnsavedChanges,
+        setCurrentProjectPath, loadFullState, loadFullStateRaw, appliquerProjetOuvert,
     });
 
     // Get all saved green waves (sorted by most recent first)
