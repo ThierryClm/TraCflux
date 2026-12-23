@@ -43,7 +43,8 @@ describe('useTrafficLight — aller-retour par le cache', () => {
         const seconde = renderHook(() => useTrafficLight());
         act(() => { expect(seconde.result.current.loadProject('Aller_retour')).toBeTruthy(); });
         expect(essentiel(seconde.result.current)).toEqual(avant);
-        expect(seconde.result.current.projectName).toBe('Aller_retour');
+        // Le nom du dossier vient du projet, pas de la clé de sauvegarde.
+        expect(seconde.result.current.projectName).toBe('Carrefour_exemple');
     });
 
     it('n\'écrit la matrice nulle qu\'à l\'enregistrement, jamais dans l\'état partagé', () => {
