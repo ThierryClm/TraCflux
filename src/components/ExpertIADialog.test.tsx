@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import ExpertIADialog, { infobulleContexte } from './ExpertIADialog';
+import ExpertIADialog, { infobulleContexte, basculerPhrase } from './ExpertIADialog';
 import { definirLangue } from '../i18n';
 import { elementsExpertIA, resumeDemandeExpertIA, type EntreesExpertIA } from '../utils/expertIA';
 
@@ -108,8 +108,8 @@ describe('ExpertIADialog — signature Molted', () => {
 describe('ExpertIADialog — champ de contexte', () => {
     it('explique en infobulle que la discussion avec l’agent affinera l’expertise', () => {
         afficher();
-        expect(screen.getByLabelText('Objectif ou autre information').closest('label'))
-            .toHaveAttribute('title', infobulleContexte());
+        expect(screen.getByLabelText('Objectif ou autre information')).toHaveAttribute('title', infobulleContexte());
+        expect(screen.getByText(/^Molted/, { selector: 'label' })).toHaveAttribute('title', infobulleContexte());
     });
 });
 
@@ -179,5 +179,41 @@ describe('ExpertIADialog — nouveau carrefour sans données', () => {
         expect(valider).toBeDisabled();
         fireEvent.change(screen.getByLabelText('Objectif ou autre information'), { target: { value: 'Carrefour en T, 4 voies' } });
         expect(valider).toBeEnabled();
+    });
+});
+
+describe('ExpertIADialog — prompt Molted et suggestions', () => {
+    const phraseExcel = 'Je souhaite importer les données du carrefour depuis un fichier Excel (joint).';
+
+    it('garde la liste fermée par défaut, et une case cochée écrit sa phrase dans le prompt', () => {
+        afficher();
+        const bouton = screen.getByRole('button', { name: /Suggestions/ });
+        expect(bouton).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByRole('checkbox')).toBeNull();
+        fireEvent.click(bouton);
+        const prompt = screen.getByLabelText('Objectif ou autre information') as HTMLTextAreaElement;
+        fireEvent.change(prompt, { target: { value: 'Carrefour en T' } });
+        const excel = screen.getByRole('checkbox', { name: phraseExcel });
+        fireEvent.click(excel);
+        expect(prompt.value).toBe(`Carrefour en T\n${phraseExcel}`);
+        expect(excel).toBeChecked();
+        fireEvent.click(excel);
+        expect(prompt.value).toBe('Carrefour en T');
+    });
+
+    it('coche la case d’une phrase déjà tapée, et la décoche si on l’efface', () => {
+        afficher();
+        fireEvent.click(screen.getByRole('button', { name: /Suggestions/ }));
+        const prompt = screen.getByLabelText('Objectif ou autre information');
+        fireEvent.change(prompt, { target: { value: phraseExcel } });
+        expect(screen.getByRole('checkbox', { name: phraseExcel })).toBeChecked();
+        fireEvent.change(prompt, { target: { value: 'autre chose' } });
+        expect(screen.getByRole('checkbox', { name: phraseExcel })).not.toBeChecked();
+    });
+
+    it('retire une phrase sans abîmer le reste du texte', () => {
+        expect(basculerPhrase('', 'A.')).toBe('A.');
+        expect(basculerPhrase('Début\nA.\nFin', 'A.')).toBe('Début\nFin');
+        expect(basculerPhrase('Début A. suite', 'A.')).toBe('Début  suite');
     });
 });

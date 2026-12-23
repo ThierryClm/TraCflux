@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Modal from './Modal';
 import './ExpertIADialog.css';
 import logoMolted from '../assets/molted-logo.svg';
@@ -24,6 +24,31 @@ export interface ElementEntree {
 
 /** Infobulle du champ libre : il amorce l'étude, la discussion avec l'agent l'affine. */
 export const infobulleContexte = () => t('Déterminez les premiers éléments de contexte et de contraintes. Ensuite, l’agent entrera en discussion avec vous pour affiner l’expertise.');
+
+/** Phrases toutes faites de la liste « Suggestions » : cochée, la phrase rejoint le prompt. */
+export const suggestionsPrompt = (): { id: string; texte: string }[] => [
+    { id: 'xy', texte: t('Je fournis les coordonnées XY du carrefour pour récupérer toutes les données d’entrée :') },
+    { id: 'excel', texte: t('Je souhaite importer les données du carrefour depuis un fichier Excel (joint).') },
+    { id: 'diagfeux', texte: t('Je souhaite importer les données du carrefour depuis l’application DiagFeux (fichier joint).') },
+    { id: 'tc', texte: t('Donner la priorité aux bus et aux tramways.') },
+    { id: 'modes-doux', texte: t('Sécuriser les traversées piétonnes et cyclables.') },
+    { id: 'attente', texte: t('Réduire l’attente et la longueur des files.') },
+    { id: 'micro', texte: t('Proposer une micro-régulation adaptée (détecteurs, escamotages, adaptatif).') },
+    { id: 'periodes', texte: t('Proposer un plan de feux par période (heure de pointe du matin, du soir, heures creuses).') },
+    { id: 'isr', texte: t('Vérifier la conformité à l’IISR, 6e partie.') },
+];
+
+/** Ajoute la phrase au prompt sur sa propre ligne, ou l'en retire si elle y est déjà. */
+export const basculerPhrase = (prompt: string, phrase: string): string => {
+    if (prompt.includes(phrase)) {
+        return prompt.split('\n')
+            .filter(l => l.trim() !== phrase)
+            .map(l => l.split(phrase).join(''))
+            .join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+    const base = prompt.replace(/\s+$/, '');
+    return base ? `${base}\n${phrase}` : phrase;
+};
 
 export interface DemandeExpertIA {
     mode: 'conception' | 'optimisation';
@@ -60,6 +85,14 @@ const ExpertIADialog = ({
 }: ExpertIADialogProps) => {
     const [retires, setRetires] = useState<string[]>([]);
     const [objectif, setObjectif] = useState('');
+    const [listeOuverte, setListeOuverte] = useState(false);
+    const liste = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (!listeOuverte) return;
+        const fermer = (ev: MouseEvent) => { if (!liste.current?.contains(ev.target as Node)) setListeOuverte(false); };
+        document.addEventListener('mousedown', fermer);
+        return () => document.removeEventListener('mousedown', fermer);
+    }, [listeOuverte]);
     const [envoye, setEnvoye] = useState<DemandeExpertIA | null>(null);
     const [copie, setCopie] = useState(false);
     // Ouverture de Molted refusée (TraCflux affiché dans un cadre qui
@@ -75,7 +108,7 @@ const ExpertIADialog = ({
     const [ouverte, setOuverte] = useState(isOpen);
     if (ouverte !== isOpen) {
         setOuverte(isOpen);
-        if (isOpen) { setRetires([]); setObjectif(''); setEnvoye(null); setCopie(false); setMoltedBloque(null); }
+        if (isOpen) { setRetires([]); setObjectif(''); setListeOuverte(false); setEnvoye(null); setCopie(false); setMoltedBloque(null); }
     }
 
     const mode: DemandeExpertIA['mode'] = planExistant ? 'optimisation' : 'conception';
@@ -193,17 +226,42 @@ const ExpertIADialog = ({
                         </p>
                     )}
 
-                    <label className="eia-champ" title={tooltipsEnabled ? infobulleContexte() : undefined}>
-                        <span>{planExistant ? t('Objectifs, contexte, contraintes, difficultés (facultatif)') : t('Contexte, contraintes, difficultés (facultatif)')}</span>
-                        <textarea rows={6} value={objectif} onChange={ev => setObjectif(ev.target.value)}
-                            placeholder={planExistant ? t('Réduire l’attente, favoriser les bus, raccourcir le cycle…') : t('Contexte, contraintes, difficultés observées…')}
+                    <div className="eia-champ">
+                        <div className="eia-prompt-entete">
+                            <label htmlFor="eia-prompt" className="eia-prompt-invite" title={tooltipsEnabled ? infobulleContexte() : undefined}>
+                                Molted <span aria-hidden="true">›</span>
+                            </label>
+                            <div className="eia-suggestions" ref={liste}>
+                                <button type="button" className="eia-suggestions-bouton" aria-expanded={listeOuverte}
+                                    onClick={() => setListeOuverte(o => !o)}
+                                    title={tooltipsEnabled ? t('Phrases toutes faites à ajouter au prompt') : undefined}>
+                                    {t('Suggestions')} <span aria-hidden="true">{listeOuverte ? '▴' : '▾'}</span>
+                                </button>
+                                {listeOuverte && (
+                                    <div className="eia-suggestions-liste" role="group" aria-label={t('Suggestions')}>
+                                        {suggestionsPrompt().map(sug => (
+                                            <label key={sug.id} className="eia-suggestion">
+                                                <input type="checkbox" checked={objectif.includes(sug.texte)}
+                                                    onChange={() => setObjectif(p => basculerPhrase(p, sug.texte))} />
+                                                <span>{sug.texte}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                        <textarea id="eia-prompt" rows={6} value={objectif} onChange={ev => setObjectif(ev.target.value)}
+                            title={tooltipsEnabled ? infobulleContexte() : undefined}
+                            placeholder={planExistant
+                                ? t('Objectifs, contexte, contraintes, difficultés : réduire l’attente, favoriser les bus…')
+                                : t('Contexte, contraintes, difficultés observées…')}
                             aria-label={t('Objectif ou autre information')} />
-                    </label>
+                    </div>
 
                     <div className="modal-actions">
                         <button className="modal-btn modal-btn-secondary" onClick={onClose}>{t('Annuler')}</button>
                         <button className="modal-btn modal-btn-primary" disabled={retenus.length === 0 && objectif.trim() === ''}
-                            title={tooltipsEnabled ? t('Ouvre Molted dans un nouvel onglet pour poursuivre avec l’agent.') : undefined}
+                            title={tooltipsEnabled ? t('Prépare la demande et indique comment la poursuivre avec l’agent Molted.') : undefined}
                             onClick={valider}>
                             {t('Valider et continuer')}
                         </button>

@@ -33,12 +33,8 @@ const en: Record<string, string> = {
     'Compléter': 'Complete',
     'Un élément manque : l’étude sera moins précise. Complétez-le, la liste se met à jour d’elle-même.': 'One item is missing: the study will be less accurate. Complete it and the list updates itself.',
     '{n} éléments manquent : l’étude sera moins précise. Complétez-les, la liste se met à jour d’elle-même.': '{n} items are missing: the study will be less accurate. Complete them and the list updates itself.',
-    'Objectifs, contexte, contraintes, difficultés (facultatif)': 'Objectives, context, constraints, difficulties (optional)',
-    'Contexte, contraintes, difficultés (facultatif)': 'Context, constraints, difficulties (optional)',
-    'Réduire l’attente, favoriser les bus, raccourcir le cycle…': 'Reduce waiting, favour buses, shorten the cycle…',
     'Contexte, contraintes, difficultés observées…': 'Context, constraints, observed difficulties…',
     'Objectif ou autre information': 'Objective or other information',
-    'Ouvre Molted dans un nouvel onglet pour poursuivre avec l’agent.': 'Opens Molted in a new tab to continue with the agent.',
     'Valider et continuer': 'Confirm and continue',
 
     // Éléments du dossier
@@ -80,5 +76,18 @@ const en: Record<string, string> = {
     'J’ai déjà un compte': 'I already have an account',
     'Créer mon compte': 'Create my account',
     'Dans la discussion avec l’agent, collez la demande et joignez votre fichier projet. L’étude rendue se relit dans TraCflux.': 'In the conversation with the agent, paste the request and attach your project file. The resulting study is reviewed in TraCflux.',
+    'Phrases toutes faites à ajouter au prompt': 'Ready-made sentences to add to the prompt',
+    'Suggestions': 'Suggestions',
+    'Objectifs, contexte, contraintes, difficultés : réduire l’attente, favoriser les bus…': 'Objectives, context, constraints, difficulties: reduce waiting, favour buses…',
+    'Prépare la demande et indique comment la poursuivre avec l’agent Molted.': 'Prepares the request and explains how to continue with the Molted agent.',
+    'Je fournis les coordonnées XY du carrefour pour récupérer toutes les données d’entrée :': 'Here are the XY coordinates of the intersection, to retrieve all input data:',
+    'Je souhaite importer les données du carrefour depuis un fichier Excel (joint).': 'I want to import the intersection data from an Excel file (attached).',
+    'Je souhaite importer les données du carrefour depuis l’application DiagFeux (fichier joint).': 'I want to import the intersection data from the DiagFeux application (file attached).',
+    'Donner la priorité aux bus et aux tramways.': 'Give priority to buses and trams.',
+    'Sécuriser les traversées piétonnes et cyclables.': 'Make pedestrian and cycle crossings safer.',
+    'Réduire l’attente et la longueur des files.': 'Reduce waiting time and queue length.',
+    'Proposer une micro-régulation adaptée (détecteurs, escamotages, adaptatif).': 'Propose suitable micro-regulation (detectors, phase skipping, adaptive control).',
+    'Proposer un plan de feux par période (heure de pointe du matin, du soir, heures creuses).': 'Propose one signal plan per period (morning peak, evening peak, off-peak).',
+    'Vérifier la conformité à l’IISR, 6e partie.': 'Check compliance with the IISR, part 6.',
 };
 export default en;
