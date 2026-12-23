@@ -15,8 +15,11 @@ test('Sauvegarder est grisé sur l\'exemple, et redevient actif sur un projet re
     await restaurer(page, 'Mon carrefour');
     // Sans ^ : sur une machine chargée, un projet tout juste restauré peut
     // prendre l'astérisque « modifié » (défaut connu, à corriger à part).
-    // Le titre du carrefour est distinct du nom de sa sauvegarde.
-    await expect(page).toHaveTitle(/Carrefour restauré/);
-    await expect(page.getByRole('textbox', { name: 'Nom du carrefour', exact: true })).toHaveValue('Carrefour restauré');
+    // Projet restauré du cache, sans fichier : la barre de titre montre le dossier.
+    await expect(page).toHaveTitle(/TraCflux — Mon carrefour/);
+    await expect(page.getByRole('textbox', { name: 'Nom du dossier', exact: true })).toHaveValue('Mon carrefour');
+    // Le carrefour garde son nom propre, dans Propriétés.
+    await page.locator('.tab-btn', { hasText: /^Propriétés$/ }).click();
+    await expect(page.locator('.properties-form input').first()).toHaveValue('Carrefour restauré');
     expect(await entreesGrisees(page)).not.toContain('Sauvegarder');
 });
