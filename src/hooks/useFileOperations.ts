@@ -623,7 +623,8 @@ const useFileOperations = ({
     // Export SÉLECTIF d'un sous-ensemble de plans de feux, dans un fichier à part.
     // Contrairement à « Enregistrer », c'est une copie SORTANTE : on ne touche
     // NI au cache localStorage, NI au nom/chemin du projet courant.
-    const handleExportPfSubset = useCallback(async (selectedIds: number[], readOnly = false) => {
+    // `nomFichier` : nom proposé imposé (fichier projet joint à l'Expertise IA).
+    const handleExportPfSubset = useCallback(async (selectedIds: number[], readOnly = false, nomFichier?: string) => {
         const subset = selectPfSubset(getFullState(), selectedIds);
         if (!subset) {
             alertFn({ title: t('Export impossible'), message: t('Sélectionnez au moins un plan de feux à exporter.') });
@@ -654,9 +655,10 @@ const useFileOperations = ({
         const nb = subset.pfTabs.length;
         const roSuffix = readOnly ? t(' — lecture seule') : '';
         const nomBase = projectName || t('projet');
-        const suggestedName = readOnly
+        const suggestedName = nomFichier ?? (readOnly
             ? t('{nom} (extrait {n} PF LS).json', { nom: nomBase, n: nb })
-            : t('{nom} (extrait {n} PF).json', { nom: nomBase, n: nb });
+            : t('{nom} (extrait {n} PF).json', { nom: nomBase, n: nb }));
+        const messageOk = nomFichier ? t('Fichier projet enregistré : {nom}', { nom: nomFichier }) : null;
         const nbPlans = nb > 1 ? t('{n} plans de feux', { n: nb }) : t('{n} plan de feux', { n: nb });
 
         // Fallback sans File System Access API : téléchargement direct.
@@ -666,7 +668,7 @@ const useFileOperations = ({
             const a = document.createElement('a');
             a.href = url; a.download = suggestedName; a.click();
             URL.revokeObjectURL(url);
-            toast.success(t('Extrait exporté ({plans}){suffixe}', { plans: nbPlans, suffixe: roSuffix }));
+            toast.success(messageOk ?? t('Extrait exporté ({plans}){suffixe}', { plans: nbPlans, suffixe: roSuffix }));
             return;
         }
 
@@ -678,7 +680,7 @@ const useFileOperations = ({
             if (lastSaveDirectoryRef.current) options.startIn = lastSaveDirectoryRef.current;
             const fileHandle = await safeShowSaveFilePicker(options);
             await writeTextToFileHandle(fileHandle, jsonContent);
-            toast.success(t('Extrait exporté : {plans}{suffixe}', { plans: nbPlans, suffixe: roSuffix }));
+            toast.success(messageOk ?? t('Extrait exporté : {plans}{suffixe}', { plans: nbPlans, suffixe: roSuffix }));
         } catch (e) {
             if (e.name !== 'AbortError') {
                 toast.error(t('Échec de l\'export : {message}', { message: e.message }));

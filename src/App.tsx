@@ -89,7 +89,7 @@ import type { VertUtileSurvole } from './components/TimelineDiagram';
 import SuggestionCycleDialog, { titreSuggestionCycle } from './components/SuggestionCycleDialog';
 import { ECRAN_MOBILE } from './utils/ecranMobile';
 import NouveauPlanDialog from './components/NouveauPlanDialog';
-import ExpertIADialog from './components/ExpertIADialog';
+import ExpertIADialog, { nomFichierExpertise } from './components/ExpertIADialog';
 import { elementsExpertIA, resumeDemandeExpertIA } from './utils/expertIA';
 import AnalyseDiagrammeDialog, { titreAnalyseDiagramme } from './components/AnalyseDiagrammeDialog';
 import ReglageSeuilsDialog, { TITRE_REGLAGE_SEUILS } from './components/ReglageSeuilsDialog';
@@ -2764,6 +2764,7 @@ function App() {
                         conditions: () => setShowFloatingConditions(true),
                     },
                 });
+                const fichierExpertise = nomFichierExpertise(projectName || intersectionName);
                 return (
                     <ExpertIADialog
                         isOpen
@@ -2774,6 +2775,11 @@ function App() {
                         planExistant={planExistant}
                         elements={elements}
                         resumer={demande => resumeDemandeExpertIA(demande, { nomCarrefour: intersectionName, nomPlan: activePFName, elements, nouveau: !hasActiveProject })}
+                        // Aller : le projet complet, joint à la demande ; retour : les
+                        // plans rendus s'ajoutent en onglets (ou s'ouvrent, sans projet).
+                        fichierProjet={hasActiveProject ? fichierExpertise : undefined}
+                        enregistrerProjet={hasActiveProject ? () => handleExportPfSubset(pfTabs.map(pf => pf.id), false, fichierExpertise) : undefined}
+                        importerEtude={() => { if (hasActiveProject) projectPfInputRef.current?.click(); else handleOpenFileWithPicker(); }}
                         tooltipsEnabled={tooltipPrefs.main}
                     />
                 );

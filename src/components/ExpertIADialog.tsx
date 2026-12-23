@@ -10,6 +10,10 @@ export const adresseMolted = (page = '') => selon('https://www.molted.cloud/fr',
 export const PAGE_ESSAI = '/start-trial';
 export const PAGE_ESPACE = '/dashboard';
 
+/** Nom du fichier projet joint à la demande : « Carrefour_expertise-ia.json ». */
+export const nomFichierExpertise = (nom: string) =>
+    `${(nom.trim().replace(/\.json$/i, '') || 'projet').replace(/[\\/:*?"<>|]/g, '_')}_expertise-ia.json`;
+
 /** Un élément d'entrée du dossier (Propriétés, Formulaire, Matrice…). */
 export interface ElementEntree {
     id: string;
@@ -70,6 +74,12 @@ export interface ExpertIADialogProps {
     onValider?: (demande: DemandeExpertIA) => void;
     /** Texte de la demande, à coller dans la discussion avec l'agent. */
     resumer?: (demande: DemandeExpertIA) => string;
+    /** Nom du fichier projet joint à la demande (projet ouvert seulement). */
+    fichierProjet?: string;
+    /** Enregistre le projet complet, à joindre dans la discussion avec l'agent. */
+    enregistrerProjet?: () => void;
+    /** Relit l'étude rendue par l'agent : plans ajoutés en onglets, ou projet ouvert. */
+    importerEtude?: () => void;
     tooltipsEnabled?: boolean;
 }
 
@@ -81,7 +91,8 @@ export interface ExpertIADialogProps {
  * retirer un, ou ouvrir la fenêtre d'un élément manquant pour le compléter.
  */
 const ExpertIADialog = ({
-    isOpen, onClose, projetOuvert, nomCarrefour, nomPlan, planExistant, elements, onValider, resumer, tooltipsEnabled = true,
+    isOpen, onClose, projetOuvert, nomCarrefour, nomPlan, planExistant, elements, onValider, resumer,
+    fichierProjet, enregistrerProjet, importerEtude, tooltipsEnabled = true,
 }: ExpertIADialogProps) => {
     const [retires, setRetires] = useState<string[]>([]);
     const [objectif, setObjectif] = useState('');
@@ -136,6 +147,9 @@ const ExpertIADialog = ({
         // Pas d'ouverture d'onglet ici : l'étape suivante explique la suite,
         // l'utilisateur ouvre Molted quand il est prêt. La demande est copiée d'office.
         if (resumer) navigator.clipboard?.writeText(resumer(demande)).then(() => setCopie(true), () => {});
+        // Le fichier projet part complet, quelles que soient les tuiles cochées :
+        // l'expert peut s'appuyer sur toutes ses données.
+        if (!nouveau) enregistrerProjet?.();
     };
     const copierDemande = () => {
         if (!envoye || !resumer) return;
@@ -153,12 +167,17 @@ const ExpertIADialog = ({
                     <h4>{t('Demande prête')}</h4>
                     <ol className="eia-suite">
                         <li>{copie
-                            ? t('Votre demande est copiée : elle reprend la nature de l’étude, les éléments transmis et votre contexte.')
-                            : t('Copiez votre demande : elle reprend la nature de l’étude, les éléments transmis et votre contexte.')}</li>
+                            ? t('Votre demande est copiée : elle reprend la nature de l’étude, les données exploitées et votre contexte.')
+                            : t('Copiez votre demande : elle reprend la nature de l’étude, les données exploitées et votre contexte.')}</li>
                         <li>{t('Ouvrez Molted : créez votre compte (5 jours d’essai offerts, résiliables en un clic) ou, si vous êtes déjà abonné, retrouvez directement votre agent.')}</li>
                         <li>{nouveau
                             ? t('Dans la discussion avec l’agent, collez la demande et joignez vos fichiers de données s’il y en a. Le projet rendu s’ouvre dans TraCflux.')
-                            : t('Dans la discussion avec l’agent, collez la demande et joignez votre fichier projet. L’étude rendue se relit dans TraCflux.')}</li>
+                            : fichierProjet
+                            ? t('Dans la discussion avec l’agent, collez la demande et joignez le fichier projet enregistré ({fichier}).', { fichier: fichierProjet })
+                            : t('Dans la discussion avec l’agent, collez la demande et joignez votre fichier projet.')}</li>
+                        <li>{nouveau
+                            ? t('Au retour, enregistrez le fichier rendu par l’agent puis cliquez sur « Importer l’étude rendue » : il s’ouvre comme un nouveau projet.')
+                            : t('Au retour, enregistrez le fichier rendu par l’agent puis cliquez sur « Importer l’étude rendue » : ses plans de feux s’ajoutent en onglets, à côté des vôtres.')}</li>
                     </ol>
                     {moltedBloque && (
                         <p className="eia-note" role="status">
@@ -170,6 +189,12 @@ const ExpertIADialog = ({
                     <p className="eia-note">{t('TraCflux garde vos projets sur votre poste, mais les fichiers que vous confiez à un agent en sortent. Vérifiez que vous pouvez les partager.')}</p>
                     <div className="modal-actions">
                         <button className="modal-btn modal-btn-secondary" onClick={() => setEnvoye(null)}>{t('Modifier la demande')}</button>
+                        {!nouveau && enregistrerProjet && (
+                            <button className="modal-btn modal-btn-secondary" onClick={enregistrerProjet}
+                                title={tooltipsEnabled ? t('Enregistre à nouveau le projet complet, à joindre à la demande.') : undefined}>
+                                {t('Enregistrer le fichier projet')}
+                            </button>
+                        )}
                         {resumer && (
                             <button className="modal-btn modal-btn-secondary" onClick={copierDemande}>
                                 {copie ? t('Demande copiée') : t('Copier la demande')}
@@ -211,8 +236,8 @@ const ExpertIADialog = ({
                     )}
 
                     {!nouveau && (<>
-                    <p className="eia-intro">{t('Éléments transmis à l’expert :')}</p>
-                    <div className="eia-elements" role="group" aria-label={t('Éléments transmis')}>
+                    <p className="eia-intro">{t('Données d’entrée exploitées par l’expert :')}</p>
+                    <div className="eia-elements" role="group" aria-label={t('Données d’entrée exploitées')}>
                         {elements.map(e => {
                             const coche = e.renseigne && !retires.includes(e.id);
                             return (
@@ -220,7 +245,7 @@ const ExpertIADialog = ({
                                     <button type="button" className="eia-element-bouton" aria-pressed={coche} disabled={!e.renseigne}
                                         onClick={() => basculer(e.id)}
                                         title={tooltipsEnabled ? (e.renseigne
-                                            ? (coche ? t('Cliquer pour ne pas transmettre cet élément') : t('Cliquer pour transmettre cet élément'))
+                                            ? (coche ? t('Cliquer pour que l’expert ne l’exploite pas (il reste dans le fichier joint)') : t('Cliquer pour que l’expert l’exploite'))
                                             : t('Non renseigné dans le dossier')) : undefined}>
                                         <span className="eia-coche-case" aria-hidden="true">{coche ? '✓' : ''}</span>
                                         <span className="eia-element-texte"><b>{e.label}</b><small>{e.detail}</small></span>
@@ -240,6 +265,7 @@ const ExpertIADialog = ({
                               : t('{n} éléments manquent : l’étude sera moins précise. Complétez-les, la liste se met à jour d’elle-même.', { n: manquants })}
                         </p>
                     )}
+                    <p className="eia-note">{t('Le fichier projet joint est complet : l’expert peut aussi s’appuyer sur une donnée décochée, par exemple sur le plan du carrefour s’il doit le schématiser.')}</p>
                     </>)}
 
                     <div className="eia-champ">
@@ -277,6 +303,14 @@ const ExpertIADialog = ({
                     </div>
 
                     <div className="modal-actions">
+                        {importerEtude && (
+                            <button className="modal-btn modal-btn-secondary eia-importer" onClick={importerEtude}
+                                title={tooltipsEnabled ? (nouveau
+                                    ? t('Ouvre le projet rendu par l’agent.')
+                                    : t('Ajoute les plans de feux rendus par l’agent en nouveaux onglets, sans modifier les vôtres.')) : undefined}>
+                                {t('Importer l’étude rendue')}
+                            </button>
+                        )}
                         <button className="modal-btn modal-btn-secondary" onClick={onClose}>{t('Annuler')}</button>
                         <button className="modal-btn modal-btn-primary" disabled={(nouveau || retenus.length === 0) && objectif.trim() === ''}
                             title={tooltipsEnabled ? t('Prépare la demande et indique comment la poursuivre avec l’agent Molted.') : undefined}

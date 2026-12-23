@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import ExpertIADialog, { infobulleContexte, basculerPhrase } from './ExpertIADialog';
+import ExpertIADialog, { infobulleContexte, basculerPhrase, nomFichierExpertise } from './ExpertIADialog';
 import { definirLangue } from '../i18n';
 import { elementsExpertIA, resumeDemandeExpertIA, type EntreesExpertIA } from '../utils/expertIA';
 
@@ -149,7 +149,8 @@ describe('ExpertIADialog — texte de la demande', () => {
         expect(texte).toContain('Expertise TraCflux : concevoir le plan de feux PF1');
         expect(texte).toContain('Carrefour : Carrefour test');
         expect(texte).toContain('- Matrice : 2 temps de dégagement saisis');
-        expect(texte).toContain('Éléments non fournis :');
+        expect(texte).toContain('Données d’entrée exploitées (fichier projet joint, complet) :');
+        expect(texte).toContain('Données non renseignées :');
         expect(texte).toContain('Bus prioritaires');
         expect(await screen.findByRole('button', { name: 'Demande copiée' })).toBeInTheDocument();
     });
@@ -227,12 +228,68 @@ describe('ExpertIADialog — sans projet ouvert', () => {
             elements={[]} onValider={onValider}
             resumer={d => resumeDemandeExpertIA(d, { nomCarrefour: '', nomPlan: '', elements: [], nouveau: true })} />);
         expect(screen.getByText('Concevoir un nouveau carrefour')).toBeInTheDocument();
-        expect(screen.queryByText('Éléments transmis à l’expert :')).toBeNull();
+        expect(screen.queryByText('Données d’entrée exploitées par l’expert :')).toBeNull();
         const valider = screen.getByRole('button', { name: 'Valider et continuer' });
         expect(valider).toBeDisabled();
         fireEvent.change(screen.getByLabelText('Objectif ou autre information'), { target: { value: 'X = 4,85 ; Y = 45,76' } });
         fireEvent.click(valider);
         expect(onValider).toHaveBeenCalledWith({ mode: 'conception', elements: [], objectif: 'X = 4,85 ; Y = 45,76' });
         expect(writeText).toHaveBeenCalledWith('Expertise TraCflux : concevoir un nouveau carrefour\n\nX = 4,85 ; Y = 45,76');
+    });
+});
+
+describe('ExpertIADialog — fichier projet joint et étude rendue', () => {
+    beforeEach(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
+    });
+
+    it('nomme le fichier joint d’après le projet', () => {
+        expect(nomFichierExpertise('Carrefour A.json')).toBe('Carrefour A_expertise-ia.json');
+        expect(nomFichierExpertise('A/B')).toBe('A_B_expertise-ia.json');
+        expect(nomFichierExpertise('  ')).toBe('projet_expertise-ia.json');
+    });
+
+    it('enregistre le projet complet à la validation, même avec des tuiles décochées', () => {
+        const enregistrerProjet = vi.fn();
+        const { elements, planExistant } = elementsExpertIA(base);
+        render(<ExpertIADialog isOpen onClose={() => {}} projetOuvert nomCarrefour="C" nomPlan="PF1"
+            elements={elements} planExistant={planExistant} fichierProjet="C_expertise-ia.json" enregistrerProjet={enregistrerProjet} />);
+        expect(screen.getByText(/Le fichier projet joint est complet/)).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: /Matrice/ }));
+        fireEvent.click(screen.getByRole('button', { name: 'Valider et continuer' }));
+        expect(enregistrerProjet).toHaveBeenCalledTimes(1);
+        expect(screen.getByText(/joignez le fichier projet enregistré \(C_expertise-ia\.json\)/)).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le fichier projet' }));
+        expect(enregistrerProjet).toHaveBeenCalledTimes(2);
+    });
+
+    it('n’enregistre rien sans projet ouvert', () => {
+        const enregistrerProjet = vi.fn();
+        render(<ExpertIADialog isOpen onClose={() => {}} projetOuvert={false} nomCarrefour="" nomPlan=""
+            elements={[]} planExistant={false} enregistrerProjet={enregistrerProjet} />);
+        fireEvent.change(screen.getByLabelText('Objectif ou autre information'), { target: { value: 'Nouveau carrefour' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Valider et continuer' }));
+        expect(enregistrerProjet).not.toHaveBeenCalled();
+        expect(screen.getByText(/il s’ouvre comme un nouveau projet/)).toBeInTheDocument();
+    });
+
+    it('importe l’étude rendue depuis la fenêtre', () => {
+        const importerEtude = vi.fn();
+        const { elements, planExistant } = elementsExpertIA(base);
+        render(<ExpertIADialog isOpen onClose={() => {}} projetOuvert nomCarrefour="C" nomPlan="PF1"
+            elements={elements} planExistant={planExistant} importerEtude={importerEtude} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Importer l’étude rendue' }));
+        expect(importerEtude).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('resumeDemandeExpertIA — données décochées', () => {
+    it('les cite en référence, distinctes des données non renseignées', () => {
+        const { elements, planExistant } = elementsExpertIA(base);
+        const coches = elements.filter(e => e.renseigne && e.id !== 'matrice').map(e => e.id);
+        const texte = resumeDemandeExpertIA({ mode: planExistant ? 'optimisation' : 'conception', elements: coches, objectif: '' },
+            { nomCarrefour: 'C', nomPlan: 'PF1', elements });
+        const reference = texte.split('Autres données du fichier, en référence seulement :')[1] ?? '';
+        expect(reference).toContain('- Matrice');
     });
 });

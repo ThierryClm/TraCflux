@@ -88,18 +88,23 @@ export function resumeDemandeExpertIA(demande: DemandeExpertIA, contexte: {
         return [t('Expertise TraCflux : concevoir un nouveau carrefour'), '', demande.objectif].join('\n').trim();
     }
     const retenus = contexte.elements.filter(e => demande.elements.includes(e.id));
-    const absents = contexte.elements.filter(e => !demande.elements.includes(e.id));
+    // Le fichier joint est complet : une donnée décochée y reste, en référence.
+    const enReference = contexte.elements.filter(e => e.renseigne && !demande.elements.includes(e.id));
+    const absents = contexte.elements.filter(e => !e.renseigne && !demande.elements.includes(e.id));
     const lignes = [
         demande.mode === 'optimisation'
             ? t('Expertise TraCflux : optimiser le plan de feux {plan}', { plan: contexte.nomPlan })
             : t('Expertise TraCflux : concevoir le plan de feux {plan}', { plan: contexte.nomPlan }),
         t('Carrefour : {nom}', { nom: contexte.nomCarrefour || t('Carrefour sans nom') }),
         '',
-        t('Éléments fournis (fichier projet joint) :'),
+        t('Données d’entrée exploitées (fichier projet joint, complet) :'),
         ...retenus.map(e => `- ${e.label} : ${e.detail}`),
     ];
+    if (enReference.length > 0) {
+        lignes.push('', t('Autres données du fichier, en référence seulement :'), ...enReference.map(e => `- ${e.label} : ${e.detail}`));
+    }
     if (absents.length > 0) {
-        lignes.push('', t('Éléments non fournis :'), ...absents.map(e => `- ${e.label} : ${e.detail}`));
+        lignes.push('', t('Données non renseignées :'), ...absents.map(e => `- ${e.label} : ${e.detail}`));
     }
     if (demande.objectif) lignes.push('', t('Contexte et contraintes :'), demande.objectif);
     return lignes.join('\n');

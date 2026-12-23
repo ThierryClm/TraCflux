@@ -338,3 +338,6 @@
     flex: 1;
     text-align: left;
 }
+
+/* Retour de l'étude : à gauche, à l'écart des boutons de la demande. */
+.expert-ia .modal-actions .eia-importer { margin-right: auto; }
