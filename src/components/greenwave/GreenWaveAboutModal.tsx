@@ -1,4 +1,5 @@
 import { APP_NAME, APP_VERSION, APP_DESCRIPTION } from '../../version';
+import ReglementationAppliquee from '../ReglementationAppliquee';
 
 interface GreenWaveAboutModalProps {
     onClose: () => void;
@@ -60,6 +61,9 @@ const GreenWaveAboutModal = ({ onClose, showCredits = false }: GreenWaveAboutMod
                         </div>
                     </>
                 )}
+                <div style={{ fontSize: '0.9em' }}>
+                    <ReglementationAppliquee />
+                </div>
                 <button
                     className="gw-about-close"
                     onClick={onClose}

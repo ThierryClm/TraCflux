@@ -1,0 +1,34 @@
+/* Rubrique « Réglementation appliquée » des fenêtres À propos.
+ *
+ * Trois paragraphes de prose : alignés à gauche, contrairement au reste de la
+ * fenêtre centré, car un texte centré de cette longueur se lit mal, surtout
+ * sur téléphone. Les couleurs suivent la palette de la fenêtre (variables
+ * --md-*) quand elle existe, et la couleur du texte sinon (onde verte). */
+.reglementation-appliquee {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--md-separator, rgba(127, 127, 127, 0.4));
+    text-align: left;
+    line-height: 1.55;
+    overflow-wrap: break-word;
+}
+
+.reglementation-appliquee-titre {
+    margin: 0 0 6px;
+    font-size: 1em;
+    font-weight: bold;
+    text-align: center;
+    color: var(--md-muted, inherit);
+}
+
+.reglementation-appliquee p {
+    margin: 0 0 8px;
+}
+
+.reglementation-appliquee p:last-child {
+    margin-bottom: 0;
+}
+
+.reglementation-appliquee strong {
+    color: var(--md-text, inherit);
+}

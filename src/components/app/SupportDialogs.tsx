@@ -13,6 +13,7 @@ import { getInterceptedEntries, clearInterceptedEntries } from '../../utils/erro
 import { toast } from '../../utils/toast';
 import type { Dispatch, SetStateAction } from 'react';
 import type { ActionMicro, Groupe, Matrice, PlanDeFeu } from '../../types/projet';
+import ReglementationAppliquee from '../ReglementationAppliquee';
 
 interface SupportDialogsModel {
     aboutModal: boolean;
@@ -124,7 +125,7 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                 (usePopupWindow ci-dessus), non modale et déplaçable. */}
 
             {/* Modal À propos */}
-            <Modal isOpen={aboutModal} onClose={() => setAboutModal(false)} title={`À propos — ${APP_NAME}`}>
+            <Modal isOpen={aboutModal} onClose={() => setAboutModal(false)} title={`À propos — ${APP_NAME}`} className="modal-apropos">
                 <div style={{ padding: '10px 4px', textAlign: 'center', position: 'relative' }}>
                     <img
                         src="./logo.svg"
@@ -184,6 +185,9 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                                 désactivée lorsque le navigateur active Do Not Track ou Global Privacy Control.
                             </div>
                         </div>
+                    </div>
+                    <div style={{ fontSize: '0.9em' }}>
+                        <ReglementationAppliquee />
                     </div>
                 </div>
             </Modal>

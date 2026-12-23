@@ -80,6 +80,16 @@
     width: 90vw;
 }
 
+/* Fenêtre À propos : élargie d'environ 35 % (500 → 675 px) pour accueillir la
+   rubrique « Réglementation appliquée » sans en faire une colonne étroite. Sur
+   téléphone, elle garde 12 px de marge de chaque côté : jamais d'ascenseur
+   horizontal. */
+.modal-content.modal-apropos {
+    width: 675px;
+    max-width: calc(100vw - 24px);
+    min-width: 0;
+}
+
 /* En-tête des fenêtres de l'application : le même bandeau gris que les fenêtres
  * détachées.
  *
