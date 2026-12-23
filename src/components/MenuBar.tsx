@@ -662,7 +662,6 @@ const MenuBar = ({
         },
         diagramme: {
             label: t('Diagramme'),
-            disabled: !hasActiveProject,
             items: [
                 {
                     label: t('Nouveau plan de feu...'),
@@ -736,12 +735,12 @@ const MenuBar = ({
                     title: [INFOBULLE_ASSISTANT, assistantBlocage, !traficRenseigne ? t('Renseignez le trafic du plan de feu (onglet Trafic).') : ''].filter(Boolean).join('\n\n')
                 },
                 {
-                    // Annonce de la future expertise IA : la ligne est là pour
-                    // réserver sa place, sans action tant que le module n'existe pas.
+                    // Expertise IA : fenêtre « Expert IA » qui prépare la demande
+                    // confiée à l'agent Molted. Toujours active : sans projet,
+                    // elle sert à concevoir un nouveau carrefour.
                     label: t('Expertise IA'),
                     action: 'expertiseIA',
-                    disabled: true,
-                    title: t('En cours de développement')
+                    title: t('Faire appel à un agent IA Molted pour concevoir ou optimiser le plan de feu.')
                 },
                 {
                     // Règles et recommandations (ISR, guide Certu, règles de
@@ -788,6 +787,11 @@ const MenuBar = ({
                 { label: t('Aide'), action: 'help' },
                 { label: t('Questions fréquentes (FAQ)'), action: 'faq' },
                 { label: t('Rapport de diagnostic...'), action: 'diagnosticReport' },
+                {
+                    label: 'Molted.studio',
+                    action: 'moltedStudio',
+                    title: t('Présentation de l’agent Molted pour TraCflux : ce qu’il apporte, ses limites (nouvel onglet).')
+                },
                 { label: t('À propos'), action: 'credit' },
                 // Les comptes sont un dispositif pour poste partagé, éteint par
                 // défaut : on propose de l'activer plutôt que de le subir.
@@ -808,6 +812,14 @@ const MenuBar = ({
             ]
         }
     };
+    // Sans projet ouvert, le menu Diagramme reste ouvrable pour l'Expertise IA
+    // (conception d'un nouveau carrefour) ; ses autres entrées sont grisées.
+    if (!hasActiveProject) {
+        menus.diagramme.items = menus.diagramme.items?.map(item =>
+            item.action === 'expertiseIA' || item.type === 'separator' || item.type === 'header'
+                ? item
+                : { ...item, disabled: true, title: t('Aucun projet ouvert') });
+    }
 
     // Render submenu item (for Options submenu)
     // L'aide en ligne ouvre le menu à l'entrée dont elle parle.

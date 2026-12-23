@@ -226,6 +226,12 @@ C'est un **point de départ**, pas une conception clé en main. Les données d'e
 
 L'élaboration d'un diagramme de feux reste une discipline de **traficien ou d'expert** : l'assistant sert cette expertise sans la remplacer. Le détail figure dans l'aide en ligne (section *Assistant conception*, « Ce que l'assistant laisse au concepteur »).
 
+### Puis-je me faire aider par un agent IA ?
+
+Oui. Le menu **Diagramme → Expertise IA** ouvre la fenêtre *Expert IA*, qui prépare la demande confiée à un agent Molted : nature de l'étude (concevoir ou optimiser le plan de feux actif), éléments du dossier transmis, puis un prompt libre complété au besoin par des suggestions toutes faites. L'entrée reste active sans projet ouvert, pour concevoir un nouveau carrefour à partir de ses coordonnées ou de données importées (CSV, DiagFeux).
+
+L'agent prépare et contrôle le travail ; le concepteur garde la main et valide. Ce qu'apporte l'agent et ses limites sont présentés sur la page [Molted.studio consacrée à TraCflux](https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design), aussi accessible par **À propos → Molted.studio**, et dans l'aide en ligne (sections *Expertise IA* et *Avec un agent IA*). Les fichiers confiés à un agent quittent votre poste : vérifiez que vous pouvez les partager.
+
 ### Quels navigateurs et systèmes sont supportés ?
 
 **Chrome, Edge, Firefox, Safari et Brave** dans une version récente (2 ans max). L'application étant une page web, elle fonctionne sur **Windows, macOS et Linux** indifféremment, ainsi qu'en environnement Citrix ou bureau distant.

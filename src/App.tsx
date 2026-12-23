@@ -89,12 +89,14 @@ import type { VertUtileSurvole } from './components/TimelineDiagram';
 import SuggestionCycleDialog, { titreSuggestionCycle } from './components/SuggestionCycleDialog';
 import { ECRAN_MOBILE } from './utils/ecranMobile';
 import NouveauPlanDialog from './components/NouveauPlanDialog';
+import ExpertIADialog, { nomFichierExpertise } from './components/ExpertIADialog';
+import { elementsExpertIA, resumeDemandeExpertIA } from './utils/expertIA';
 import AnalyseDiagrammeDialog, { titreAnalyseDiagramme } from './components/AnalyseDiagrammeDialog';
 import ReglageSeuilsDialog, { TITRE_REGLAGE_SEUILS } from './components/ReglageSeuilsDialog';
 import { chargerSeuilsAnalyse, enregistrerSeuilsAnalyse } from './utils/seuilsAnalyse';
 import type { SeuilsAnalyse } from './utils/seuilsAnalyse';
 import { basculerVerrou, basculerVerrouTout, definirPrefsVerrou, prefsVerrouAEnregistrer, usePrefsVerrou } from './utils/verrouSaisie';
-import { t } from './i18n';
+import { selon, t } from './i18n';
 
 /** Options d'un export PNG de section (cf. exportSectionAsPng). */
 interface OptionsExportPng {
@@ -820,6 +822,8 @@ function App() {
     const jeuxAvecDonnees = useMemo(() => trafficDatasetNames.filter(n =>
         Object.values(trafficDatasets[n] || {}).some(d => (Number(d?.trafficVol) || 0) > 0)), [trafficDatasetNames, trafficDatasets]);
     const traficRenseigne = useMemo(() => groups.some(g => (Number(getTrafficData(g.id)?.trafficVol) || 0) > 0), [groups, getTrafficData]);
+    // Expertise IA (menu Diagramme) : fenêtre non modale « Expert IA ».
+    const [expertIAOuvert, setExpertIAOuvert] = useState(false);
 
     // Mise en page du dossier imprimé : orientation, largeur de la feuille,
     // largeurs relevées sur le tableau des conditions (cf. hooks/useImpressionDossier).
@@ -1665,6 +1669,14 @@ function App() {
             }
             case 'cycleSuggestion':
                 ouvrirSuggestionCycle();
+                break;
+            case 'expertiseIA':
+                setExpertIAOuvert(true);
+                break;
+            case 'moltedStudio':
+                window.open(selon(
+                    'https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design',
+                    'https://molted.studio/dreams/ai-agent-for-traffic-signal-design'), '_blank', 'noopener,noreferrer');
                 break;
             case 'compareCapacity':
                 setCapacityCompareModal(true);
@@ -2737,6 +2749,41 @@ function App() {
                 onEnregistrer={modifierSeuilsAnalyse}
                 tooltipsEnabled={tooltipPrefs.main}
             />
+            {expertIAOuvert && (() => {
+                const { elements, planExistant } = elementsExpertIA({
+                    projectProperties, groups, conflictMatrix, traficRenseigne, jeuTrafic: activeTrafficDataset,
+                    detecteurModule, detecteurs, intersectionImage, actionData,
+                    diagram: pfTabs.find(pf => pf.id === activePFId)?.diagram,
+                    ouvrir: {
+                        proprietes: () => setShowFloatingProperties(true),
+                        formulaire: () => setShowFloatingForm(true),
+                        matrice: () => setShowFloatingMatrix(true),
+                        trafic: () => setShowFloatingTraffic(true),
+                        detecteurs: () => { if (!detecteurModule) setDetecteurModule(true); setShowFloatingDetecteurs(true); },
+                        image: () => setShowFloatingImage(true),
+                        conditions: () => setShowFloatingConditions(true),
+                    },
+                });
+                const fichierExpertise = nomFichierExpertise(projectName || intersectionName);
+                return (
+                    <ExpertIADialog
+                        isOpen
+                        onClose={() => setExpertIAOuvert(false)}
+                        projetOuvert={hasActiveProject}
+                        nomCarrefour={intersectionName}
+                        nomPlan={activePFName}
+                        planExistant={planExistant}
+                        elements={elements}
+                        resumer={demande => resumeDemandeExpertIA(demande, { nomCarrefour: intersectionName, nomPlan: activePFName, elements, nouveau: !hasActiveProject })}
+                        // Aller : le projet complet, joint à la demande ; retour : les
+                        // plans rendus s'ajoutent en onglets (ou s'ouvrent, sans projet).
+                        fichierProjet={hasActiveProject ? fichierExpertise : undefined}
+                        enregistrerProjet={hasActiveProject ? () => handleExportPfSubset(pfTabs.map(pf => pf.id), false, fichierExpertise) : undefined}
+                        importerEtude={() => { if (hasActiveProject) projectPfInputRef.current?.click(); else handleOpenFileWithPicker(); }}
+                        tooltipsEnabled={tooltipPrefs.main}
+                    />
+                );
+            })()}
             {/* Repli dans la page quand le navigateur bloque la fenêtre détachée. */}
             <SuggestionCycleDialog {...propsSuggestionCycle} isOpen={suggestionCycleModal && (assistantDansLaPage || suggestionCyclePopup.bloquee)}
                 onClose={fermerSuggestionCycle} />

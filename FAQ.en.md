@@ -228,6 +228,12 @@ It is a **starting point**, not a turnkey design. The input data (traffic flows,
 
 Designing a signal timing diagram remains a discipline for **traffic engineers or experts**: the assistant serves that expertise without replacing it. Details are in the online help (section *Design assistant*, "What the assistant leaves to the designer").
 
+### Can an AI agent help me?
+
+Yes. The **Diagram → AI review** menu opens the *AI expert* window, which prepares the request handed to a Molted agent: type of study (design or optimise the active signal plan), project elements provided, then a free prompt that ready-made suggestions can complete. The entry stays active with no project open, to design a new intersection from its coordinates or from imported data (CSV, DiagFeux).
+
+The agent prepares and checks the work; the designer stays in charge and validates. What the agent brings and its limits are set out on the [Molted.studio page dedicated to TraCflux](https://molted.studio/dreams/ai-agent-for-traffic-signal-design), also reachable through **About → Molted.studio**, and in the online help (sections *AI review* and *With an AI agent*). Files handed to an agent leave your computer: check that you are allowed to share them.
+
 ### Which browsers and systems are supported?
 
 **Chrome, Edge, Firefox, Safari and Brave** in a recent version (2 years old at most). As the application is a web page, it works equally on **Windows, macOS and Linux**, as well as in Citrix or remote desktop environments.
