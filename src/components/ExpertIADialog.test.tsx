@@ -80,7 +80,10 @@ describe('ExpertIADialog', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Valider et continuer' }));
         expect(onValider).toHaveBeenCalledWith({ mode: 'conception', elements: ['proprietes', 'formulaire'], objectif: '' });
         expect(screen.getByText('Demande prête')).toBeInTheDocument();
-        expect(ouvrir).toHaveBeenCalledWith('https://www.molted.net', '_blank');
+        // Pas d'onglet ouvert d'office : l'utilisateur lit la suite, puis ouvre Molted.
+        expect(ouvrir).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: 'Ouvrir Molted' }));
+        expect(ouvrir).toHaveBeenCalledWith('https://www.molted.cloud/fr', '_blank');
     });
 
     it('propose de compléter un élément manquant', () => {
@@ -95,7 +98,7 @@ describe('ExpertIADialog — signature Molted', () => {
     it('affiche Molted.net et son logo, lien vers le site', () => {
         afficher();
         const lien = screen.getByRole('link', { name: /Molted\.net/ });
-        expect(lien).toHaveAttribute('href', 'https://www.molted.net');
+        expect(lien).toHaveAttribute('href', 'https://www.molted.cloud/fr');
         expect(screen.getByAltText('Logo Molted')).toBeInTheDocument();
     });
 });
@@ -114,7 +117,7 @@ describe('ExpertIADialog — ouverture de Molted.net', () => {
         const open = vi.spyOn(window, 'open').mockReturnValue(onglet as unknown as Window);
         afficher();
         fireEvent.click(screen.getByRole('link', { name: /Molted\.net/ }));
-        expect(open).toHaveBeenCalledWith('https://www.molted.net', '_blank');
+        expect(open).toHaveBeenCalledWith('https://www.molted.cloud/fr', '_blank');
         expect(onglet.opener).toBeNull();
         expect(screen.queryByRole('status')).toBeNull();
         open.mockRestore();
@@ -139,7 +142,7 @@ describe('ExpertIADialog — texte de la demande', () => {
             resumer={d => resumeDemandeExpertIA(d, { nomCarrefour: 'Carrefour test', nomPlan: 'PF1', elements })} />);
         fireEvent.change(screen.getByLabelText('Objectif ou autre information'), { target: { value: 'Bus prioritaires' } });
         fireEvent.click(screen.getByRole('button', { name: 'Valider et continuer' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Copier la demande' }));
+        // La demande est copiée dès la validation.
         const texte = writeText.mock.calls[0][0] as string;
         expect(texte).toContain('Expertise TraCflux : concevoir le plan de feux PF1');
         expect(texte).toContain('Carrefour : Carrefour test');
@@ -159,6 +162,9 @@ describe('ExpertIADialog — en anglais', () => {
         expect(screen.getByText('Design signal plan PF1')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /^Matrix/ })).toHaveTextContent('2 clearance times entered');
         expect(screen.getByRole('button', { name: 'Confirm and continue' })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Open Molted' }));
+        expect(ouvrir).toHaveBeenCalledWith('https://www.molted.cloud/en', '_blank');
     });
 });
 

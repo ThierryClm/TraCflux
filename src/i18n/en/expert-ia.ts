@@ -11,8 +11,6 @@ const en: Record<string, string> = {
     'Déterminez les premiers éléments de contexte et de contraintes. Ensuite, l’agent entrera en discussion avec vous pour affiner l’expertise.': 'Set out the first elements of context and constraints. The agent will then discuss them with you to refine the review.',
     'Ouvrez ou créez un projet : l’Expert IA part des données saisies dans le dossier.': 'Open or create a project: the AI expert starts from the data entered in the project.',
     'Demande prête': 'Request ready',
-    'Molted s’ouvre dans un nouvel onglet : créez votre compte, avec sa période d’essai, puis ouvrez la discussion avec l’agent.': 'Molted opens in a new tab: create your account, with its free trial, then start the conversation with the agent.',
-    'Collez-y votre demande et joignez votre fichier projet : l’agent s’en sert pour affiner l’expertise. L’étude rendue se relit dans TraCflux.': 'Paste your request there and attach your project file: the agent uses it to refine the review. The study it returns is read back in TraCflux.',
     'Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Adresse copiée : collez-la dans un onglet.': 'This page is shown in a frame that blocks new tabs. Address copied: paste it into a tab.',
     'Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Ouvrez {adresse} dans un onglet.': 'This page is shown in a frame that blocks new tabs. Open {adresse} in a tab.',
     'TraCflux garde vos projets sur votre poste, mais les fichiers que vous confiez à un agent en sortent. Vérifiez que vous pouvez les partager.': 'TraCflux keeps your projects on your computer, but the files you give an agent leave it. Check that you are allowed to share them.',
@@ -77,5 +75,9 @@ const en: Record<string, string> = {
     'Éléments fournis (fichier projet joint) :': 'Items provided (project file attached):',
     'Éléments non fournis :': 'Items not provided:',
     'Contexte et contraintes :': 'Context and constraints:',
+    'Votre demande est copiée : elle reprend la nature de l’étude, les éléments transmis et votre contexte.': 'Your request has been copied: it states the type of study, the elements provided and your context.',
+    'Copiez votre demande : elle reprend la nature de l’étude, les éléments transmis et votre contexte.': 'Copy your request: it states the type of study, the elements provided and your context.',
+    'Ouvrez Molted et créez votre compte : 5 jours d’essai offerts, résiliables en un clic.': 'Open Molted and create your account: 5-day free trial, cancel in one click.',
+    'Dans la discussion avec l’agent, collez la demande et joignez votre fichier projet. L’étude rendue se relit dans TraCflux.': 'In the conversation with the agent, paste the request and attach your project file. The resulting study is reviewed in TraCflux.',
 };
 export default en;
