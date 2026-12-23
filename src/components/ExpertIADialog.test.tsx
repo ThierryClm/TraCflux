@@ -184,7 +184,7 @@ describe('ExpertIADialog — nouveau carrefour sans données', () => {
 });
 
 describe('ExpertIADialog — prompt Molted et suggestions', () => {
-    const phraseExcel = 'Je souhaite importer les données du carrefour depuis un fichier CSV (joint, exporté du tableur).';
+    const phraseExcel = 'Importer les données du carrefour depuis un fichier CSV (joint, exporté du tableur).';
 
     it('garde la liste fermée par défaut, et une case cochée écrit sa phrase dans le prompt', () => {
         afficher();

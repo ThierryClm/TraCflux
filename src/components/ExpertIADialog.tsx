@@ -31,14 +31,15 @@ export const infobulleContexte = () => t('Déterminez les premiers éléments de
 
 /** Phrases toutes faites de la liste « Suggestions » : cochée, la phrase rejoint le prompt. */
 export const suggestionsPrompt = (): { id: string; texte: string }[] => [
-    { id: 'xy', texte: t('Je fournis les coordonnées XY du carrefour pour récupérer toutes les données d’entrée :') },
-    { id: 'excel', texte: t('Je souhaite importer les données du carrefour depuis un fichier CSV (joint, exporté du tableur).') },
-    { id: 'diagfeux', texte: t('Je souhaite importer les données du carrefour depuis l’application DiagFeux (fichier joint).') },
-    { id: 'tc', texte: t('Donner la priorité aux bus et aux tramways.') },
-    { id: 'modes-doux', texte: t('Sécuriser les traversées piétonnes et cyclables.') },
-    { id: 'attente', texte: t('Réduire l’attente et la longueur des files.') },
-    { id: 'micro', texte: t('Proposer une micro-régulation adaptée (détecteurs, escamotages, adaptatif).') },
-    { id: 'periodes', texte: t('Proposer un plan de feux par période (heure de pointe du matin, du soir, heures creuses).') },
+    { id: 'xy-equipe', texte: t('Récupérer les données d’un carrefour équipé avec ses coordonnées XY :') },
+    { id: 'xy-non-equipe', texte: t('Récupérer les données d’un carrefour non équipé avec ses coordonnées XY :') },
+    { id: 'csv', texte: t('Importer les données du carrefour depuis un fichier CSV (joint, exporté du tableur).') },
+    { id: 'diagfeux', texte: t('Importer les données du carrefour depuis l’application DiagFeux (fichier joint).') },
+    { id: 'tc', texte: t('Mettre en place une priorité aux transports en commun.') },
+    { id: 'pietons', texte: t('Favoriser les piétons aux dépens de la circulation générale.') },
+    { id: 'cycle', texte: t('Réduire la durée du cycle dans la limite de 85 % de capacité utilisée.') },
+    { id: 'micro', texte: t('Proposer des équations de micro-régulation.') },
+    { id: 'creuse-nuit', texte: t('Proposer des plans de feux d’heure creuse et de nuit découlant du diagramme d’heure de pointe.') },
     { id: 'isr', texte: t('Vérifier la conformité à l’IISR, 6e partie.') },
 ];
 
