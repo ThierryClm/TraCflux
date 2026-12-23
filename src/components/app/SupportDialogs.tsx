@@ -11,6 +11,7 @@ import {
 } from '../../utils/diagnostics';
 import { getInterceptedEntries, clearInterceptedEntries } from '../../utils/errorInterceptor';
 import { toast } from '../../utils/toast';
+import { t, selon } from '../../i18n';
 import type { Dispatch, SetStateAction } from 'react';
 import type { ActionMicro, Groupe, Matrice, PlanDeFeu } from '../../types/projet';
 import ReglementationAppliquee from '../ReglementationAppliquee';
@@ -75,49 +76,49 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
             />
 
             {/* Modal Options - Légende des actions */}
-            <Modal isOpen={optionsModal} onClose={() => setOptionsModal(false)} title="Options - Légende des actions">
+            <Modal isOpen={optionsModal} onClose={() => setOptionsModal(false)} title={t('Options - Légende des actions')}>
                 <div className="legend-container">
                     <div className="legend-item">
                         <div className="legend-preview legend-adaptatif"></div>
-                        <span>Adaptatif vertical</span>
+                        <span>{t('Adaptatif vertical')}</span>
                     </div>
                     <div className="legend-item">
                         <div className="legend-preview legend-escamotage"></div>
-                        <span>Escamotage de phase</span>
+                        <span>{t('Escamotage de phase')}</span>
                     </div>
                     <div className="legend-item">
                         <div className="legend-preview legend-ouverture"></div>
-                        <span>Ouverture anticipée</span>
+                        <span>{t('Ouverture anticipée')}</span>
                     </div>
                     <div className="legend-item">
                         <div className="legend-preview legend-fermeture"></div>
-                        <span>Fermeture anticipée</span>
+                        <span>{t('Fermeture anticipée')}</span>
                     </div>
                     <div className="legend-item">
                         <div className="legend-preview legend-signa">
                             <div className="legend-signa-orange"></div>
                             <div className="legend-signa-blue"></div>
                         </div>
-                        <span>Signal aide conduite</span>
+                        <span>{t('Signal aide conduite')}</span>
                     </div>
                     <div className="legend-item">
                         <div className="legend-preview legend-bande-debut"></div>
-                        <span>Début de bande passante</span>
+                        <span>{t('Début de bande passante')}</span>
                     </div>
                     <div className="legend-item">
                         <div className="legend-preview legend-bande-fin"></div>
-                        <span>Fin de bande passante</span>
+                        <span>{t('Fin de bande passante')}</span>
                     </div>
                 </div>
                 <div className="modal-actions" style={{ marginTop: '20px' }}>
                     <button className="modal-btn modal-btn-primary" onClick={() => setOptionsModal(false)}>
-                        Fermer
+                        {t('Fermer')}
                     </button>
                 </div>
             </Modal>
 
             {/* Modal Aide en ligne */}
-            <Modal isOpen={helpModal} onClose={() => setHelpModal(false)} title="Aide - TraCflux" className="modal-wide">
+            <Modal isOpen={helpModal} onClose={() => setHelpModal(false)} title={t('Aide - TraCflux')} className="modal-wide">
                 <HelpContent initialAnchor={helpAnchor} tooltipsEnabled={tooltipPrefs.main} onFermer={() => setHelpModal(false)} />
             </Modal>
 
@@ -125,7 +126,7 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                 (usePopupWindow ci-dessus), non modale et déplaçable. */}
 
             {/* Modal À propos */}
-            <Modal isOpen={aboutModal} onClose={() => setAboutModal(false)} title={`À propos — ${APP_NAME}`} className="modal-apropos">
+            <Modal isOpen={aboutModal} onClose={() => setAboutModal(false)} title={t('À propos — {nom}', { nom: APP_NAME })} className="modal-apropos">
                 <div style={{ padding: '2px 4px', textAlign: 'center', position: 'relative' }}>
                     <img
                         src="./logo.svg"
@@ -144,7 +145,7 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                         {APP_NAME}
                     </div>
                     <div style={{ fontSize: '1.1em', color: '#aaa', marginBottom: '4px' }}>
-                        Version {APP_VERSION}
+                        {t('Version {version}', { version: APP_VERSION })}
                     </div>
                     <div style={{ fontSize: '0.9em', color: '#888' }}>
                         {APP_DESCRIPTION}
@@ -152,12 +153,14 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                     <hr style={{ border: 'none', borderTop: '1px solid #444', margin: '10px 0' }} />
                     <div style={{ fontSize: '0.85em', color: '#888', lineHeight: '1.6' }}>
                         <div>
-                            Développée en <strong>TypeScript</strong> avec <strong>React</strong> et <strong>Vite</strong>
-                            {' '}· application web installable (PWA)
+                            {selon(
+                                <>Développée en <strong>TypeScript</strong> avec <strong>React</strong> et <strong>Vite</strong> · application web installable (PWA)</>,
+                                <>Built in <strong>TypeScript</strong> with <strong>React</strong> and <strong>Vite</strong> · installable web app (PWA)</>,
+                            )}
                         </div>
                         <div style={{ marginTop: '4px' }}>© 2026 Thierry Colmon</div>
                         <div style={{ marginTop: '4px' }}>
-                            Licence{' '}
+                            {t('Licence')}{' '}
                             <a
                                 href="https://www.gnu.org/licenses/agpl-3.0.html"
                                 target="_blank"
@@ -166,7 +169,7 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                             >
                                 GNU AGPL v3
                             </a>
-                            {' '}· Code source :{' '}
+                            {' '}· {t('Code source :')}{' '}
                             <a
                                 href="https://github.com/ThierryClm/TraCflux"
                                 target="_blank"
@@ -177,13 +180,9 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                             </a>
                         </div>
                         <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid #444' }}>
-                            <strong style={{ color: '#aaa' }}>Confidentialité</strong>
+                            <strong style={{ color: '#aaa' }}>{t('Confidentialité')}</strong>
                             <div style={{ marginTop: '4px' }}>
-                                Les données de vos projets restent sur votre ordinateur et ne sont jamais
-                                envoyées par la mesure d’audience. Sur tracflux.com uniquement, une mesure
-                                agrégée des ouvertures, des performances et des sources de visite est réalisée
-                                avec Cloudflare Web Analytics, sans cookie ni identifiant persistant. Elle est
-                                désactivée lorsque le navigateur active Do Not Track ou Global Privacy Control.
+                                {t('Les données de vos projets restent sur votre ordinateur et ne sont jamais envoyées par la mesure d’audience. Sur tracflux.com uniquement, une mesure agrégée des ouvertures, des performances et des sources de visite est réalisée avec Cloudflare Web Analytics, sans cookie ni identifiant persistant. Elle est désactivée lorsque le navigateur active Do Not Track ou Global Privacy Control.')}
                             </div>
                         </div>
                         <ReglementationAppliquee />
@@ -192,7 +191,7 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
             </Modal>
 
             {/* Modal Rapport de diagnostic */}
-            <Modal isOpen={diagnosticModal} onClose={() => setDiagnosticModal(false)} title="Rapport de diagnostic" className="modal-wide">
+            <Modal isOpen={diagnosticModal} onClose={() => setDiagnosticModal(false)} title={t('Rapport de diagnostic')} className="modal-wide">
                 {(() => {
                     // diagnosticRefresh is read here so the modal re-renders when the journal is cleared
                     void diagnosticRefresh;
@@ -219,12 +218,16 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                     return (
                         <div style={{ padding: '8px 4px' }}>
                             <div style={{ fontSize: '0.9em', color: '#aaa', marginBottom: '12px' }}>
-                                Ce rapport contient des informations techniques utiles pour signaler un bug.
+                                {selon(<>Ce rapport contient des informations techniques utiles pour signaler un bug.
                                 Aucune donnée n'est envoyée — le contenu reste sur votre poste. Vous pouvez le
                                 copier dans le presse-papiers ou le télécharger comme fichier texte.
                                 {' '}<strong>Une issue GitHub est publique</strong> : les noms de projet
                                 et de carrefour sont masqués par défaut, car ils désignent une commune
-                                et des rues réelles.
+                                et des rues réelles.</>, <>This report contains technical information useful for reporting a bug.
+                                No data is sent — the content stays on your computer. You can copy it to the
+                                clipboard or download it as a text file.
+                                {' '}<strong>A GitHub issue is public</strong>: project and intersection
+                                names are masked by default, as they identify a real town and real streets.</>)}
                             </div>
                             <div style={{
                                 fontSize: '0.85em',
@@ -235,7 +238,7 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                                 borderRadius: '4px',
                                 color: '#e0e0e0'
                             }}>
-                                Journal d'erreurs : <strong>{journalCount}</strong> entrée(s) interceptée(s) depuis l'ouverture de l'application.
+                                {selon(<>Journal d'erreurs : <strong>{journalCount}</strong> entrée(s) interceptée(s) depuis l'ouverture de l'application.</>, <>Error log: <strong>{journalCount}</strong> entry(ies) captured since the application was opened.</>)}
                             </div>
                             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', cursor: 'pointer' }}>
                                 <input
@@ -243,7 +246,7 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                                     checked={diagnosticIncludeProject}
                                     onChange={(e) => setDiagnosticIncludeProject(e.target.checked)}
                                 />
-                                Inclure le projet en cours (données détaillées — ne pas partager si sensibles)
+                                {t('Inclure le projet en cours (données détaillées — ne pas partager si sensibles)')}
                             </label>
                             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', cursor: 'pointer' }}>
                                 <input
@@ -251,7 +254,7 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                                     checked={diagnosticMaskNames}
                                     onChange={(e) => setDiagnosticMaskNames(e.target.checked)}
                                 />
-                                Masquer les noms de projet et de carrefour (recommandé pour une issue publique)
+                                {t('Masquer les noms de projet et de carrefour (recommandé pour une issue publique)')}
                             </label>
                             <textarea
                                 readOnly
@@ -274,61 +277,61 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                                     className="modal-btn modal-btn-secondary"
                                     onClick={() => setDiagnosticModal(false)}
                                 >
-                                    Fermer
+                                    {t('Fermer')}
                                 </button>
                                 <button
                                     className="modal-btn modal-btn-secondary"
                                     disabled={journalCount === 0}
-                                    title={tip(journalCount === 0 ? 'Aucune entrée à copier' : 'Copier uniquement le journal d\'erreurs')}
+                                    title={tip(journalCount === 0 ? t('Aucune entrée à copier') : t('Copier uniquement le journal d\'erreurs'))}
                                     onClick={async () => {
                                         try {
                                             await navigator.clipboard.writeText(buildErrorJournal());
-                                            toast.success(`Journal copié (${journalCount} entrée${journalCount > 1 ? 's' : ''})`);
+                                            toast.success(journalCount > 1 ? t('Journal copié ({n} entrées)', { n: journalCount }) : t('Journal copié ({n} entrée)', { n: journalCount }));
                                         } catch (e) {
-                                            toast.error('Copie impossible : ' + e.message);
+                                            toast.error(t('Copie impossible : {erreur}', { erreur: e.message }));
                                         }
                                     }}
                                 >
-                                    Copier le journal ({journalCount})
+                                    {t('Copier le journal ({n})', { n: journalCount })}
                                 </button>
                                 <button
                                     className="modal-btn modal-btn-secondary"
                                     disabled={journalCount === 0}
-                                    title={tip(journalCount === 0 ? 'Journal déjà vide' : 'Vider le journal — utile pour repartir propre avant de reproduire un bug')}
+                                    title={tip(journalCount === 0 ? t('Journal déjà vide') : t('Vider le journal — utile pour repartir propre avant de reproduire un bug'))}
                                     onClick={() => {
                                         const n = journalCount;
                                         clearInterceptedEntries();
                                         setDiagnosticRefresh(v => v + 1);
-                                        toast.success(`Journal vidé (${n} entrée${n > 1 ? 's' : ''} supprimée${n > 1 ? 's' : ''})`);
+                                        toast.success(n > 1 ? t('Journal vidé ({n} entrées supprimées)', { n }) : t('Journal vidé ({n} entrée supprimée)', { n }));
                                     }}
                                 >
-                                    Vider le journal
+                                    {t('Vider le journal')}
                                 </button>
                                 <button
                                     className="modal-btn modal-btn-primary"
                                     onClick={async () => {
                                         try {
                                             await navigator.clipboard.writeText(report);
-                                            toast.success('Rapport copié dans le presse-papiers');
+                                            toast.success(t('Rapport copié dans le presse-papiers'));
                                         } catch (e) {
-                                            toast.error('Copie impossible : ' + e.message);
+                                            toast.error(t('Copie impossible : {erreur}', { erreur: e.message }));
                                         }
                                     }}
                                 >
-                                    Copier le rapport
+                                    {t('Copier le rapport')}
                                 </button>
                                 <button
                                     className="modal-btn modal-btn-primary"
                                     onClick={() => {
                                         downloadDiagnosticReport(report, 'diagnostic');
-                                        toast.success('Rapport téléchargé (.txt)');
+                                        toast.success(t('Rapport téléchargé (.txt)'));
                                     }}
                                 >
-                                    Télécharger .txt
+                                    {t('Télécharger .txt')}
                                 </button>
                                 <button
                                     className="modal-btn modal-btn-primary"
-                                    title={tip("Version structurée (JSON) — plus facile à parser ou analyser")}
+                                    title={tip(t('Version structurée (JSON) — plus facile à parser ou analyser'))}
                                     onClick={() => {
                                         const obj = buildDiagnosticJSON({
                                             intersectionName,
@@ -348,10 +351,10 @@ export default function SupportDialogs({ model }: SupportDialogsProps) {
                                             maskNames: diagnosticMaskNames
                                         });
                                         downloadDiagnosticJSON(obj, 'diagnostic');
-                                        toast.success('Rapport téléchargé (.json)');
+                                        toast.success(t('Rapport téléchargé (.json)'));
                                     }}
                                 >
-                                    Télécharger .json
+                                    {t('Télécharger .json')}
                                 </button>
                             </div>
                         </div>

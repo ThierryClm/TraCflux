@@ -27,7 +27,8 @@
         "release": "node scripts/release.mjs",
         "e2e": "playwright test",
         "docs:build": "node scripts/generate-faq.mjs",
-        "prebuild": "npm run docs:build"
+        "prebuild": "npm run docs:build",
+        "i18n:check": "node scripts/i18n-check.mjs"
     },
     "dependencies": {
         "fflate": "^0.8.2",

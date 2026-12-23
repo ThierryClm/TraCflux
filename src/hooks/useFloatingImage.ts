@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import usePopupWindow from './usePopupWindow';
 import { fitDetachedImageBox, cropFromBoxToImage, DEFAULT_CROP, DEFAULT_ZOOM } from '../utils/floatingImageBox';
 import { mesurerFondClair } from '../utils/fondImage';
+import { t } from '../i18n';
 
 // Barre d'outils zoom/rognage en tête de la fenêtre détachée : 6px de marge
 // haut et bas, le contenu (~22px), et 1px de filet inférieur.
@@ -110,7 +111,7 @@ const useFloatingImage = (
     const trimmedPF = (activePFName || '').trim();
     const popupTitle = trimmedName && trimmedPF
         ? `${trimmedName} — ${trimmedPF}`
-        : (trimmedName || 'Carrefour');
+        : (trimmedName || t('Carrefour'));
 
     // La fenêtre se cale sur le cadre utile (l'image inscrite dans la boîte de
     // référence), bandes vides exclues : sinon elle s'ouvrait au gabarit

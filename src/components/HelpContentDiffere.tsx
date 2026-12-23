@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import type { HelpContentProps } from './HelpContent';
+import { t } from '../i18n';
 
 // L'aide pèse environ 110 Ko, soit le plus gros composant de l'application :
 // elle n'est chargée qu'à la première ouverture de la modale Aide. Le service
@@ -7,7 +8,7 @@ import type { HelpContentProps } from './HelpContent';
 const HelpContent = lazy(() => import('./HelpContent'));
 
 const HelpContentDiffere = (props: HelpContentProps) => (
-    <Suspense fallback={<p className="help-chargement">Chargement de l’aide…</p>}>
+    <Suspense fallback={<p className="help-chargement">{t('Chargement de l’aide…')}</p>}>
         <HelpContent {...props} />
     </Suspense>
 );

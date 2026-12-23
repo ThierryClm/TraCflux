@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TraCflux — open-source traffic signal timing diagram software</title>
+    <meta name="description" content="TraCflux designs and optimises traffic signal plans: intergreen matrix, timing diagram, micro-regulation, bus priority, green wave. Open source, free, in the browser, nothing to install." />
+    <link rel="canonical" href="https://tracflux.com/presentation/en/" />
+    <link rel="alternate" hreflang="fr" href="https://tracflux.com/presentation/" />
+    <link rel="alternate" hreflang="en" href="https://tracflux.com/presentation/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://tracflux.com/presentation/" />
+    <link rel="icon" type="image/svg+xml" href="../../icon.svg" />
+    <link rel="alternate icon" type="image/png" href="../../favicon.png" />
+    <meta name="theme-color" content="#1e1e1e" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TraCflux" />
+    <meta property="og:title" content="TraCflux — open-source traffic signal timing diagram software" />
+    <meta property="og:description" content="Design and optimise signal plans: intergreen matrix, micro-regulation, bus priority, green wave. Open source, free, nothing to install." />
+    <meta property="og:url" content="https://tracflux.com/presentation/en/" />
+    <meta property="og:image" content="https://tracflux.com/social-preview.png" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #1e1e1e;
+        color: #e6e6e6;
+        font: 17px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+      header { padding-top: 48px; text-align: center; }
+      header img { width: 88px; height: 88px; }
+      h1 { margin: 12px 0 4px; font-size: 2.2em; color: #4ecdc4; letter-spacing: 0.5px; }
+      .accroche { margin: 0 auto 28px; max-width: 680px; font-size: 1.15em; color: #cfcfcf; }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 40px; }
+      .bouton {
+        display: inline-block; padding: 12px 22px; border-radius: 6px;
+        font-weight: 600; text-decoration: none;
+      }
+      .principal { background: #4ecdc4; color: #102422; }
+      .secondaire { border: 1px solid #4ecdc4; color: #4ecdc4; }
+      h2 { margin: 48px 0 12px; font-size: 1.45em; color: #ffffff; }
+      a { color: #4ecdc4; }
+      figure { margin: 24px 0; }
+      figure img { width: 100%; height: auto; border-radius: 6px; border: 1px solid #333; }
+      figcaption { margin-top: 6px; font-size: 0.9em; color: #9a9a9a; }
+      :focus-visible { outline: 3px solid #ffcf66; outline-offset: 4px; }
+      ul { padding-left: 1.2em; }
+      li { margin: 4px 0; }
+      footer { margin-top: 56px; padding-bottom: 40px; border-top: 1px solid #333; font-size: 0.9em; color: #9a9a9a; }
+    </style>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "TraCflux",
+        "alternateName": ["Tracflux", "TraCflux Diagramme de Feux", "TraCflux Signal Timing Diagram"],
+        "url": "https://tracflux.com/?lang=en",
+        "description": "Open-source software for designing and optimising traffic signal plans: intergreen matrix, timing diagram, micro-regulation, bus priority, green wave.",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Web browser (Windows, macOS, Linux)",
+        "inLanguage": ["fr", "en"],
+        "isAccessibleForFree": true,
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "image": "https://tracflux.com/social-preview.png",
+        "screenshot": "https://tracflux.com/presentation/diagramme-de-feux.jpg",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "sameAs": ["https://github.com/ThierryClm/TraCflux"]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main navigation" style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:24px"><a href="../../?lang=en">Application</a><a href="../../faq/en/">FAQ</a><a href="../" hreflang="fr" lang="fr">Français</a></nav>
+      <img src="../../logo.svg" alt="TraCflux logo" width="88" height="88" />
+      <h1>TraCflux</h1>
+      <p class="accroche">
+        Free, open-source software for designing and optimising
+        <strong>traffic signal plans</strong>, for traffic engineers,
+        students, engineering consultancies and local authorities.
+      </p>
+      <div class="actions">
+        <a class="bouton principal" href="../../?example=carrefour&amp;lang=en">Try it with a sample intersection</a>
+        <a class="bouton secondaire" href="../../?lang=en">Open TraCflux</a>
+      </div>
+    </header>
+
+    <main>
+      <figure>
+        <img src="../diagramme-de-feux.jpg" width="1400" height="896"
+             alt="Signal Timing Diagram module: intergreen matrix on the left, timing diagram of a 13-group intersection in the centre, micro-regulation conditions at the bottom" />
+        <figcaption>The Signal Timing Diagram module: intergreen matrix, timing diagram and micro-regulation conditions (screenshot of the French interface).</figcaption>
+      </figure>
+
+      <h2>Design the signal timing diagram of an intersection</h2>
+      <p>
+        TraCflux brings together on one screen the signal groups, the
+        <strong>intergreen matrix</strong> and the
+        <strong>timing diagram</strong> of the cycle. Every conflict with the
+        matrix is flagged live, while you move the green times.
+        A project can hold several signal plans (multiple signal plans),
+        each linked to a traffic dataset: morning peak, evening peak,
+        off-peak…
+      </p>
+      <p>
+        The model combines <strong>phase-based and signal-group-based control</strong>:
+        phasing remains available, but each group keeps its own start and end
+        times. Partial overlaps and fine micro-regulation can thus be expressed
+        directly.
+      </p>
+
+      <h2>Micro-regulation and bus priority</h2>
+      <ul>
+        <li>Second window, phase or group skipping, early-start arrow.</li>
+        <li>Vertical actuation, early cut-off and early start, rest point.</li>
+        <li>Bus priority variables: approach time, maximum bus waiting time, green extension.</li>
+        <li>Simulation of the diagram as it runs once the actions are activated, with conflict checking.</li>
+      </ul>
+
+      <h2>An assistant to rough out the signal plan</h2>
+      <p>
+        From traffic flows, the assistant identifies the critical path, calculates the
+        <strong>minimum cycle and the Webster cycle</strong> following CERTU's
+        <em>Guide des carrefours à feux</em> (the French design guide for
+        signalised intersections), shares out green times in proportion to
+        demand and proposes vertical actuations, early cut-offs and bus rest
+        points. The designer stays in control of every choice.
+      </p>
+
+      <h2>Green wave: coordinating the intersections along a corridor</h2>
+      <figure>
+        <img src="../onde-verte.jpg" width="1400" height="733" loading="lazy"
+             alt="Green Wave module: time-space diagram of 5 coordinated intersections along a corridor, with outbound and inbound bandwidths" />
+        <figcaption>The Green Wave module: time-space diagram and bandwidths in both directions (screenshot of the French interface).</figcaption>
+      </figure>
+      <p>
+        The Green Wave module places the intersections designed in TraCflux
+        on a time-space diagram and calculates the outbound and inbound
+        bandwidths.
+      </p>
+
+      <h2>Reuse existing studies</h2>
+      <p>
+        TraCflux imports Excel and HTM projects, and offers an import of
+        <strong>DiagFeux (.dfe)</strong> projects, CERTU's software, which is no
+        longer maintained. This import is still a draft: the imported plan is
+        a starting point to be checked. Diagrams export to PNG and PDF for
+        reports and committees.
+      </p>
+
+      <h2>Nothing to install, and your data stays with you</h2>
+      <ul>
+        <li>Opens in the browser, on Windows, macOS and Linux: nothing for the IT department to approve.</li>
+        <li>Installable as an application and usable offline.</li>
+        <li>No server: projects stay on your computer.</li>
+        <li>Free and open source, with no account or subscription.</li>
+        <li>Interface in French or English: <strong>FR / EN</strong> button at the right of the menu bar.</li>
+      </ul>
+
+      <div class="actions" style="margin-top: 32px">
+        <a class="bouton principal" href="../../?example=carrefour&amp;lang=en">Try TraCflux</a>
+        <a class="bouton secondaire" href="../../faq/en/">Frequently asked questions</a>
+        <a class="bouton secondaire" href="details.html">Detailed overview and features</a>
+      </div>
+    </main>
+
+    <footer>
+      <p>
+        TraCflux is an open-source project:
+        <a href="https://github.com/ThierryClm/TraCflux">source code on GitHub</a>.
+        To report a problem or suggest an improvement,
+        <a href="https://github.com/ThierryClm/TraCflux/issues">open an issue</a>.
+      </p>
+    </footer>
+  </body>
+</html>

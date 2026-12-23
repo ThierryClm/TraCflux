@@ -4,7 +4,16 @@
 
 # TraCflux
 
+<!-- english -->
+🇫🇷 Français · 🇬🇧 [English](README.en.md)
+
+> **English:** TraCflux is a free, open-source web app to design and optimise traffic signal timing plans, right in the browser: no install, no account, data stays on your computer. The interface is available in English; its checks follow French regulations (IISR).
+> [Read the README in English](README.en.md) · [Open the app in English](https://tracflux.com/?example=carrefour&lang=en)
+<!-- /english -->
+
 Solution open source pour la conception et l'optimisation de plans de feux tricolores, pour les traficiens, étudiants, bureaux d’études et collectivités.
+
+**Réglementation appliquée :** TraCflux applique la réglementation française des carrefours à feux, l'*Instruction interministérielle sur la signalisation routière* (IISR), livre I, 6e partie. Ses contrôles et ses valeurs par défaut en découlent.
 
 ### Module Diagramme de Feux
 
@@ -222,6 +231,29 @@ Les versions corrigées existent uniquement sur `cdn.sheetjs.com` (SheetJS a ret
 ## Questions fréquentes
 
 Une [FAQ](FAQ.md) répond aux questions courantes (confidentialité des données, formats d'import/export, licence, partage de projets, etc.).
+
+## Avec un agent IA
+
+TraCflux est un outil de conception, et le concepteur, c'est vous. Un agent IA, par exemple un [agent Molted](https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design), peut s'en servir à votre demande, dans un navigateur, pour préparer et contrôler le travail.
+
+**Ce qu'il apporte**
+
+- Il reporte dans un projet les groupes, les trafics et les temps interverts que vous lui fournissez.
+- Il lance l'assistant de conception, la détection des conflits et l'analyse du diagramme, puis vous résume les résultats.
+- Il compare la capacité utilisée entre plusieurs plans de feux et scénarios.
+- Il prépare le dossier imprimé.
+
+**Ses limites**
+
+- Il peut se tromper : mal lire un comptage ou un plan, inverser deux groupes, combler une donnée absente par une hypothèse.
+- Il ne connaît pas le site : visibilité, usages réels, contraintes de l'exploitant.
+- TraCflux contrôle le plan par rapport aux données saisies. Si un temps intervert est faux, l'absence de conflit ne prouve rien.
+- Ni l'agent ni TraCflux ne certifient la conformité d'un plan à la réglementation.
+- TraCflux garde vos projets sur votre poste, mais les fichiers que vous confiez à un agent en sortent. Vérifiez que vous pouvez les partager.
+
+**Vous gardez la main**
+
+Le phasage, les verts minimaux, les temps interverts, les priorités et les conditions de micro-régulation restent vos décisions. Demandez à l'agent la source de chaque valeur et la liste de ses hypothèses, puis relisez le projet dans TraCflux. Ce qu'il produit reste une ébauche tant qu'une personne compétente ne l'a pas vérifiée et validée.
 
 ## Services & accompagnement
 

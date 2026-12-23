@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { safeShowOpenFilePicker, safeShowSaveFilePicker } from '../utils/filePicker';
 import { writeTextToFileHandle } from '../utils/writeFileHandle';
 import { isExampleSession } from '../utils/exampleMode';
+import { t } from '../i18n';
 
 export type PermissionLevel = 'lecture' | 'partiel' | 'total';
 
@@ -70,7 +71,7 @@ export const comptesActives = () => {
 // Niveaux de permissions
 export const PERMISSIONS: Record<PermissionLevel, PermissionSet> = {
     'lecture': {
-        label: 'Lecture seule',
+        label: t('Lecture seule'),
         // Menu Fichier
         canOpen: true,
         canSave: false,
@@ -87,7 +88,7 @@ export const PERMISSIONS: Record<PermissionLevel, PermissionSet> = {
         canManageUsers: false
     },
     'partiel': {
-        label: 'Modification partielle',
+        label: t('Modification partielle'),
         // Menu Fichier
         canOpen: true,
         canSave: true,
@@ -104,7 +105,7 @@ export const PERMISSIONS: Record<PermissionLevel, PermissionSet> = {
         canManageUsers: false
     },
     'total': {
-        label: 'Modification totale',
+        label: t('Modification totale'),
         // Menu Fichier
         canOpen: true,
         canSave: true,
@@ -231,12 +232,12 @@ export const useAuth = () => {
         const usersData = JSON.parse(localStorage.getItem('auth_users') || '{}') as StoredUsers;
 
         if (!usersData[username]) {
-            return { success: false, error: 'Utilisateur inconnu' };
+            return { success: false, error: t('Utilisateur inconnu') };
         }
 
         const isValid = await verifyPassword(password, usersData[username].password);
         if (!isValid) {
-            return { success: false, error: 'Mot de passe incorrect' };
+            return { success: false, error: t('Mot de passe incorrect') };
         }
 
         const user = {
@@ -271,13 +272,13 @@ export const useAuth = () => {
         permissions: PermissionLevel = 'lecture'
     ): Promise<{ success: true; isFirstUser: boolean } | EchecCompte> => {
         if (!username || !password) {
-            return { success: false, error: 'Nom d\'utilisateur et mot de passe requis' };
+            return { success: false, error: t('Nom d\'utilisateur et mot de passe requis') };
         }
 
         const usersData = JSON.parse(localStorage.getItem('auth_users') || '{}') as StoredUsers;
 
         if (usersData[username]) {
-            return { success: false, error: 'Cet utilisateur existe déjà' };
+            return { success: false, error: t('Cet utilisateur existe déjà') };
         }
 
         const isFirstUser = Object.keys(usersData).length === 0;
@@ -314,7 +315,7 @@ export const useAuth = () => {
         const usersData = JSON.parse(localStorage.getItem('auth_users') || '{}') as StoredUsers;
 
         if (!usersData[username]) {
-            return { success: false, error: 'Utilisateur non trouvé' };
+            return { success: false, error: t('Utilisateur non trouvé') };
         }
 
         usersData[username].permissions = newPermissions;
@@ -331,20 +332,20 @@ export const useAuth = () => {
     // Supprimer un utilisateur
     const deleteUser = useCallback((username: string): ResultatCompte => {
         if (currentUser && currentUser.username === username) {
-            return { success: false, error: 'Vous ne pouvez pas supprimer votre propre compte' };
+            return { success: false, error: t('Vous ne pouvez pas supprimer votre propre compte') };
         }
 
         const usersData = JSON.parse(localStorage.getItem('auth_users') || '{}') as StoredUsers;
 
         if (!usersData[username]) {
-            return { success: false, error: 'Utilisateur non trouvé' };
+            return { success: false, error: t('Utilisateur non trouvé') };
         }
 
         if (usersData[username].isAdmin) {
             // Vérifier qu'il reste au moins un admin
             const adminCount = Object.values(usersData).filter(u => u.isAdmin).length;
             if (adminCount <= 1) {
-                return { success: false, error: 'Impossible de supprimer le dernier administrateur' };
+                return { success: false, error: t('Impossible de supprimer le dernier administrateur') };
             }
         }
 
@@ -359,12 +360,12 @@ export const useAuth = () => {
         const usersData = JSON.parse(localStorage.getItem('auth_users') || '{}') as StoredUsers;
 
         if (!usersData[username]) {
-            return { success: false, error: 'Utilisateur non trouvé' };
+            return { success: false, error: t('Utilisateur non trouvé') };
         }
 
         const isValid = await verifyPassword(oldPassword, usersData[username].password);
         if (!isValid) {
-            return { success: false, error: 'Ancien mot de passe incorrect' };
+            return { success: false, error: t('Ancien mot de passe incorrect') };
         }
 
         usersData[username].password = await hashPassword(newPassword);
@@ -378,7 +379,7 @@ export const useAuth = () => {
         const usersData = JSON.parse(localStorage.getItem('auth_users') || '{}') as StoredUsers;
 
         if (!usersData[username]) {
-            return { success: false, error: 'Utilisateur non trouvé' };
+            return { success: false, error: t('Utilisateur non trouvé') };
         }
 
         usersData[username].password = await hashPassword(newPassword);
@@ -420,7 +421,7 @@ export const useAuth = () => {
             const fileHandle = await safeShowSaveFilePicker({
                 suggestedName: 'utilisateurs.json',
                 types: [{
-                    description: 'Fichier JSON',
+                    description: t('Fichier JSON'),
                     accept: { 'application/json': ['.json'] }
                 }]
             });
@@ -440,13 +441,13 @@ export const useAuth = () => {
     // Importer les utilisateurs depuis un fichier JSON
     const importUsersFromFile = useCallback(async (): Promise<{ success: true; count: number } | EchecCompte> => {
         if (!window.showOpenFilePicker) {
-            return { success: false, error: 'API File System non supportée' };
+            return { success: false, error: t('API File System non supportée') };
         }
 
         try {
             const [fileHandle] = await safeShowOpenFilePicker({
                 types: [{
-                    description: 'Fichier JSON',
+                    description: t('Fichier JSON'),
                     accept: { 'application/json': ['.json'] }
                 }]
             });
@@ -458,17 +459,17 @@ export const useAuth = () => {
             // Valider la structure
             for (const [username, userData] of Object.entries(importedUsers)) {
                 if (!userData.password || !userData.permissions) {
-                    return { success: false, error: `Données invalides pour l'utilisateur ${username}` };
+                    return { success: false, error: t("Données invalides pour l'utilisateur {username}", { username }) };
                 }
                 if (!isPermissionLevel(userData.permissions)) {
-                    return { success: false, error: `Permission invalide pour ${username}: ${userData.permissions}` };
+                    return { success: false, error: t('Permission invalide pour {username}: {permission}', { username, permission: userData.permissions }) };
                 }
             }
 
             // Vérifier qu'il y a au moins un admin
             const hasAdmin = Object.values(importedUsers).some(u => u.isAdmin);
             if (!hasAdmin) {
-                return { success: false, error: 'Le fichier doit contenir au moins un administrateur' };
+                return { success: false, error: t('Le fichier doit contenir au moins un administrateur') };
             }
 
             saveUsers(importedUsers as StoredUsers);

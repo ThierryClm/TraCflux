@@ -4,6 +4,7 @@ import { sortByAscendingDistance, sortByDescendingDistance, type BandwidthData, 
 import type { GreenWaveGeometry } from '../../hooks/useGreenWaveGeometry';
 import type { GreenWaveIntersection } from '../../types/greenWave';
 import type { GreenWaveDirection } from './GreenWaveDataPanel';
+import { t } from '../../i18n';
 
 /** Ligne de vitesse en cours de déplacement : montante, descendante, ou aucune. */
 export type SpeedLineDrag = 'up' | 'down' | null;
@@ -409,7 +410,7 @@ const GreenWaveDiagram = ({
                                 fontSize="13"
                                 fontWeight="bold"
                             >
-                                {`G${group1.id} - ${truncateName(group1.name) || 'Sans nom'}`}
+                                {`G${group1.id} - ${truncateName(group1.name) || t('Sans nom')}`}
                             </text>
                         )}
 
@@ -435,7 +436,7 @@ const GreenWaveDiagram = ({
                                 fontSize="13"
                                 fontWeight="bold"
                             >
-                                {`G${group2.id} - ${truncateName(group2.name) || 'Sans nom'}`}
+                                {`G${group2.id} - ${truncateName(group2.name) || t('Sans nom')}`}
                             </text>
                         )}
 
@@ -549,7 +550,7 @@ const GreenWaveDiagram = ({
                 className="green-wave-axis-label"
                 fontSize="12"
             >
-                Temps (s)
+                {t('Temps (s)')}
             </text>
 
             {/* Y Axis (Distance) */}
@@ -623,7 +624,7 @@ const GreenWaveDiagram = ({
                 fontSize="12"
                 transform={`rotate(-90, 15, ${diagramHeight / 2})`}
             >
-                Distance (m)
+                {t('Distance (m)')}
             </text>
         </svg>
     );

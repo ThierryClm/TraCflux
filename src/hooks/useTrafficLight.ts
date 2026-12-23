@@ -52,6 +52,7 @@ import type {
     Projet,
     TypeGroupe
 } from '../types/projet';
+import { t } from '../i18n';
 
 
 
@@ -809,17 +810,17 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
         // Validate data before saving to prevent empty saves
         if (!groups || groups.length === 0) {
             console.error("Save aborted: groups is empty or undefined");
-            alertFn({ title: 'Sauvegarde impossible', message: 'Impossible de sauvegarder : les groupes sont vides.' });
+            alertFn({ title: t('Sauvegarde impossible'), message: t('Impossible de sauvegarder : les groupes sont vides.') });
             return false;
         }
         if (!pfTabs || pfTabs.length === 0) {
             console.error("Save aborted: pfTabs is empty or undefined");
-            alertFn({ title: 'Sauvegarde impossible', message: 'Impossible de sauvegarder : les plans de feux sont vides.' });
+            alertFn({ title: t('Sauvegarde impossible'), message: t('Impossible de sauvegarder : les plans de feux sont vides.') });
             return false;
         }
         if (!conflictMatrix || conflictMatrix.length === 0) {
             console.error("Save aborted: conflictMatrix is empty or undefined");
-            alertFn({ title: 'Sauvegarde impossible', message: 'Impossible de sauvegarder : la matrice de conflits est vide.' });
+            alertFn({ title: t('Sauvegarde impossible'), message: t('Impossible de sauvegarder : la matrice de conflits est vide.') });
             return false;
         }
 
@@ -874,7 +875,7 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
         const jsonData = JSON.stringify(projectData);
         if (jsonData.length < 100) {
             console.error("Save aborted: data appears corrupted (too small)", jsonData.length);
-            alertFn({ title: 'Sauvegarde impossible', message: 'Impossible de sauvegarder : les données semblent corrompues.' });
+            alertFn({ title: t('Sauvegarde impossible'), message: t('Impossible de sauvegarder : les données semblent corrompues.') });
             return false;
         }
 
@@ -1181,7 +1182,7 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
                 if (!ecrit) {
                     if (!echecCacheSignale) {
                         echecCacheSignale = true;
-                        toast.error("Cache navigateur saturé : la sauvegarde automatique n'a pas pu s'effectuer. Enregistrez votre projet dans un fichier .json pour ne rien perdre.");
+                        toast.error(t('Cache navigateur saturé : la sauvegarde automatique n\'a pas pu s\'effectuer. Enregistrez votre projet dans un fichier .json pour ne rien perdre.'));
                     }
                     return;
                 }

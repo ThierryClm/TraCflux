@@ -1,5 +1,6 @@
 import CustomTooltip from '../CustomTooltip';
 import Modal from '../Modal';
+import { t, localeIntl } from '../../i18n';
 
 interface SavedProjectSummary {
     name: string;
@@ -19,16 +20,12 @@ interface ProjectOpenDialogProps {
 // Les projets listés sont les sauvegardes automatiques du navigateur : elles
 // reflètent le dernier travail fait sur ce poste, pas forcément la version
 // partagée du projet.
-export const INFO_RESTAURATION =
-    'Ces projets sont les dernières versions enregistrées automatiquement sur ce poste, ' +
-    'issues de votre propre travail.\n' +
-    'Avant de reprendre l\'un d\'eux, vérifiez qu\'il n\'a pas été modifié entre-temps ' +
-    'par un autre utilisateur (par exemple dans la version partagée sur le réseau).';
+export const INFO_RESTAURATION = t('Ces projets sont les dernières versions enregistrées automatiquement sur ce poste, issues de votre propre travail.\nAvant de reprendre l\'un d\'eux, vérifiez qu\'il n\'a pas été modifié entre-temps par un autre utilisateur (par exemple dans la version partagée sur le réseau).');
 
 const formatDate = (isoString?: string | null) => {
     if (!isoString) return '-';
     const date = new Date(isoString);
-    return date.toLocaleDateString('fr-FR', {
+    return date.toLocaleDateString(localeIntl(), {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -39,7 +36,7 @@ const formatDate = (isoString?: string | null) => {
 
 const formatSize = (bytes?: number | null) => {
     if (!bytes) return '-';
-    return `${(bytes / 1024).toFixed(1)} Ko`;
+    return t('{taille} Ko', { taille: (bytes / 1024).toFixed(1) });
 };
 
 export default function ProjectOpenDialog({
@@ -56,7 +53,7 @@ export default function ProjectOpenDialog({
             onClose={onClose}
             title={(
                 <span className="titre-avec-info">
-                    Ouvrir un projet
+                    {t('Ouvrir un projet')}
                     {/* Affichée même infobulles désactivées : on survole ce bouton pour la lire. */}
                     <CustomTooltip text={INFO_RESTAURATION}>
                         <span className="bouton-info" role="img" aria-label={INFO_RESTAURATION} tabIndex={0}>i</span>
@@ -87,23 +84,23 @@ export default function ProjectOpenDialog({
                     </div>
                     <div className="modal-actions">
                         <button className="modal-btn modal-btn-secondary" onClick={onClose}>
-                            Annuler
+                            {t('Annuler')}
                         </button>
                         <button
                             className="modal-btn modal-btn-primary"
                             onClick={() => onOpen(selectedProject)}
                             disabled={!selectedProject}
                         >
-                            Ouvrir
+                            {t('Ouvrir')}
                         </button>
                     </div>
                 </>
             ) : (
                 <>
-                    <p className="no-projects">Aucun projet sauvegardé</p>
+                    <p className="no-projects">{t('Aucun projet sauvegardé')}</p>
                     <div className="modal-actions">
                         <button className="modal-btn modal-btn-secondary" onClick={onClose}>
-                            Fermer
+                            {t('Fermer')}
                         </button>
                     </div>
                 </>

@@ -13,6 +13,7 @@ import {
 import './IntergreenMatrix.css';
 import './NumericInput.css';
 import { ZoneVerrouSaisie, MentionVerrou } from '../utils/verrouSaisie';
+import { t } from '../i18n';
 
 // Input component with local state for intermediate values during typing
 interface MatrixInputProps {
@@ -374,16 +375,16 @@ const IntergreenMatrix = ({ conflictMatrix, setMatrixValue, groups, cycleLength,
             {/* En fenêtre détachée, le bandeau porte déjà le nom, le plan de feu et le verrou : cet en-tête ne dirait rien de plus. */}
             {!titreEnBandeau && (
                 <h3 style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    Matrice des temps interverts
+                    {t('Matrice des temps interverts')}
                     <MentionVerrou section="matrice" verrouille={locked}
-                        title={tip("La matrice est en lecture seule. Vérifiez « Verrouiller les matrices » dans Diagramme et « Verrouillage saisie » dans Mise en page.")} />
+                        title={tip(t("La matrice est en lecture seule. Vérifiez « Verrouiller les matrices » dans Diagramme et « Verrouillage saisie » dans Mise en page."))} />
                     {onDetach && (
                         <button
                             className="detach-btn"
                             onClick={onDetach}
-                            title={tip("Détacher dans une fenêtre séparée")}
+                            title={tip(t("Détacher dans une fenêtre séparée"))}
                         >
-                            Détacher
+                            {t('Détacher')}
                         </button>
                     )}
                 </h3>
@@ -394,8 +395,8 @@ const IntergreenMatrix = ({ conflictMatrix, setMatrixValue, groups, cycleLength,
                     <div className="empty-state-overlay">
                         <EmptyState
                             icon="matrix"
-                            title="Matrice non renseignée"
-                            hint="Saisissez les temps interverts (en secondes) entre les groupes de feux antagonistes. Un clic dans une cellule suffit."
+                            title={t('Matrice non renseignée')}
+                            hint={t("Saisissez les temps interverts (en secondes) entre les groupes de feux antagonistes. Un clic dans une cellule suffit.")}
                         />
                     </div>
                 )}
@@ -403,7 +404,7 @@ const IntergreenMatrix = ({ conflictMatrix, setMatrixValue, groups, cycleLength,
                     <thead>
                         <tr>
                             <th>/</th>
-                            {showGroupNames && <th className="col-name-header">Nom</th>}
+                            {showGroupNames && <th className="col-name-header">{t('Nom')}</th>}
                             {indices.map(i => <th key={i} className={`col-index-header${separatorIdx >= 0 && (i - 1) === separatorIdx ? ' matrix-bi-sep-right' : ''}${hoveredGroupId === i ? ' matrix-hovered-col' : ''}`}>{i}</th>)}
                         </tr>
                     </thead>
@@ -477,7 +478,7 @@ const IntergreenMatrix = ({ conflictMatrix, setMatrixValue, groups, cycleLength,
 
             {asymmetricPairs.length > 0 && (
                 <div className="matrix-warning">
-                    Matrice non symétrique : {asymmetricPairs.length} valeur(s) manquante(s)
+                    {t('Matrice non symétrique : {n} valeur(s) manquante(s)', { n: asymmetricPairs.length })}
                     <br />
                     <small>
                         {asymmetricPairs.map((p, i) => (
@@ -510,18 +511,18 @@ const IntergreenMatrix = ({ conflictMatrix, setMatrixValue, groups, cycleLength,
 
             {slConflicts.length > 0 && (
                 <div className="matrix-error">
-                    Conflits Secondes Lucarnes : {slConflicts.length} problème(s)
+                    {t('Conflits Secondes Lucarnes : {n} problème(s)', { n: slConflicts.length })}
                     <ul className="conflict-details">
                         {slConflicts.map((c, i) => (
                             <li key={i}>
                                 {c.type === 'sl_overlap_main' ? (
-                                    <>SL {c.slGf} chevauche le vert principal</>
+                                    <>{t('SL {gf} chevauche le vert principal', { gf: c.slGf })}</>
                                 ) : c.type === 'sl_to_sl' ? (
-                                    <>SL {c.slGf} → SL {c.otherGf} : {c.actual}s &lt; {c.required}s requis</>
+                                    <>{t('SL {gf} → SL {autre} : {reel}s < {requis}s requis', { gf: c.slGf, autre: c.otherGf, reel: c.actual, requis: c.required })}</>
                                 ) : c.type === 'sl_to_group' ? (
-                                    <>SL {c.slGf} → {c.otherGf} : {c.actual}s &lt; {c.required}s requis</>
+                                    <>{t('SL {gf} → {autre} : {reel}s < {requis}s requis', { gf: c.slGf, autre: c.otherGf, reel: c.actual, requis: c.required })}</>
                                 ) : (
-                                    <>{c.otherGf} → SL {c.slGf} : {c.actual}s &lt; {c.required}s requis</>
+                                    <>{t('{autre} → SL {gf} : {reel}s < {requis}s requis', { gf: c.slGf, autre: c.otherGf, reel: c.actual, requis: c.required })}</>
                                 )}
                             </li>
                         ))}

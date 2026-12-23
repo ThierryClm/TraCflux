@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import type { ReactNode, MouseEvent as ReactMouseEvent } from 'react';
 import './Modal.css';
+import { t } from '../i18n';
 
 interface ModalProps {
     isOpen: boolean;
@@ -52,7 +53,7 @@ const Modal = ({ isOpen, onClose, title, children, className = '', overlayClassN
             <div className={`modal-content ${className}`} onClick={(e) => e.stopPropagation()}
                 style={nonModale ? { transform: `translate(${decalage.x}px, ${decalage.y}px)` } : undefined}>
                 <div className={`modal-header${nonModale ? ' modal-header-deplacable' : ''}`} onMouseDown={commencerDeplacement}
-                    title={nonModale && tooltipsEnabled ? 'Faites glisser pour déplacer la fenêtre' : undefined}>
+                    title={nonModale && tooltipsEnabled ? t('Faites glisser pour déplacer la fenêtre') : undefined}>
                     <h3>{title}</h3>
                     <button className="modal-close" onClick={onClose}>&times;</button>
                 </div>

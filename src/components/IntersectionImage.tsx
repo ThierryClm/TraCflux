@@ -30,6 +30,7 @@ import type { IntersectionDisplayOption, IntersectionDisplayOptions } from '../h
 import useDetectorClock from '../hooks/useDetectorClock';
 import './IntersectionImage.css';
 import { lirePrefsVerrou, ZoneVerrouSaisie, MentionVerrou } from '../utils/verrouSaisie';
+import { t } from '../i18n';
 
 export interface IntersectionImageProps {
     groups: Groupe[];
@@ -227,7 +228,7 @@ const IntersectionImage = ({
         : undefined;
     const prochainDetecteur = ajoutDetecteursActif ? detecteurs.find(d => !d.position) : undefined;
     const repereAjout = ajoutDetecteursActif
-        ? (prochainDetecteur ? (prochainDetecteur.nom || `Détecteur ${prochainDetecteur.id}`) : null)
+        ? (prochainDetecteur ? (prochainDetecteur.nom || t('Détecteur {id}', { id: prochainDetecteur.id })) : null)
         : (showArrows && prochainGroupeFleche ? `GF${prochainGroupeFleche.id}` : null);
     const repereAjoutRef = useRef<HTMLDivElement>(null);
 
@@ -288,13 +289,13 @@ const IntersectionImage = ({
         const finalBytes = dataUrlBytes(dataUrl);
         if (compressed && originalBytes > 0) {
             const reduction = Math.round((1 - finalBytes / originalBytes) * 100);
-            toast.success(`Image chargée et optimisée : ${formatBytes(originalBytes)} → ${formatBytes(finalBytes)} (−${reduction} %)`);
+            toast.success(t('Image chargée et optimisée : {avant} → {apres} (−{reduction} %)', { avant: formatBytes(originalBytes), apres: formatBytes(finalBytes), reduction }));
         } else {
-            toast.success(`Image chargée (${formatBytes(finalBytes)})`);
+            toast.success(t('Image chargée ({taille})', { taille: formatBytes(finalBytes) }));
         }
 
         if (finalBytes > ALERT_ABOVE_BYTES) {
-            toast.info("Image encore volumineuse (> 1 Mo) après optimisation. Pour alléger le projet, utilisez une image de définition plus modeste.");
+            toast.info(t('Image encore volumineuse (> 1 Mo) après optimisation. Pour alléger le projet, utilisez une image de définition plus modeste.'));
         }
     }, [onImageChange]);
 
@@ -323,7 +324,7 @@ const IntersectionImage = ({
             try {
                 const options: FilePickerOptionsLike = {
                     types: [{
-                        description: 'Images (photos aériennes, plans, schémas)',
+                        description: t('Images (photos aériennes, plans, schémas)'),
                         accept: {
                             'image/*': ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.svg', '.avif']
                         }
@@ -375,7 +376,7 @@ const IntersectionImage = ({
     const handleScreenCapture = async () => {
         setShowImageMenu(false);
         if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-            toast.error("La capture d'écran n'est pas supportée par ce navigateur (nécessite un contexte sécurisé : localhost ou HTTPS).");
+            toast.error(t("La capture d'écran n'est pas supportée par ce navigateur (nécessite un contexte sécurisé : localhost ou HTTPS)."));
             return;
         }
         let stream: MediaStream | undefined;
@@ -391,7 +392,7 @@ const IntersectionImage = ({
             const w = video.videoWidth;
             const h = video.videoHeight;
             if (!w || !h) {
-                toast.error("Capture impossible : dimensions de l'image nulles.");
+                toast.error(t("Capture impossible : dimensions de l'image nulles."));
                 return;
             }
             const canvas = document.createElement('canvas');
@@ -405,7 +406,7 @@ const IntersectionImage = ({
             // AbortError / NotAllowedError = l'utilisateur a annulé le sélecteur.
             if (err.name !== 'AbortError' && err.name !== 'NotAllowedError') {
                 console.error('Capture écran échouée:', err);
-                toast.error("Échec de la capture d'écran : " + err.message);
+                toast.error(t("Échec de la capture d'écran : {message}", { message: err.message }));
             }
         } finally {
             if (stream) stream.getTracks().forEach(t => t.stop());
@@ -419,7 +420,7 @@ const IntersectionImage = ({
     const handlePasteImage = async () => {
         setShowImageMenu(false);
         if (!navigator.clipboard || !navigator.clipboard.read) {
-            toast.error("Le collage depuis le presse-papiers n'est pas supporté par ce navigateur (nécessite un contexte sécurisé : localhost ou HTTPS).");
+            toast.error(t("Le collage depuis le presse-papiers n'est pas supporté par ce navigateur (nécessite un contexte sécurisé : localhost ou HTTPS)."));
             return;
         }
         try {
@@ -432,13 +433,13 @@ const IntersectionImage = ({
                     return;
                 }
             }
-            toast.info("Aucune image dans le presse-papiers. Faites d'abord une capture (Windows : Win+Maj+S), puis recommencez.");
+            toast.info(t("Aucune image dans le presse-papiers. Faites d'abord une capture (Windows : Win+Maj+S), puis recommencez."));
         } catch (err) {
             if (err.name === 'NotAllowedError') {
-                toast.error("Accès au presse-papiers refusé. Autorisez-le dans le navigateur, puis réessayez.");
+                toast.error(t('Accès au presse-papiers refusé. Autorisez-le dans le navigateur, puis réessayez.'));
             } else {
                 console.error('Collage image échoué:', err);
-                toast.error("Échec du collage : " + err.message);
+                toast.error(t('Échec du collage : {message}', { message: err.message }));
             }
         }
     };
@@ -470,7 +471,7 @@ const IntersectionImage = ({
         if (ajoutDetecteursActif && onDetecteursChange) {
             const aPlacer = detecteurs.find(d => !d.position);
             if (!aPlacer) {
-                toast.info("Tous les détecteurs sont placés. Ajoutez-en un dans l'onglet Détecteurs.");
+                toast.info(t("Tous les détecteurs sont placés. Ajoutez-en un dans l'onglet Détecteurs."));
                 return;
             }
             onDetecteursChange(detecteurs.map(d =>
@@ -495,7 +496,7 @@ const IntersectionImage = ({
         // reste sans effet — sinon on posait une flèche « tout droit » par
         // défaut, muette sur le mouvement qu'elle est censée représenter.
         if (groups.length > 0 && groups.every(g => !(g.courant || '').trim())) {
-            toast.error("Aucun courant renseigné : complétez la colonne « Courant » de la configuration avant de placer des flèches.");
+            toast.error(t('Aucun courant renseigné : complétez la colonne « Courant » de la configuration avant de placer des flèches.'));
             return;
         }
 
@@ -508,7 +509,7 @@ const IntersectionImage = ({
 
         if (!nextGroup) {
             if (groupsWithoutArrows.length > 0) {
-                toast.info(`${groupsWithoutArrows.map(nomGroupe).join(', ')} : courant non renseigné, flèche non ajoutée.`);
+                toast.info(t('{groupes} : courant non renseigné, flèche non ajoutée.', { groupes: groupsWithoutArrows.map(nomGroupe).join(', ') }));
             }
             return;
         }
@@ -517,7 +518,7 @@ const IntersectionImage = ({
         // atterrirait sur un autre groupe que celui attendu, sans explication.
         const ignores = groupsWithoutArrows.slice(0, groupsWithoutArrows.indexOf(nextGroup));
         if (ignores.length > 0) {
-            toast.info(`${ignores.map(nomGroupe).join(', ')} : courant non renseigné, flèche posée pour ${nomGroupe(nextGroup)}.`);
+            toast.info(t('{groupes} : courant non renseigné, flèche posée pour {groupe}.', { groupes: ignores.map(nomGroupe).join(', '), groupe: nomGroupe(nextGroup) }));
         }
 
         const courant = nextGroup.courant || '';
@@ -1024,16 +1025,16 @@ const IntersectionImage = ({
     return (<ZoneVerrouSaisie section="image">
         <div className="intersection-image-container">
             <div className="intersection-header">
-                <h3>Image du carrefour{intersectionName ? ` — ${intersectionName}` : ''} <MentionVerrou section="image" /></h3>
+                <h3>{t('Image du carrefour')}{intersectionName ? ` — ${intersectionName}` : ''} <MentionVerrou section="image" /></h3>
                 <div className="intersection-controls">
                     {imageData && onShowFloatingImage && (
                         <button
                             className="upload-btn floating-btn"
                             data-verrou-autorise
                             onClick={onShowFloatingImage}
-                            title={tip('Ouvrir dans une fenêtre séparée')}
+                            title={tip(t('Ouvrir dans une fenêtre séparée'))}
                         >
-                            Détacher image
+                            {t('Détacher image')}
                         </button>
                     )}
                     <div className="upload-btn-container" ref={imageMenuRef}>
@@ -1041,24 +1042,24 @@ const IntersectionImage = ({
                             className="upload-btn"
                             onClick={() => setShowImageMenu(!showImageMenu)}
                         >
-                            {imageData ? 'Changer' : 'Charger'} image
+                            {imageData ? t('Changer image') : t('Charger image')}
                             <span className="dropdown-arrow">▼</span>
                         </button>
                         {showImageMenu && (
                             <div className="upload-dropdown">
                                 <button onClick={() => { setShowImageMenu(false); handleImageUpload(); }}>
-                                    Parcourir...
+                                    {t('Parcourir...')}
                                 </button>
                                 <button onClick={handleScreenCapture}>
-                                    Capture écran...
+                                    {t('Capture écran...')}
                                 </button>
-                                <button onClick={handlePasteImage} title={tip('Coller une image du presse-papiers (ex. après une capture de zone Windows : Win+Maj+S)')}>
-                                    Coller (presse-papiers)...
+                                <button onClick={handlePasteImage} title={tip(t('Coller une image du presse-papiers (ex. après une capture de zone Windows : Win+Maj+S)'))}>
+                                    {t('Coller (presse-papiers)...')}
                                 </button>
                                 {recentImageDirs.length > 0 && (
                                     <>
                                         <div className="dropdown-separator" />
-                                        <div className="dropdown-header">Répertoires récents</div>
+                                        <div className="dropdown-header">{t('Répertoires récents')}</div>
                                         {recentImageDirs.map((dir, idx) => (
                                             <button
                                                 key={idx}
@@ -1101,7 +1102,7 @@ const IntersectionImage = ({
                     <>
                         <img
                             src={imageData}
-                            alt="Carrefour"
+                            alt={t('Carrefour')}
                             className="intersection-img"
                             style={{ filter: `brightness(${imageBrightness}%) contrast(${imageContrast}%)` }}
                         />
@@ -1147,7 +1148,9 @@ const IntersectionImage = ({
                                         e.stopPropagation();
                                         if (!showSignals) rotateArrow(arrow.id);
                                     }}
-                                    title={tip(`GF${arrow.groupId} - ${signal || groupInfo.courant || 'Sans courant'}${showSignals ? '' : ' - Double-clic pour tourner'}`)}
+                                    title={tip(showSignals
+                                        ? `GF${arrow.groupId} - ${signal || groupInfo.courant || t('Sans courant')}`
+                                        : t('GF{id} - {courant} - Double-clic pour tourner', { id: arrow.groupId, courant: signal || groupInfo.courant || t('Sans courant') }))}
                                 >
                                     <div
                                         className="arrow-symbol"
@@ -1192,7 +1195,7 @@ const IntersectionImage = ({
                                         e.stopPropagation();
                                         tournerDetecteur(detecteur.id);
                                     }}
-                                    title={tip(`${detecteur.nom || 'Détecteur'} — ${LIBELLE_CATEGORIE[detecteur.categorie]} - Double-clic pour tourner`)}
+                                    title={tip(t('{nom} — {type} - Double-clic pour tourner', { nom: detecteur.nom || t('Détecteur'), type: LIBELLE_CATEGORIE[detecteur.categorie] }))}
                                 >
                                     <div
                                         className="detecteur-symbol"
@@ -1278,8 +1281,8 @@ const IntersectionImage = ({
                     </>
                 ) : (
                     <div className="no-image-placeholder">
-                        <p>Cliquez pour charger une image du carrefour</p>
-                        <p className="hint">Format: JPEG, PNG</p>
+                        <p>{t('Cliquez pour charger une image du carrefour')}</p>
+                        <p className="hint">{t('Format: JPEG, PNG')}</p>
                     </div>
                 )}
                 </div>
@@ -1292,27 +1295,27 @@ const IntersectionImage = ({
                         const orientation = detecteur.orientation || 0;
                         return (
                             <fieldset className="detecteur-editor">
-                                <h4>Modifier le détecteur</h4>
+                                <h4>{t('Modifier le détecteur')}</h4>
                                 <div className="editor-row">
-                                    <label>Nom:</label>
+                                    <label>{t('Nom:')}</label>
                                     <select
                                         className="detecteur-editor-select"
-                                        aria-label="Choisir le détecteur"
+                                        aria-label={t('Choisir le détecteur')}
                                         value={detecteur.id}
                                         onChange={(e) => setSelectedDetecteur(Number(e.target.value))}
                                     >
                                         {detecteurs.map(d => (
                                             <option key={d.id} value={d.id}>
-                                                {d.nom || `Détecteur ${d.id}`}
+                                                {d.nom || t('Détecteur {id}', { id: d.id })}
                                             </option>
                                         ))}
                                     </select>
                                 </div>
                                 <div className="editor-row">
-                                    <label>Type:</label>
+                                    <label>{t('Type:')}</label>
                                     <select
                                         className="detecteur-editor-select"
-                                        aria-label="Type du détecteur dans l’éditeur"
+                                        aria-label={t('Type du détecteur dans l’éditeur')}
                                         value={detecteur.categorie}
                                         onChange={(e) => {
                                             const categorie = e.target.value as CategorieDetecteur;
@@ -1327,7 +1330,7 @@ const IntersectionImage = ({
                                     </select>
                                 </div>
                                 <div className="editor-row">
-                                    <label>Rotation:</label>
+                                    <label>{t('Rotation:')}</label>
                                     <div className="rotation-controls">
                                         <button
                                             className="slider-btn minus"
@@ -1360,10 +1363,10 @@ const IntersectionImage = ({
                                 </div>
                                 {dimensionSaisissable(detecteur.categorie) && (
                                     <div className="editor-row">
-                                        <label>Longueur:</label>
+                                        <label>{t('Longueur:')}</label>
                                         <LocalInput
                                             className="detecteur-editor-dimension"
-                                            aria-label="Longueur du détecteur"
+                                            aria-label={t('Longueur du détecteur')}
                                             value={detecteur.dimension ?? ''}
                                             onCommit={(valeur) => onDetecteursChange(detecteurs.map(d =>
                                                 d.id === detecteur.id
@@ -1371,19 +1374,19 @@ const IntersectionImage = ({
                                                     : d
                                             ))}
                                         />
-                                        <span className="detecteur-editor-unit">m (largeur 1 m)</span>
+                                        <span className="detecteur-editor-unit">{t('m (largeur 1 m)')}</span>
                                     </div>
                                 )}
                                 {/* Une boucle de pied de feu est sur la ligne d'arrêt : le retrait n'a pas lieu d'être saisi. */}
                                 {retraitSaisissable(detecteur.categorie) && detecteur.categorie !== 'bouclePiedFeu' && (
                                     <div className="editor-row">
-                                        <label>Retrait de la boucle:</label>
+                                        <label>{t('Retrait de la boucle:')}</label>
                                         <LocalInput
                                             className="detecteur-editor-dimension"
-                                            aria-label="Retrait de la boucle"
+                                            aria-label={t('Retrait de la boucle')}
                                             value={detecteur.retrait ?? ''}
-                                            placeholder="mesuré sur l’image"
-                                            title={tip('Distance entre la boucle et la ligne d’arrêt, en mètres. Laissé vide, le retrait est mesuré sur l’image.')}
+                                            placeholder={t('mesuré sur l’image')}
+                                            title={tip(t('Distance entre la boucle et la ligne d’arrêt, en mètres. Laissé vide, le retrait est mesuré sur l’image.'))}
                                             onCommit={(valeur) => onDetecteursChange(detecteurs.map(d =>
                                                 d.id === detecteur.id
                                                     ? { ...d, retrait: retraitDepuisSaisie(valeur, detecteur.categorie) }
@@ -1396,22 +1399,22 @@ const IntersectionImage = ({
                                 <p className="detecteur-editor-note">
                                     {dimensionSaisissable(detecteur.categorie)
                                         ? detecteur.categorie === 'bouclePiedFeu'
-                                            ? 'La largeur d’une boucle est fixe : 1 m.'
-                                            : 'La largeur d’une boucle est fixe : 1 m. Le retrait se compte depuis la ligne d’arrêt.'
+                                            ? t('La largeur d’une boucle est fixe : 1 m.')
+                                            : t('La largeur d’une boucle est fixe : 1 m. Le retrait se compte depuis la ligne d’arrêt.')
                                         : detecteur.categorie === 'radar'
-                                            ? 'Radar — symbole de taille fixe.'
-                                            : 'Bouton poussoir — symbole de taille fixe.'}
+                                            ? t('Radar — symbole de taille fixe.')
+                                            : t('Bouton poussoir — symbole de taille fixe.')}
                                 </p>
                                 <button className="delete-arrow-btn" onClick={() => retirerDetecteurDeImage(detecteur.id)}>
-                                    Retirer de l'image
+                                    {t("Retirer de l'image")}
                                 </button>
                             </fieldset>
                         );
                     })() : selectedArrow ? (
                         <fieldset className="arrow-editor" disabled={showSignals}>
-                            <h4>Modifier la flèche</h4>
+                            <h4>{t('Modifier la flèche')}</h4>
                             {/* Ces réglages décrivent la flèche : la vue Signal ne les montre pas. */}
-                            {showSignals && <p className="arrow-editor-note">Réglages inactifs tant que la case Signaux est cochée.</p>}
+                            {showSignals && <p className="arrow-editor-note">{t('Réglages inactifs tant que la case Signaux est cochée.')}</p>}
                             {/* Apply to all same type option */}
                             <label className="checkbox-option apply-all-option">
                                 <input
@@ -1419,14 +1422,14 @@ const IntersectionImage = ({
                                     checked={applyToAllSameType}
                                     onChange={(e) => setApplyToAllSameType(e.target.checked)}
                                 />
-                                <span>Appliquer à toutes ({(() => {
+                                <span>{t('Appliquer à toutes ({courant})', { courant: (() => {
                                     const selectedArrowData = arrows.find(a => a.id === selectedArrow);
                                     const courant = selectedArrowData ? getGroupInfo(selectedArrowData.groupId).courant : '';
                                     return courant || '?';
-                                })()})</span>
+                                })() })}</span>
                             </label>
                             <div className="editor-row">
-                                <label>Groupe:</label>
+                                <label>{t('Groupe:')}</label>
                                 <select
                                     value={arrows.find(a => a.id === selectedArrow)?.groupId || ''}
                                     onChange={(e) => changeArrowGroup(selectedArrow, parseInt(e.target.value, 10))}
@@ -1439,7 +1442,7 @@ const IntersectionImage = ({
                                 </select>
                             </div>
                             <div className="editor-row">
-                                <label>Rotation:</label>
+                                <label>{t('Rotation:')}</label>
                                 <div className="rotation-controls">
                                     <button
                                         className="slider-btn minus"
@@ -1477,7 +1480,7 @@ const IntersectionImage = ({
                                 </div>
                             </div>
                             <div className="editor-row">
-                                <label>Zoom:</label>
+                                <label>{t('Zoom:')}</label>
                                 <div className="scale-controls">
                                     <button
                                         className="slider-btn minus"
@@ -1525,7 +1528,7 @@ const IntersectionImage = ({
                                 const isPedOrCycle = selectedGroupInfo && AVEC_LONGUEUR.includes(selectedGroupInfo.courant);
                                 return isPedOrCycle ? (
                                     <div className="editor-row">
-                                        <label>Longueur:</label>
+                                        <label>{t('Longueur:')}</label>
                                         <div className="length-controls">
                                             <input
                                                 type="range"
@@ -1560,7 +1563,7 @@ const IntersectionImage = ({
                                 const isTurnArrow = selectedGroupInfo && AVEC_RETOUR.includes(selectedGroupInfo.courant);
                                 return isTurnArrow ? (
                                     <div className="editor-row">
-                                        <label>Retour:</label>
+                                        <label>{t('Retour:')}</label>
                                         <div className="turn-length-controls">
                                             <input
                                                 type="range"
@@ -1586,13 +1589,13 @@ const IntersectionImage = ({
                                 ) : null;
                             })()}
                             <button className="delete-arrow-btn" onClick={() => deleteArrow(selectedArrow)}>
-                                Supprimer
+                                {t('Supprimer')}
                             </button>
                         </fieldset>
                     ) : showArrows ? (
                         <div className="no-selection-hint">
-                            <p>Cliquez sur l'image pour ajouter une flèche</p>
-                            <p>Sélectionnez une flèche pour la modifier</p>
+                            <p>{t("Cliquez sur l'image pour ajouter une flèche")}</p>
+                            <p>{t('Sélectionnez une flèche pour la modifier')}</p>
                         </div>
                     ) : null}
 
@@ -1605,7 +1608,7 @@ const IntersectionImage = ({
                                     checked={showCurrents}
                                     onChange={(e) => setShowCurrents(e.target.checked)}
                                 />
-                                <span>Flèche</span>
+                                <span>{t('Flèche')}</span>
                             </label>
                             <label className={`checkbox-option sous-option ${showCurrents ? '' : 'inactive'}`}>
                                 <input
@@ -1614,7 +1617,7 @@ const IntersectionImage = ({
                                     disabled={!showCurrents}
                                     onChange={(e) => setShowGroupNumbers(e.target.checked)}
                                 />
-                                <span>Numéro GF</span>
+                                <span>{t('Numéro GF')}</span>
                             </label>
                             {/* Vue Signal : pas de noms ; la case retrouve sa valeur une fois décochée. */}
                             <label className={`checkbox-option sous-option ${!showCurrents || showSignals ? 'inactive' : ''}`}>
@@ -1624,7 +1627,7 @@ const IntersectionImage = ({
                                     disabled={!showCurrents || showSignals}
                                     onChange={(e) => setShowGroupNames(e.target.checked)}
                                 />
-                                <span>Nom GF</span>
+                                <span>{t('Nom GF')}</span>
                             </label>
                             <label className={`checkbox-option ${peutAjouterFleche ? '' : 'inactive'}`}>
                                 <input
@@ -1633,13 +1636,13 @@ const IntersectionImage = ({
                                     disabled={!peutAjouterFleche}
                                     onChange={(e) => setShowArrows(e.target.checked)}
                                 />
-                                <span>Ajouter une flèche</span>
+                                <span>{t('Ajouter une flèche')}</span>
                             </label>
                             <label
                                 className={`checkbox-option ${!signalDisponible ? 'inactive' : ''}`}
                                 title={tip(signalDisponible
-                                    ? 'Affiche les signaux du formulaire à la place des flèches ; la case Flèche se décoche.'
-                                    : 'Aucun signal renseigné : choisissez-en au moins un dans la colonne Signal du formulaire.')}
+                                    ? t('Affiche les signaux du formulaire à la place des flèches ; la case Flèche se décoche.')
+                                    : t('Aucun signal renseigné : choisissez-en au moins un dans la colonne Signal du formulaire.'))}
                             >
                                 <input
                                     type="checkbox"
@@ -1647,7 +1650,7 @@ const IntersectionImage = ({
                                     disabled={!signalDisponible}
                                     onChange={(e) => setShowSignals(e.target.checked)}
                                 />
-                                <span>Signaux</span>
+                                <span>{t('Signaux')}</span>
                             </label>
                         </div>
                         {detecteurModule && (
@@ -1658,7 +1661,7 @@ const IntersectionImage = ({
                                         checked={showDetecteurs}
                                         onChange={(e) => setShowDetecteurs(e.target.checked)}
                                     />
-                                    <span>Détecteur</span>
+                                    <span>{t('Détecteur')}</span>
                                 </label>
                                 <label className={`checkbox-option sous-option ${showDetecteurs ? '' : 'inactive'}`}>
                                     <input
@@ -1667,7 +1670,7 @@ const IntersectionImage = ({
                                         disabled={!showDetecteurs}
                                         onChange={(e) => setShowDetecteurNames(e.target.checked)}
                                     />
-                                    <span>Afficher nom</span>
+                                    <span>{t('Afficher nom')}</span>
                                 </label>
                                 <label className={`checkbox-option sous-option ${peutAjouterDetecteur ? '' : 'inactive'}`}>
                                     <input
@@ -1676,16 +1679,16 @@ const IntersectionImage = ({
                                         disabled={!peutAjouterDetecteur}
                                         onChange={(e) => activerAjoutDetecteurs(e.target.checked)}
                                     />
-                                    <span>Ajouter</span>
+                                    <span>{t('Ajouter')}</span>
                                 </label>
                                 {onPixelsParMetreChange && (
                                     <div className="display-scale">
-                                        <label title={tip("Nombre de pixels de l'image pour un mètre. Sur la base d'une estimation de l'échelle du plan.")}>
-                                            Échelle 1 m =
+                                        <label title={tip(t("Nombre de pixels de l'image pour un mètre. Sur la base d'une estimation de l'échelle du plan."))}>
+                                            {t('Échelle 1 m =')}
                                         </label>
                                         <LocalInput
                                             className="input-echelle"
-                                            aria-label="Pixels par mètre"
+                                            aria-label={t('Pixels par mètre')}
                                             value={pixelsParMetre}
                                             onCommit={(valeur) => onPixelsParMetreChange(normaliserPixelsParMetre(valeur))}
                                         />
@@ -1698,7 +1701,7 @@ const IntersectionImage = ({
                     {imageData && setImageBrightness && (
                         <div className="image-filters">
                             <div className="filter-row">
-                                <label>Luminosité:</label>
+                                <label>{t('Luminosité:')}</label>
                                 <input
                                     type="range"
                                     min="20"
@@ -1710,7 +1713,7 @@ const IntersectionImage = ({
                                 <span className="filter-value">{imageBrightness}%</span>
                             </div>
                             <div className="filter-row">
-                                <label>Contraste:</label>
+                                <label>{t('Contraste:')}</label>
                                 <input
                                     type="range"
                                     min="20"
@@ -1727,7 +1730,7 @@ const IntersectionImage = ({
             </div>
 
             {imageData && (
-                <p className="hint">Glissez pour déplacer. Double-clic pour tourner de 45°.</p>
+                <p className="hint">{t('Glissez pour déplacer. Double-clic pour tourner de 45°.')}</p>
             )}
         </div>
     </ZoneVerrouSaisie>);

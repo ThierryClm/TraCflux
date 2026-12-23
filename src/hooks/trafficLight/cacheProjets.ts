@@ -6,6 +6,7 @@
 import type { AlertFunction, ConfirmFunction } from '../../components/ConfirmProvider';
 import { safeLocalStorage, ensureLocalStorageSpace } from './stockageLocal';
 import type { ProjetEnregistre, SauvegardeCache } from './types';
+import { t } from '../../i18n';
 
 // Nombre max de projets conservés dans le cache localStorage.
 // C'est un plafond de COMPTAGE, pas la vraie limite : le quota réel est en
@@ -135,12 +136,12 @@ export const ecrireProjetCache = async (
                 // New save is less than 30% of old save - likely data loss
                 const ok = askConfirm
                     ? await askConfirm({
-                        title: 'Perte de données possible',
-                        message: `Attention : la nouvelle sauvegarde (${newSize} car.) est beaucoup plus petite que l'ancienne (${existingSize} car.).\n\nCela pourrait indiquer une perte de données.\n\nVoulez-vous quand même sauvegarder ?`,
-                        confirmLabel: 'Sauvegarder',
+                        title: t('Perte de données possible'),
+                        message: t('Attention : la nouvelle sauvegarde ({nouvelle} car.) est beaucoup plus petite que l\'ancienne ({ancienne} car.).\n\nCela pourrait indiquer une perte de données.\n\nVoulez-vous quand même sauvegarder ?', { nouvelle: newSize, ancienne: existingSize }),
+                        confirmLabel: t('Sauvegarder'),
                         danger: true,
                     })
-                    : window.confirm(`Attention: La nouvelle sauvegarde (${newSize} car.) est beaucoup plus petite que l'ancienne (${existingSize} car.).\n\nCela pourrait indiquer une perte de données.\n\nVoulez-vous quand même sauvegarder?`);
+                    : window.confirm(t('Attention: La nouvelle sauvegarde ({nouvelle} car.) est beaucoup plus petite que l\'ancienne ({ancienne} car.).\n\nCela pourrait indiquer une perte de données.\n\nVoulez-vous quand même sauvegarder?', { nouvelle: newSize, ancienne: existingSize }));
                 if (!ok) {
                     return false;
                 }
@@ -176,9 +177,9 @@ export const ecrireProjetCache = async (
             } catch (retryError) {
                 console.error("Retry save failed", retryError);
             }
-            alertFn({ title: 'Stockage insuffisant', message: 'Espace de stockage insuffisant même après nettoyage.' });
+            alertFn({ title: t('Stockage insuffisant'), message: t('Espace de stockage insuffisant même après nettoyage.') });
         } else {
-            alertFn({ title: 'Erreur de sauvegarde', message: 'Erreur lors de la sauvegarde : ' + e.message });
+            alertFn({ title: t('Erreur de sauvegarde'), message: t('Erreur lors de la sauvegarde : {message}', { message: e.message }) });
         }
         return false;
     }

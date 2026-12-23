@@ -9,6 +9,8 @@
  * l'application (localStorage), avec repli sur les valeurs par défaut.
  */
 
+import { t } from '../i18n';
+
 export interface MicroVariable {
     name: string;
     description: string;
@@ -20,11 +22,11 @@ export interface MicroTextToken {
 }
 
 export const DEFAULT_MICRO_VARIABLES: MicroVariable[] = [
-    { name: 'DA', description: "Délai d'Approche — temps de parcours entre le point d'appel et la ligne d'effet." },
-    { name: 'TPPh', description: 'Temps Passé dans la Phase — temps écoulé depuis le début de la phase en cours.' },
-    { name: 'AVer', description: "Avant vert — temps résiduel avant l'apparition du vert d'un groupe. Reconnu avec ou sans le T final (AVer couvre aussi AVert)." },
-    { name: 'TMAB', description: "Temps Maxi d'Attente Bus — durée d'attente maximale retenue pour un bus, utilisée comme seuil dans les conditions de priorité." },
-    { name: 'NIVEAU_PRIORITE', description: 'Coefficient à appliquer sur les variables de priorité bus (de 0 à 3)' },
+    { name: 'DA', description: t("Délai d'Approche — temps de parcours entre le point d'appel et la ligne d'effet.") },
+    { name: 'TPPh', description: t('Temps Passé dans la Phase — temps écoulé depuis le début de la phase en cours.') },
+    { name: 'AVer', description: t("Avant vert — temps résiduel avant l'apparition du vert d'un groupe. Reconnu avec ou sans le T final (AVer couvre aussi AVert).") },
+    { name: 'TMAB', description: t("Temps Maxi d'Attente Bus — durée d'attente maximale retenue pour un bus, utilisée comme seuil dans les conditions de priorité.") },
+    { name: 'NIVEAU_PRIORITE', description: t('Coefficient à appliquer sur les variables de priorité bus (de 0 à 3)') },
 ];
 
 const STORAGE_KEY = 'tracflux.microVariables';

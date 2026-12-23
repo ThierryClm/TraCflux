@@ -9,8 +9,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { toast } from '../utils/toast';
+import { t } from '../i18n';
 import { isInviteVisible, noteWelcomeView, noteProjectSeen } from '../utils/welcomeInvite';
 import { isExampleSession, exitExampleSession } from '../utils/exampleMode';
+import { etudeReprise } from '../utils/repriseLangue';
 import { CROP_BASIS, DEFAULT_CROP, DEFAULT_ZOOM } from '../utils/floatingImageBox';
 import type { FloatingCrop } from './useFloatingImage';
 import type { EtatProjet } from './useTrafficLight';
@@ -119,21 +121,22 @@ export const useChargementDemarrage = ({
                 setHasActiveProject?.(true);
                 // Retire le paramètre de l'URL (rafraîchir ne recharge pas l'exemple).
                 window.history.replaceState({}, '', window.location.pathname);
-                toast.info('Projet exemple chargé — modifiable pour explorer, mais non enregistrable.');
+                toast.info(t('Projet exemple chargé — modifiable pour explorer, mais non enregistrable.'));
             } catch (e) {
                 console.error('Échec du chargement du projet exemple', e);
-                toast.error('Impossible de charger le projet exemple.');
+                toast.error(t('Impossible de charger le projet exemple.'));
             }
         })();
     }, []);
 
     // Comptage pour l'auto-effacement de l'invitation « projet exemple ».
     // Vue d'accueil : seulement si aucun projet n'est auto-chargé (ni
-    // ?example, ni ?duplicate) — sinon ce n'est pas une vraie visite d'accueil.
+    // ?example, ni ?duplicate, ni étude reprise après un changement de
+    // langue) — sinon ce n'est pas une vraie visite d'accueil.
     useEffect(() => {
         if (welcomeViewNoted.current) return;
         const p = new URLSearchParams(window.location.search);
-        if (p.has('example') || p.has('duplicate')) return;
+        if (p.has('example') || p.has('duplicate') || etudeReprise()) return;
         welcomeViewNoted.current = true;
         noteWelcomeView('diagram');
     }, []);

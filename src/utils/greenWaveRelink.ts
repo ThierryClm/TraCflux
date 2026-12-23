@@ -11,6 +11,7 @@
 
 import type { Groupe } from '../types/projet';
 import type { GreenWaveIntersection, GreenWavePf, GreenWaveProjectSource } from '../types/greenWave';
+import { t } from '../i18n';
 
 export type { GreenWaveIntersection };
 /** Dossier relu pour le rattachement. */
@@ -43,7 +44,7 @@ export const intersectionTitle = (intersection: Pick<GreenWaveIntersection, 'pro
     intersection.intersectionName || cachedTitle || intersection.projectName;
 
 const groupLabel = (group: Groupe | undefined): string =>
-    group ? `G${group.id} - ${group.name || 'Sans nom'}` : '—';
+    group ? `G${group.id} - ${group.name || t('Sans nom')}` : '—';
 
 /** Applique au groupe les décalages et durées de vert propres au plan de feux. */
 export const applyPfDiagram = (groups: Groupe[], pf: GreenWavePf | undefined): Groupe[] => {

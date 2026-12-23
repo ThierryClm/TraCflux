@@ -1,20 +1,21 @@
 import type { CategorieDetecteur, Detecteur, PositionDetecteur } from '../types/projet';
+import { t } from '../i18n';
 
 /** Catégories proposées dans la liste « Type » du tableau des détecteurs. */
 export const CATEGORIES_DETECTEUR: { valeur: CategorieDetecteur; libelle: string }[] = [
-    { valeur: 'bouclePiedFeu', libelle: 'Boucle de pied de feu' },
-    { valeur: 'boucleEloignee', libelle: 'Boucle éloignée' },
-    { valeur: 'boucleComptage', libelle: 'Boucle de comptage' },
-    { valeur: 'radar', libelle: 'Radar' },
-    { valeur: 'boutonPoussoir', libelle: 'Bouton poussoir' }
+    { valeur: 'bouclePiedFeu', libelle: t('Boucle de pied de feu') },
+    { valeur: 'boucleEloignee', libelle: t('Boucle éloignée') },
+    { valeur: 'boucleComptage', libelle: t('Boucle de comptage') },
+    { valeur: 'radar', libelle: t('Radar') },
+    { valeur: 'boutonPoussoir', libelle: t('Bouton poussoir') }
 ];
 
 export const LIBELLE_CATEGORIE: Record<CategorieDetecteur, string> = {
-    bouclePiedFeu: 'Boucle de pied de feu',
-    boucleEloignee: 'Boucle éloignée',
-    boucleComptage: 'Boucle de comptage',
-    radar: 'Radar',
-    boutonPoussoir: 'Bouton poussoir'
+    bouclePiedFeu: t('Boucle de pied de feu'),
+    boucleEloignee: t('Boucle éloignée'),
+    boucleComptage: t('Boucle de comptage'),
+    radar: t('Radar'),
+    boutonPoussoir: t('Bouton poussoir')
 };
 
 /** Largeur d'une boucle, fixe : seule sa longueur se saisit. */
@@ -69,15 +70,15 @@ export const retraitParDefaut = (categorie: CategorieDetecteur): number | null =
     categorie === 'bouclePiedFeu' ? RETRAIT_PIED_FEU_M : null;
 
 export const descriptionRetrait = (categorie: CategorieDetecteur): string => {
-    if (categorie === 'bouclePiedFeu') return 'Une boucle de pied de feu est sur la ligne d’arrêt : retrait 0 m';
-    if (estBoucle(categorie)) return 'Distance entre la boucle et la ligne d’arrêt, en mètres';
-    return 'Le retrait ne concerne que les boucles';
+    if (categorie === 'bouclePiedFeu') return t('Une boucle de pied de feu est sur la ligne d’arrêt : retrait 0 m');
+    if (estBoucle(categorie)) return t('Distance entre la boucle et la ligne d’arrêt, en mètres');
+    return t('Le retrait ne concerne que les boucles');
 };
 
 export const descriptionDimension = (categorie: CategorieDetecteur): string => {
-    if (categorie === 'radar') return 'Un radar n’a pas de dimension : symbole de taille fixe';
-    if (estBoutonPoussoir(categorie)) return 'Un bouton poussoir n’a pas de dimension';
-    return `Longueur de la boucle, en mètres (largeur ${LARGEUR_BOUCLE_M} m)`;
+    if (categorie === 'radar') return t('Un radar n’a pas de dimension : symbole de taille fixe');
+    if (estBoutonPoussoir(categorie)) return t('Un bouton poussoir n’a pas de dimension');
+    return t('Longueur de la boucle, en mètres (largeur {l} m)', { l: LARGEUR_BOUCLE_M });
 };
 
 /** Nombre lu depuis un champ de saisie (virgule décimale admise). */

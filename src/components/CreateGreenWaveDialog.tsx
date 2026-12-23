@@ -5,6 +5,7 @@ import { validateProject } from '../utils/projectValidator';
 import type { ActionMicro, Groupe } from '../types/projet';
 import type { GreenWavePf, GreenWaveProjectSource } from '../types/greenWave';
 import './CreateGreenWaveDialog.css';
+import { t } from '../i18n';
 
 type PfSource = GreenWavePf;
 
@@ -118,7 +119,7 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
         try {
             const [fileHandle] = await safeShowOpenFilePicker({
                 types: [{
-                    description: 'Projet TraCflux (.json)',
+                    description: t('Projet TraCflux (.json)'),
                     accept: { 'application/json': ['.json'] }
                 }],
                 multiple: false
@@ -127,7 +128,7 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
             const text = await file.text();
 
             if (!text || text.trim() === '') {
-                showAlert({ title: 'Fichier vide', message: 'Le fichier sélectionné est vide.' });
+                showAlert({ title: t('Fichier vide'), message: t('Le fichier sélectionné est vide.') });
                 return;
             }
 
@@ -135,13 +136,13 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
             try {
                 projectData = JSON.parse(text);
             } catch {
-                showAlert({ title: 'JSON invalide', message: 'Le fichier sélectionné ne contient pas un JSON valide.' });
+                showAlert({ title: t('JSON invalide'), message: t('Le fichier sélectionné ne contient pas un JSON valide.') });
                 return;
             }
 
             const validation = validateProject(projectData);
             if (!validation.ok) {
-                showAlert({ title: 'Projet non reconnu', message: validation.error });
+                showAlert({ title: t('Projet non reconnu'), message: validation.error });
                 return;
             }
 
@@ -154,9 +155,9 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
             const existing = localStorage.getItem(storageKey);
             if (existing) {
                 const ok = await askConfirm({
-                    title: 'Projet déjà en cache',
-                    message: `Un projet « ${projectName} » existe déjà dans le cache local.\n\nLe remplacer par celui chargé depuis « ${fileHandle.name} » ?\n\nLes éventuelles modifications locales non sauvegardées seront perdues.`,
-                    confirmLabel: 'Remplacer',
+                    title: t('Projet déjà en cache'),
+                    message: t('Un projet « {projet} » existe déjà dans le cache local.\n\nLe remplacer par celui chargé depuis « {fichier} » ?\n\nLes éventuelles modifications locales non sauvegardées seront perdues.', { projet: projectName, fichier: fileHandle.name }),
+                    confirmLabel: t('Remplacer'),
                     danger: true
                 });
                 if (!ok) return;
@@ -171,7 +172,7 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
                 order.unshift(projectName);
                 localStorage.setItem('traffic_project_order', JSON.stringify(order));
             } catch (storageErr) {
-                showAlert({ title: 'Stockage insuffisant', message: 'Impossible d\'ajouter ce projet au cache local : ' + storageErr.message });
+                showAlert({ title: t('Stockage insuffisant'), message: t("Impossible d'ajouter ce projet au cache local : {message}", { message: storageErr.message }) });
                 return;
             }
 
@@ -181,7 +182,7 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur Parcourir:', e);
-                showAlert({ title: 'Erreur', message: 'Erreur lors de la lecture du fichier : ' + e.message });
+                showAlert({ title: t('Erreur'), message: t('Erreur lors de la lecture du fichier : {message}', { message: e.message }) });
             }
         }
     };
@@ -226,7 +227,7 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
 
     const handleConfirm = () => {
         if (intersections.length < 2) {
-            showAlert({ title: 'Carrefours insuffisants', message: 'Veuillez ajouter au moins 2 carrefours.' });
+            showAlert({ title: t('Carrefours insuffisants'), message: t('Veuillez ajouter au moins 2 carrefours.') });
             return;
         }
         // Map and sort intersections by distance (descending)
@@ -251,21 +252,21 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
         <div className="dialog-overlay">
             <div className="dialog-container green-wave-dialog">
                 <div className="dialog-header">
-                    <h2>Créer une onde verte</h2>
+                    <h2>{t('Créer une onde verte')}</h2>
                     <button className="dialog-close" onClick={onClose}>×</button>
                 </div>
 
                 <div className="dialog-content">
                     <div className="add-project-section">
-                        <label>Ajouter un carrefour : (en commençant par le carrefour sud, origine 0)</label>
+                        <label>{t('Ajouter un carrefour : (en commençant par le carrefour sud, origine 0)')}</label>
                         <div className="add-project-row">
                             <select
                                 value={selectedProject}
                                 onChange={(e) => handleCachePick(e.target.value)}
-                                title="Ajouter un projet déjà présent dans le cache local"
+                                title={t('Ajouter un projet déjà présent dans le cache local')}
                                 style={{ background: 'transparent', border: '1px solid #4CAF50', color: '#4CAF50' }}
                             >
-                                <option value="">Depuis le cache…</option>
+                                <option value="">{t('Depuis le cache…')}</option>
                                 {availableProjects.map(project => (
                                     <option key={project.name} value={project.name}>{project.name}</option>
                                 ))}
@@ -273,10 +274,10 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
                             <button
                                 className="btn-add"
                                 onClick={handleBrowseFile}
-                                title="Sélectionner un projet TraCflux (.json) sur le disque ou un réseau partagé"
+                                title={t('Sélectionner un projet TraCflux (.json) sur le disque ou un réseau partagé')}
                                 style={{ background: 'transparent', border: '1px solid #4CAF50', color: '#4CAF50' }}
                             >
-                                Parcourir…
+                                {t('Parcourir…')}
                             </button>
                         </div>
                     </div>
@@ -285,13 +286,13 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
                         <div className="intersections-list">
                             <div className="intersections-header">
                                 <span className="col-order">#</span>
-                                <span className="col-name">Carrefour</span>
-                                <span className="col-pf">Plan de feu</span>
-                                <span className="col-distance" title="en mètres">Distance M</span>
-                                <span className="col-group">GF montant</span>
-                                <span className="col-distance-d" title="en mètres">Distance D</span>
-                                <span className="col-group">GF descendant</span>
-                                <span className="col-actions">Actions</span>
+                                <span className="col-name">{t('Carrefour')}</span>
+                                <span className="col-pf">{t('Plan de feu')}</span>
+                                <span className="col-distance" title={t('en mètres')}>{t('Distance M')}</span>
+                                <span className="col-group">{t('GF montant')}</span>
+                                <span className="col-distance-d" title={t('en mètres')}>{t('Distance D')}</span>
+                                <span className="col-group">{t('GF descendant')}</span>
+                                <span className="col-actions">{t('Actions')}</span>
                             </div>
                             {[...intersections].sort((a, b) => b.distance - a.distance).map((intersection, index) => (
                                 <div key={intersection.id} className="intersection-row">
@@ -321,7 +322,7 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
                                             parseInt(e.target.value) || 0
                                         )}
                                         onBlur={() => handleDistanceMBlur(intersection.id)}
-                                        title="en mètres (valeurs négatives autorisées)"
+                                        title={t('en mètres (valeurs négatives autorisées)')}
                                     />
                                     <select
                                         className="col-group"
@@ -347,7 +348,7 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
                                             'distanceD',
                                             parseInt(e.target.value) || 0
                                         )}
-                                        title="en mètres (valeurs négatives autorisées)"
+                                        title={t('en mètres (valeurs négatives autorisées)')}
                                     />
                                     <select
                                         className="col-group"
@@ -368,7 +369,7 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
                                         <button
                                             className="btn-remove"
                                             onClick={() => removeIntersection(intersection.id)}
-                                            title="Supprimer"
+                                            title={t('Supprimer')}
                                         >
                                             ×
                                         </button>
@@ -380,21 +381,21 @@ const CreateGreenWaveDialog = ({ isOpen, onClose, onConfirm, getAllSaves, loadPr
 
                     {intersections.length === 0 && (
                         <p className="empty-message">
-                            Aucun carrefour ajouté. Sélectionnez des projets pour créer l'onde verte.
+                            {t("Aucun carrefour ajouté. Sélectionnez des projets pour créer l'onde verte.")}
                         </p>
                     )}
                 </div>
 
                 <div className="dialog-footer">
                     <button className="btn-cancel" onClick={onClose}>
-                        Annuler
+                        {t('Annuler')}
                     </button>
                     <button
                         className="btn-confirm"
                         onClick={handleConfirm}
                         disabled={intersections.length < 2}
                     >
-                        Créer l'onde verte
+                        {t("Créer l'onde verte")}
                     </button>
                 </div>
             </div>

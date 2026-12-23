@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import RechercheAide from './RechercheAide';
 import { allerAuMenu, menuAccessible } from '../utils/renvoiMenu';
+import { selon, t } from '../i18n';
 
 /**
  * Aide en ligne (menu Aide) — contenu partagé entre App.tsx et GreenWavePage.tsx.
@@ -62,12 +63,12 @@ const AideFigure = ({ nom, legende, zoom, petite = false, reduite = false, demiZ
         <figure className={classes.join(' ')}>
             <button type="button" className="aide-figure-image" disabled={!zoom}
                 onClick={() => { if (zoom) setAgrandie(a => !a); }}
-                title={zoom ? (agrandie ? 'Revenir à l\'image' : 'Cliquez pour agrandir') : undefined}>
+                title={zoom ? (agrandie ? t("Revenir à l'image") : t('Cliquez pour agrandir')) : undefined}>
                 <img src={agrandie ? srcZoom : src} alt={legende} loading="lazy" />
             </button>
             <figcaption>
                 {legende}
-                {zoom && <span className="aide-figure-agrandir"> ({agrandie ? 'cliquez pour revenir' : 'cliquez pour agrandir'})</span>}
+                {zoom && <span className="aide-figure-agrandir"> ({agrandie ? t('cliquez pour revenir') : t('cliquez pour agrandir')})</span>}
             </figcaption>
         </figure>
     );
@@ -178,7 +179,7 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
             />
             {helpToc.length > 0 && (
                 <nav id="help-sommaire" className="help-toc" style={{ background: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', padding: '12px 16px', marginBottom: '20px' }}>
-                    <h3 style={{ color: '#4ecdc4', marginTop: 0, marginBottom: '10px', fontSize: '1em' }}>Sommaire</h3>
+                    <h3 style={{ color: '#4ecdc4', marginTop: 0, marginBottom: '10px', fontSize: '1em' }}>{t('Sommaire')}</h3>
                     {helpToc.map(chapter => (
                         <div key={chapter.id} style={{ marginBottom: '8px' }}>
                             <a
@@ -221,6 +222,26 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
                     ))}
                 </nav>
             )}
+            {selon(<AideFr />, <AideEn />)}
+
+            {/* Bouton flottant "retour au sommaire" */}
+            <button
+                className="help-back-to-top"
+                onClick={() => aller('help-sommaire')}
+                title={tooltipsEnabled ? t('Retour au sommaire') : undefined}
+                aria-label={t("Retour au sommaire de l'aide")}
+            >
+                ↑
+            </button>
+        </div>
+    );
+};
+
+/* Texte de l'aide, une version par langue. Les renvois de menu gardent leur
+   chemin français, clé de recherche dans la barre de menus : seul le texte
+   affiché est traduit. Un renvoi de section nomme le titre affiché. */
+const AideFr = () => (
+        <>
             <h3 style={{ color: '#4ecdc4', borderBottom: '1px solid #4ecdc4', paddingBottom: '8px', marginBottom: '16px' }}>Chapitre 1 — Boite à outils d'optimisation des diagrammes de feu</h3>
 
             <section className="help-section">
@@ -1169,6 +1190,28 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
                 </ul>
             </section>
 
+            <section id="help-agent-ia" className="help-section">
+                <h4>Avec un agent IA</h4>
+                <p>TraCflux est un outil de conception, et le concepteur, c'est vous. Un agent IA, par exemple un <a href="https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design" target="_blank" rel="noopener noreferrer" className="help-lien">agent Molted</a>, peut s'en servir à votre demande, dans un navigateur, pour préparer et contrôler le travail.</p>
+                <p><strong>Ce qu'il apporte</strong></p>
+                <ul>
+                    <li>Il reporte dans un projet les groupes, les trafics et les temps interverts que vous lui fournissez.</li>
+                    <li>Il lance l'assistant de conception, la détection des conflits et l'analyse du diagramme, puis vous résume les résultats.</li>
+                    <li>Il compare la capacité utilisée entre plusieurs plans de feux et scénarios.</li>
+                    <li>Il prépare le dossier imprimé.</li>
+                </ul>
+                <p><strong>Ses limites</strong></p>
+                <ul>
+                    <li>Il peut se tromper : mal lire un comptage ou un plan, inverser deux groupes, combler une donnée absente par une hypothèse.</li>
+                    <li>Il ne connaît pas le site : visibilité, usages réels, contraintes de l'exploitant.</li>
+                    <li>TraCflux contrôle le plan par rapport aux données saisies. Si un temps intervert est faux, l'absence de conflit ne prouve rien.</li>
+                    <li>Ni l'agent ni TraCflux ne certifient la conformité d'un plan à la réglementation.</li>
+                    <li>TraCflux garde vos projets sur votre poste, mais les fichiers que vous confiez à un agent en sortent. Vérifiez que vous pouvez les partager.</li>
+                </ul>
+                <p><strong>Vous gardez la main</strong></p>
+                <p>Le phasage, les verts minimaux, les temps interverts, les priorités et les conditions de micro-régulation restent vos décisions. Demandez à l'agent la source de chaque valeur et la liste de ses hypothèses, puis relisez le projet dans TraCflux. Ce qu'il produit reste une ébauche tant qu'une personne compétente ne l'a pas vérifiée et validée.</p>
+            </section>
+
             <h3 id="help-onde-verte" style={{ color: '#4ecdc4', borderBottom: '1px solid #4ecdc4', paddingBottom: '8px', marginTop: '32px', marginBottom: '16px' }}>Chapitre 7 — Onde verte</h3>
 
             <section className="help-section">
@@ -1386,18 +1429,1200 @@ const HelpContent = ({ initialAnchor = null, tooltipsEnabled = true, onFermer }:
                     <dd>Durée minimale obligatoire du vert d'un groupe, pour garantir la sécurité et le confort des usagers (traversée piétonne complète, dégagement véhicule, etc.). Seuil en dessous duquel une alerte se déclenche.</dd>
                 </dl>
             </section>
+        </>
+);
 
-            {/* Bouton flottant "retour au sommaire" */}
-            <button
-                className="help-back-to-top"
-                onClick={() => aller('help-sommaire')}
-                title={tooltipsEnabled ? 'Retour au sommaire' : undefined}
-                aria-label="Retour au sommaire de l'aide"
-            >
-                ↑
-            </button>
-        </div>
-    );
-};
+const AideEn = () => (
+        <>
+            <h3 style={{ color: '#4ecdc4', borderBottom: '1px solid #4ecdc4', paddingBottom: '8px', marginBottom: '16px' }}>Chapter 1 — Signal timing diagram optimisation toolbox</h3>
+
+            <section className="help-section">
+                <h4>Overview</h4>
+                <p>An application for designing signal timing diagrams for signalised intersections.</p>
+                <p>It lets you design, visualise and validate the signal plans of an intersection controlled by traffic signals. The application covers the whole process: defining the signal groups (or signal heads) and their timing parameters (green, amber, red), entering the clearance time matrix between conflicting groups, configuring micro-regulation actions (actuation, phase skipping, early cut-off, early start), managing traffic and capacity data, and coordinating the signals along a corridor with the green wave tool. It produces a complete printable report including the form, the matrices, the diagrams, the bubble phasing diagram and the micro-regulation conditions for each signal plan.</p>
+                <p>Every change is reflected instantly across the whole interface: adjust a green time in the form and the diagram redraws in real time; drag a bar directly on the diagram and the form values follow; edit the intergreen matrix and conflict detection updates immediately. This constant interaction between the form, the diagram, the matrix and the action table gives you a complete, consistent picture at every moment.</p>
+                <p>Drag-and-drop of bars, cross-highlighting between the action table and the diagram, dependency arrows, automatic calculation of conflicts and traffic data: everything is designed to support you in fine-tuning your signal plans, from the first sketch to final validation.</p>
+                <p><strong>An interface designed for every user, from newcomer to traffic engineer or expert.</strong> The application focuses on the details that make the difference: diagram elements reveal their key information on simple hover, without clicking; empty states guide you step by step through the initial input (group types, intergreen matrix, green times); sensitive operations (saving, duplicating, undoing) trigger discreet notifications; switching between signal plans, dragging directly on the diagram and real-time conflict detection happen seamlessly. All these touches leave the user free to focus on the analysis, rather than forcing a rigid sequence of steps. The application adapts to its user's level of knowledge: approachable for someone discovering traffic control, it reveals its full depth in the hands of an experienced practitioner.</p>
+            </section>
+
+            <section id="help-interface" className="help-section">
+                <h4>Main interface</h4>
+                <p><strong>To discover the application:</strong> on the welcome screen (before opening a project), click <em>“Discover with an example project”</em> — an anonymised example intersection opens in a new window. The Green wave module likewise offers an example green wave. Nothing is saved until you save it.</p>
+                <ul>
+                    <li><strong>Header:</strong> Project name (a 60-character-wide field), number of groups, cycle time, zoom. The project name is independent of the JSON file name, shown in the window title bar, and of the intersection name, which is entered in the Properties. In the properties, the <em>Coordinated intersection</em> box is unticked by default and saved with the project.</li>
+                    <li><strong>Left panel:</strong> Properties, Form, Matrix and Traffic tabs</li>
+                    <li><strong>Central area:</strong> Timing diagram and micro-regulation conditions table</li>
+                    <li><strong>PF tabs — multiple signal plans:</strong> Manage several signal plans (PF1, PF2...). Each PF is a <em>complete, independent programme</em> for the same intersection (morning peak, evening peak, off-peak, night, events…): cycle, green times, offsets, intergreen matrix and micro-regulation are specific to it. The actual switching between programmes (timetable, traffic) is still handled by the controller on site; TraCflux is used to design and analyse them.
+                        <ul>
+                            <li><em>Add:</em> Click the "+" button to create a new blank signal plan.</li>
+                            <li><em>Duplicate:</em> The <VoirMenu chemin="Diagramme → Dupliquer">Diagram → Duplicate</VoirMenu> menu creates a new tab with a copy of the current plan.</li>
+                            <li><em>Rename:</em> Double-click a PF tab to change its name.</li>
+                            <li><em>Reorder:</em> Drag and drop a PF tab to change the order of the signal plans.</li>
+                            <li><em>Delete:</em> The <VoirMenu chemin="Diagramme → Supprimer">Diagram → Delete</VoirMenu> menu deletes the active PF tab (not possible if only one remains).</li>
+                        </ul>
+                    </li>
+                    <li><strong>Validate/Validated/In service indicator:</strong> Click <em>Validate</em> (when there is no conflict) to mark the PF tab in <strong>green</strong> (plan checked); Ctrl+click to mark it in <strong>red</strong> (plan rejected); Alt+click to mark it in <strong>blue</strong> (signal plan in service, the one actually operated). A simple click on the button, when the plan is coloured, clears its state. Each tab's tooltip recalls the meaning of its colour.</li>
+                    <li><strong>Adjustable divider:</strong> The position of the divider between the diagram and the micro-regulation conditions is saved with the project.</li>
+                    <li><strong>Cross-references:</strong> Coloured links in the text take you to their destination. A link to a section goes straight to it; a link to a menu, such as <VoirMenu chemin="Mise en page → Options de contraste">Layout → Contrast options</VoirMenu>, opens that menu in the main window and highlights the entry, without closing the help; the Layout and Diagram menus require an open project. The floating ↑ button returns to the contents.</li>
+                    <li><strong>Help window:</strong> The help opens in its own non-modal window, like the detached windows: you can move it to another screen and keep working in the application while it stays open. Its position is remembered from one opening to the next; requesting it again brings it to the front. On a phone, or if the browser blocks windows, it is shown within the page.</li>
+                    <li><strong>Searching the help:</strong> Type a word in the field at the top of this window. All its occurrences are highlighted, the current one in orange; ▲ and ▼ (or Enter and Shift+Enter) move from one to the next, and the <em>Chapters</em> button drops down the list of sections containing the word, with their number of occurrences. The search ignores case and accents: “diagfeux” finds “DiagFeux”.</li>
+                    <li><strong>Moving from one topic to another:</strong> with no word entered, ▲ and ▼ stay greyed out until you open a topic from the contents (the bulleted entries under a chapter); from then on, they lead to the previous or next topic, including from one chapter to the next, and the counter shows the current topic out of the total. As soon as a word is entered, the two arrows go back to their search role.</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Interface layout and screen optimisation</h4>
+
+                <p>The <strong><VoirMenu chemin="Mise en page">Layout</VoirMenu></strong> menu gathers all the settings for adapting the display. Two typical uses:</p>
+
+                <p><strong>① Optimising for a small screen or on the move</strong> (laptop, on site, on the train). The aim is to give the diagram as much room as possible in a single window:</p>
+                <ul>
+                    <li><strong>Hide the configuration panel</strong> (<em>Display</em> box of the <em>Layout → Configuration</em> menu, or the Settings button in the header): frees the full width for the diagram.</li>
+                    <li><strong>Hide Comments, Remarks and Micro conditions description</strong>: keep only the essentials on screen. For each of the three, the <em>Automatic</em> choice shows the column only for the signal plans that have some — for the Description, those in which at least one condition is described.</li>
+                    <li><strong>Hide signal group names in the form</strong>: gains about 160 px.</li>
+                    <li><strong>Diagram scaling (Zoom)</strong>: in <em>Layout → Diagram</em>, adjust the horizontal scale to see the whole cycle without scrolling (or Ctrl + mouse wheel).</li>
+                    <li><strong>Turn off Tooltips</strong> once you know the tool well: a cleaner interface.</li>
+                    <li>The <strong>adjustable dividers</strong> (vertical and horizontal) give priority to the area that matters to you.</li>
+                </ul>
+
+                <p><strong>On a phone or tablet</strong>, the layout adapts by itself: on a narrow screen, or a short one such as a phone held in landscape, the settings panel moves above the diagram, and the page scrolls sideways to show the whole Diagram window, name column included; zooming out shows it in full. The intended use is consulting on site; input remains more comfortable on a workstation, and detached windows have no purpose there.</p>
+
+                <p><strong>② Making the most of several screens</strong> (fixed workstation). The aim is to spread the work out:</p>
+                <ul>
+                    <li><strong>Detaching</strong> windows (matrix, form, traffic data, micro conditions, micro variables, intersection image, remarks) onto a second screen, keeping the diagram full-size on the main screen.</li>
+                    <li>Use cases: the <em>intergreen matrix</em> always visible while adjusting the diagram; the <em>intersection image</em> shared in a video call or placed on a second screen during a presentation; the <em>remarks</em> (presenter notes) on the secondary screen.</li>
+                    <li><strong>Independent zoom</strong> in each detached window (Ctrl + mouse wheel) without affecting the main window — handy for a large screen or a window shared in a video call.</li>
+                    <li>Each project <strong>remembers its detached window configuration</strong> and restores it when opened.</li>
+                    <li><strong>Linked windows, both ways:</strong> a detached window is not a frozen copy. Hover over an arrow on the intersection plan sent to the second screen: the group's row lights up in the diagram on the main screen, along with its row in the form and in the traffic data. Hover over a diagram row: the arrows on the second screen light up (see “<VoirSection titre="Hover and cross-highlighting" />”). The second screen becomes an extension of the workspace rather than mere storage.</li>
+                </ul>
+
+                <p>Each option is detailed below.</p>
+
+                <p><strong>Installing TraCflux as an app (optional):</strong> for an experience closer to a native application — a shortcut in the Start menu, a window without tabs or address bar, direct launch from the taskbar — click the <strong>“Install this app”</strong> button that appears in the Chrome or Edge address bar when you visit TraCflux. Confirm the installation: TraCflux becomes a real app on your computer, with its own shortcut. Standard use in a browser tab is of course still possible and functionally identical; installing only changes the visual shell.</p>
+                <p><strong>How detaching works:</strong> the detached windows (matrix, form, intersection image, traffic data, detectors, micro conditions, micro variables, remarks) are designed to be <strong>placed on a second screen</strong> while the main window stays on your working screen. This frees all the space on the main screen for the diagram, while keeping the resource you need permanently visible on the secondary screen (intergreen matrix while adjusting the diagram, intersection image during a client presentation, etc.). Without a second screen, detaching is still useful to overlay a window on the main one from time to time.</p>
+                <ul>
+                    <li><strong>Diagram zoom:</strong> The "Zoom" slider in the header adjusts the horizontal scale of the diagram (from 4 to 20 px/s). You can also use <strong>Ctrl + mouse wheel</strong> to zoom the whole page in or out.</li>
+                    <li><strong>Vertical divider:</strong> The divider between the configuration panel (left) and the diagram area (right) can be dragged. Its position is saved automatically.</li>
+                    <li><strong>Horizontal divider:</strong> The divider between the diagram (top) and the micro-regulation conditions table (bottom) can also be dragged. Its position is saved with the project.</li>
+                    <li><strong>Essential mode:</strong> The <strong><VoirMenu chemin="Mise en page → Mode essentiel">Layout → Essential mode</VoirMenu></strong> menu lightens the working window in one go: it hides comments, remarks, spare capacity, GF names on the matrix and the diagram, the diagram's DA column, the Detectors tab and the Micro variables section, and it removes the Description column from the conditions table. The micro-regulation conditions table remains displayed. Project data does not change: untick the option to get the full tool back, with the preferences you had set.</li>
+                    <li><strong>Hide the configuration panel:</strong> The "Settings" button in the header hides or shows the configuration panel on the left, freeing the full screen width for the diagram.</li>
+                    <li><strong>Intersection image:</strong> The Layout menu shows or hides the detached window of the intersection image. The option is greyed out if no image is loaded. The window can be moved to another screen. By default it is a mirror; the <em>✎ Edit</em> button, next to the scissors, enables editing of arrows and detectors there: select by clicking, move with the mouse, move with the keyboard arrow keys, rotate by double-clicking. The settings of the selected element open in a separate detached window, which can be placed on another screen (rotation, zoom, length, group, duplicate and delete for an arrow; type, length, setback and removal from the image for a detector); closing it exits edit mode. The button is orange, filled when the mode is active. A second click returns to the mirror; the mode is switched off each time the window opens and is unavailable when the image is locked.</li>
+                    <li><strong>Intergreen matrix:</strong> The Layout menu (or the "Detach" button in the Matrix tab) opens the matrix in a separate window that can be moved to another screen. The matrix remains editable from the detached window.</li>
+                    <li><strong>Detectors:</strong> The Layout menu (or the "Detach" button in the Detectors tab) opens the detector table in a separate window that can be moved to another screen. It remains editable from the detached window, and its title shows <em>(locked)</em> when input is locked.</li>
+                    <li><strong>Detached windows saved in the project:</strong> When opened, each project restores its own configuration of detached windows (Form, Matrix, Traffic data, Detectors, Image, Micro conditions, Micro variables). Popup sizes adapt to the number of groups in the project.</li>
+                    <li><strong>Layout options saved in the project:</strong> The states of the <em>Layout → Configuration</em> boxes (<em>Display</em>, <em>GFx names</em>, <em>Spare capacity</em>) and of the settings grouped in <em>Layout → Diagram</em> (<em>Comments</em>, <em>Remarks</em>, <em>Micro conditions description</em>) are saved with the project and restored when it is opened.</li>
+                    <li><strong>A barer new project:</strong> A new project opens on the <em>Form</em>, with no detached window, with <em>Properties</em> closed (a box in <em>Layout → New project</em> opens them automatically) and with the simulation and the bubble phasing diagram closed. You then open only what you need.</li>
+                    <li><strong>Persistent submenus:</strong> The <em>Layout</em> and <em>Detached windows</em> submenus stay open after each click on an option, making it easier to set several boxes in a row.</li>
+                    <li><strong>Detached windows in front:</strong> When you click in the main window, the detached windows temporarily move behind it. They come back to the front automatically about a second later, without stealing focus: while an input field or drop-down list is in use, they wait, and the open list stays open. They come back once you have clicked elsewhere. The same applies to a list opened in a detached window, on the main screen as on a second screen.</li>
+                    <li><strong>Detached window off screen:</strong> After changing workstation or disconnecting a secondary screen, untick then tick the window concerned again in the <strong><VoirMenu chemin="Mise en page → Détachement">Layout → Detached windows</VoirMenu></strong> menu: it will reappear centred on the main screen.</li>
+                    <li><strong>Popups blocked by the browser:</strong> Browsers allow only one detached window at a time when opening a project with several detached windows. To allow them all at once, add the site to the list of allowed popups:
+                        <ul>
+                            <li><strong>Chrome / Edge / Brave:</strong> click the <em>popup blocked</em> icon that appears in the address bar, then choose “Always allow popups from this site”. Alternatively: <code>chrome://settings/content/popups</code> → add the site URL under <em>“Allowed to send pop-ups”</em>.</li>
+                            <li><strong>Firefox:</strong> Settings → Privacy &amp; Security → Permissions → Block pop-up windows → <em>Exceptions</em> → add the site.</li>
+                        </ul>
+                        Once allowed, no more blocking messages will appear and all detached windows will open together when a project is opened.
+                    </li>
+                    <li><strong>Dynamic width of the configuration panel:</strong> When signal group names are hidden, this panel frees an extra 160 px for the diagram.</li>
+                    <li><strong>Diagram remarks:</strong> The <strong><VoirMenu chemin="Mise en page → Détachement">Layout → Detached windows</VoirMenu></strong> menu opens the Remarks field of the active signal plan in a separate window that can be moved to a second screen. Handy when projecting: the diagram stays visible on the main screen while you keep your notes on a secondary screen to comment on the presentation. The option is greyed out as long as <em>Remarks</em> are not displayed in the Layout → Diagram menu (a hidden field cannot be detached).</li>
+                    <li><strong>Independent zoom in each detached window:</strong> Each popup (Form, Matrix, Traffic, Detectors, Micro conditions, Micro variables, Image, Remarks) accepts the browser's native zoom without affecting the main window. Use <strong>Ctrl + mouse wheel</strong> to zoom in/out, or <strong>Ctrl++</strong> / <strong>Ctrl+-</strong>, and <strong>Ctrl+0</strong> to return to 100%. Handy for optimising readability on a large screen or in a window shared in a video call, without changing the layout of the main application. Depending on the browser, the zoom level may be remembered from one session to the next.</li>
+                    <li><strong>Confirmation on closing:</strong> If the project has been modified without being saved, the browser asks for confirmation before closing the tab or window.</li>
+                    <li><strong>Input lock by section:</strong> The <strong><VoirMenu chemin="Mise en page → Verrouillage saisie...">Layout → Input lock...</VoirMenu></strong> menu opens with <em>Lock all</em>, which toggles all sections at once — and becomes <em>Unlock all</em> when everything is locked — followed by one box per section: <em>Properties</em>, <em>Form</em>, <em>Detectors</em>, <em>Matrix</em>, <em>Traffic</em>, <em>Diagram</em>, <em>Micro-regulation conditions</em>, <em>Micro variables</em>, <em>Intersection image</em>, <em>Scenarios</em> and <em>Bubble phasing diagrams</em>. The title of a ticked section shows <em>(locked)</em>, including in its detached window. In Traffic, this label replaces the <em>All groups</em> box, which recovers its state when unlocked. A ticked section keeps its values readable but not editable: its fields become read-only, its lists and boxes are disabled, including in detached windows. Very useful on a smartphone or tablet, where touching a field to scroll opens the keyboard or a choice list. The setting is saved with the project and restored when it is opened; a new project starts unlocked. For the image, the lock also blocks moving arrows and the options, in the main window as in the detached window; hover and detaching remain available. Untick to enter data again.</li>
+                    <li><strong>Turning off tooltips by section:</strong> The <strong><VoirMenu chemin="Mise en page → Infobulles">Layout → Tooltips</VoirMenu></strong> menu opens a submenu of eleven boxes, to tick individually:
+                        <ul>
+                            <li><em>Menu</em>: the commands of the menu bar;</li>
+                            <li><em>Main page</em>: project header, signal plan tabs, conflict list, capacity comparator, online help and dialog windows;</li>
+                            <li><em>Configuration</em>: intersection properties and the Form tab warning;</li>
+                            <li><em>Form</em>: signal group table, including signal designations on hover; ticked by default, this box is independent of Configuration;</li>
+                            <li><em>Diagram</em>: header and playback controls, group column, green and Eff. green bars, comments, remarks and the divider below the diagram;</li>
+                            <li><em>Matrix</em>: intergreen matrix and matrix copy;</li>
+                            <li><em>Traffic</em>: Traffic table and spare capacity;</li>
+                            <li><em>Micro-regulation conditions</em>: conditions table and Bus Priority Variables window;</li>
+                            <li><em>Micro actions</em>: bubble of an action hovered in the diagram and Simulation panel;</li>
+                            <li><em>Design assistant</em>: assistant window;</li>
+                            <li><em>Intersection image</em>: image, arrows and settings, detached window included.</li>
+                        </ul>
+                        Unticking a box hides all the tooltips of its section, detached windows included; displayed titles and text remain visible — useful to declutter the interface once you are familiar with the tool. Preference saved at application level (applies to all projects).</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Contrast options</h4>
+                <p>The <VoirMenu chemin="Mise en page → Options de contraste">Layout → Contrast options</VoirMenu> menu lets you choose from 7 colour themes for the interface:</p>
+                <ul>
+                    <li><strong>White on black:</strong> Default theme, light text on a dark background. Suited to long working sessions in dim surroundings.</li>
+                    <li><strong>Black on white:</strong> Light theme, black text on a white background. Close to the printed output.</li>
+                    <li><strong>High contrast:</strong> Navy background, yellow titles, cyan names. Designed for maximum readability, particularly in bright conditions.</li>
+                    <li><strong>Amber:</strong> Charcoal background, amber/gold titles and accents. A warm theme that reduces eye strain.</li>
+                    <li><strong>Colour-blind:</strong> Palette suited to common colour vision deficiencies (deuteranopia, protanopia). Favours blue/orange/cyan rather than green/red — particularly useful in an application dealing extensively with traffic signals.</li>
+                    <li><strong>Sepia:</strong> Warm beige and brown tones, inspired by e-readers. Reduces fatigue during long configuration sessions.</li>
+                    <li><strong>Midnight blue:</strong> Solarized Dark palette, a softer alternative to the default dark theme. Deep blue-green with pastel accents.</li>
+                </ul>
+                <p>The chosen theme is saved automatically in the browser and applied to the detached windows (matrix, form, traffic data, micro conditions, micro variables, intersection image). The submenu stays open after a selection to make comparing themes easier.</p>
+            </section>
+
+            <h3 style={{ color: '#4ecdc4', borderBottom: '1px solid #4ecdc4', paddingBottom: '8px', marginTop: '32px', marginBottom: '16px' }}>Chapter 2 — Input data</h3>
+
+            <section className="help-section">
+                <h4>Properties</h4>
+                <p>The <em>Properties</em> tab in the left panel gathers the identity of the intersection and of the project file; this information appears in the printed report.</p>
+                <ul>
+                    <li><strong>Intersection name:</strong> title of the intersection itself, entered here and nowhere else. It is independent of the project name (header) and of the JSON file name (window title bar): changing it renames neither. 60-character field.</li>
+                    <li><strong>Municipality:</strong> chosen from the list or typed freely. <strong>Municipality ID</strong> and <strong>Intersection ID</strong> are numbers from 0 to 255.</li>
+                    <li><strong>Controller</strong> and <strong>Programme:</strong> controller type and programme name, free text.</li>
+                    <li><strong>Outside built-up area:</strong> sets the amber of vehicle and bus groups to 5 s instead of 3 s. <strong>Coordinated intersection:</strong> unticked by default, saved with the project.</li>
+                    <li><strong>File number</strong> and <strong>Design stage:</strong> ESQ (sketch), AVP (preliminary design), PRO (detailed design), DCE (tender documents), ACT (contract award assistance), EXE (construction), DOE (as-built documents).</li>
+                    <li><strong>Client</strong> (MOA) and <strong>Designer</strong> (MOE), with their logos, then <strong>Contractor</strong> and <strong>Author</strong>.</li>
+                    <li><strong>Dates</strong> of creation and last modification, and free <strong>Comments</strong> on the project.</li>
+                </ul>
+                <p>The panel can be detached into a separate window with the <em>Detach</em> button. It is locked like the rest of the project through <VoirMenu chemin="Mise en page → Verrouillage saisie...">Layout → Input lock...</VoirMenu>.</p>
+            </section>
+
+            <section id="help-config-groupes" className="help-section">
+                <h4>Form</h4>
+                <p>Form fields (configuration panel), in column order:</p>
+                <AideFigure nom="formulaire.webp" legende="The first five groups of the example form: GF, name, type, signal, movement, min. green and amber." />
+                <ul>
+                    <li><strong>GF:</strong> Signal group number (1, 2, 3…), assigned automatically. Used as the reference in the matrix and in micro-regulation actions.</li>
+                    <li><strong>Name:</strong> Free descriptive label (e.g. <em>“rue Tabaga”</em>). Shown in the diagram.</li>
+                    <li><strong>Type:</strong> User category of the signal group.
+                        <ul>
+                            <li><em>V:</em> Vehicles</li>
+                            <li><em>B:</em> Bus / public transport</li>
+                            <li><em>P:</em> Pedestrian</li>
+                            <li><em>CY:</em> Cyclist</li>
+                            <li><em>FL:</em> Advance arrow</li>
+                            <li><em>PP:</em> Pedestrian priority</li>
+                        </ul>
+                    </li>
+                    <li><strong>Signal:</strong> Traffic signal of the group, chosen from the ISR list (book 1, part 6, art. 109-3), sorted by family: circular three-aspect R11v / R11j, pedestrian R12 / R12m / R12pps, modal R13, directional R14, advance R15 / R16, public transport R17 / R18, cycle R19, access control R22 / R23, stop R24 / R25, and the illuminated A13b sign before a pedestrian crossing (art. 110-2). The list is limited to the signals of the chosen type: V → R11, R14, R16, R22; B → R13b, R13bj, R15b, R17, R18; CY → R12m, R13c, R19; P → R12, R12m, R12pps; FL and PP → A13b; with no type, the whole list. Each choice shows its code and the same pictogram as in the intersection image, on computer as on phone. The full designation appears only in the tooltip: on hover on a computer or by a long press on a phone, without choosing the signal. Tap elsewhere or scroll to close this bubble. These tooltips are on by default and are set through <em><VoirMenu chemin="Mise en page → Infobulles → Formulaire">Layout → Tooltips → Form</VoirMenu></em>. When the type is chosen, the signal and the movement are suggested if empty: V → R11v and TD, P → R12 and Piéton, CY → R13c and Cycle, B → R13b and TD, FL and PP → A13b; a manual choice is kept if it appears in the list of the new type. Optional; shown in the Form of the printed report, with its pictogram.</li>
+                    <li><strong>Movement:</strong> Traffic movement associated with the group.
+                        <ul>
+                            <li><em>TD:</em> Straight ahead</li>
+                            <li><em>TàD:</em> Right turn</li>
+                            <li><em>TàG:</em> Left turn</li>
+                            <li><em>TD_TàD:</em> Straight ahead + right turn</li>
+                            <li><em>TD_TàG:</em> Straight ahead + left turn</li>
+                            <li><em>TD_G_D:</em> Straight ahead + left and right turns</li>
+                            <li><em>Piéton:</em> Pedestrian movement (both directions)</li>
+                            <li><em>Cycle:</em> Cyclist movement (both directions)</li>
+                        </ul>
+                    </li>
+                    <li><strong>Min:</strong> Guaranteed minimum green time (in seconds), used by micro-regulation. The ISR (part 6, art. 110 C1) requires at least 6 s.</li>
+                    <li><strong>Amber:</strong> Duration of the amber signal: 3 s in built-up areas, 5 s outside built-up areas or for a flashing amber signal (ISR, part 6, art. 110 C1). <em>For the Pedestrian and Cyclist types, this field is the clearance time (shown in the diagram after the green): R12 pedestrian signals have no amber, and clearance is calculated at 1 m/s for a pedestrian.</em> Each cell's tooltip recalls the rule according to the group type.</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Detectors (loop, radar, push button)</h4>
+                <p><strong>Enabling the module:</strong> <VoirMenu chemin="Mise en page → Configuration → Détecteur">Layout → Configuration → Detector</VoirMenu>. Unticked by default, it adds the <em>Detectors</em> tab and the Detector column of the image settings. When it is unticked, detectors already placed remain visible on the image, without their names, but the tab and the column disappear.</p>
+                <p><strong>Creating and placing a detector:</strong> in the Detectors tab, <em>Add a detector</em> creates a row. Choose its name, type and signal group, enter its length, then tick <em>Add</em> in the Detector column of the image table and click on the plan. Placing a detector is mutually exclusive with <em>Add an arrow</em>. <em>Remove from image</em> keeps the row in the table.</p>
+                <p><strong>Sorting the table:</strong> click the <em>Name</em>, <em>Type</em> or <em>GF</em> header to sort in ascending order (▲), click again for descending order (▼), a third time to return to input order. Sorting changes only the display: the saved order of the detectors is kept. A detector with no signal group stays at the end of the list.</p>
+                <ul>
+                    <li><strong>Types:</strong> stop-line loop, advance loop, counting loop, radar and push button. The radar and the push button have no length; length is entered for loops.</li>
+                    <li><strong>Length and setback:</strong> the default length is 2 m for a stop-line loop and a counting loop, 10 m for an advance loop. The <em>setback</em> is the distance between the loop and the stop line: it is not requested for the stop-line loop, which sits on the stop line. Left empty for an advance or counting loop, it is measured on the image from the group's arrow.</li>
+                    <li><strong>Image scale:</strong> the “Scale 1 m = … px” field of the Detector column sets the size of the symbols and the measurement of setbacks. It relies on an estimate of the plan's scale.</li>
+                    <li><strong>Editing a detector:</strong> click its symbol. The window lets you switch from one detector to another through the list of names, change its type, rotate it, set its length or setback, and remove it from the image. The names of short loops are placed above so as not to hide the animation. Clicking an arrow brings back the arrow editor on the right, even if a detector was selected.</li>
+                    <li><strong>Display:</strong> the <em>Detector</em> box shows the layer, <em>Show name</em> its names, <em>Add</em> arms placement. The options are saved with the project.</li>
+                </ul>
+                <p><strong>Animation in simulation:</strong> this is a <strong>theoretical</strong> animation, purely visual in purpose. It gives an idea of loop occupancy over the cycle, but does not claim to reproduce the actual behaviour of detectors faithfully: the subject has not been studied in depth and its results must not be used to size a setting or to interpret field measurements.</p>
+                <p>It is based on a few simple principles, using the traffic of the active dataset, the cycle time, the signal group's green, the lane coefficient, the loop length, its setback and the movement speed:</p>
+                <ul>
+                    <li><strong>Flow:</strong> a vehicle crosses the loop every 2 seconds divided by the lane coefficient, whatever the capacity used. The first vehicle clears the loop at 2 seconds of green divided by the coefficient; subsequent passages are offset by the same amount. Each occupancy lasts (loop length + 5 m) / movement speed; a left turn is therefore occupied longer than a straight-ahead movement.</li>
+                    <li><strong>Queue at green:</strong> the number of vehicles per cycle is the traffic multiplied by the cycle, divided by 3,600. The queue discharges at the rate of the flow; when demand is served before the end of the green, the loop stays off until the next green. If the capacity used does not exceed 90%, a 6-second gap with no vehicle shows this, then the vehicles of the next cycle are spread over the rest of the cycle.</li>
+                    <li><strong>Stop-line loop:</strong> the first vehicle arriving after this gap stops on the loop and keeps it on until the next green. Its queue is that of the group to which it is attached.</li>
+                    <li><strong>Advance loop:</strong> a vehicle occupies 6 m of queue. At a 20 m setback, four vehicles cross the loop without stopping on it; the fifth covers it and freezes the occupancy, which stays on until the queue clears at the next green.</li>
+                    <li><strong>Counting loop:</strong> it adds up the vehicles of the groups whose arrow ends on the same arm, including turning movements from the cross streets, and follows the same queue model at its own setback.</li>
+                    <li><strong>Saturation:</strong> when the queue does not clear before the end of the green, the loop stays on during the red.</li>
+                    <li><strong>Clock:</strong> the loop animation advances in tenths of a second, independently of the diagram, which steps through whole seconds. It pauses, resumes and resynchronises with the cursor along with playback.</li>
+                </ul>
+                <p>Loops are animated only in Simulation mode. Outside simulation, they are drawn in their idle state.</p>
+            </section>
+
+            <section id="help-matrice" className="help-section">
+                <h4>Intergreen matrix</h4>
+                <p>Defines the clearance (intergreen) times between conflicting groups.
+                Accepted values: 3 to 20 seconds.</p>
+                <AideFigure nom="matrice.webp" legende="The matrix of plan PF_90 compared with that of PF1: shorter values in green, more restrictive ones in red." />
+                <p>In the different signal plans, the matrix values are shown with a colour code:</p>
+                <ul>
+                    <li><strong style={{ color: '#fff' }}>White:</strong> Base value, as defined in the reference signal plan: the <em>first tab</em> of the plan bar, whatever its name. Moving a plan to first position makes it the reference.</li>
+                    <li><strong style={{ color: '#4caf50' }}>Green:</strong> Value revised downwards compared with the reference plan to account for clearance times.</li>
+                    <li><strong style={{ color: '#f44336' }}>Red:</strong> Value adjusted upwards compared with the reference plan.</li>
+                    <li><strong style={{ color: '#fff', background: 'rgba(255,0,0,0.3)', padding: '0 4px', borderRadius: '2px' }}>Red background:</strong> Conflict detected — the required clearance time is not met in the diagram.</li>
+                    <li><strong style={{ color: '#fff', background: 'rgba(255,165,0,0.3)', padding: '0 4px', borderRadius: '2px' }}>Orange background:</strong> Missing value — a symmetrical cell (GFx→GFy / GFy→GFx) is not filled in, which compromises the symmetry of the matrix.</li>
+                </ul>
+                <p>When the pointer rests on a cell for <strong>half a second</strong>, a tooltip appears if it has something to say:</p>
+                <ul>
+                    <li>the value differs from the reference plan → the difference is given, with the name of that plan: <em>“Increased / Reduced by X s vs base PF (PF1_120): a → b”</em>;</li>
+                    <li>the cell has a <strong style={{ background:'rgba(255,0,0,0.3)', padding:'0 4px', borderRadius:'2px' }}>red background</strong> → the problem is described: overlapping greens, or a required intergreen greater than the actual time available between the end of green of one group and the start of green of the other.</li>
+                </ul>
+                <p>This half-second delay prevents a string of tooltips from appearing when sweeping quickly across the grid.</p>
+            </section>
+
+            <section id="help-trafic" className="help-section">
+                <h4>Traffic data</h4>
+                <p>The Traffic tab is used to enter traffic data per signal group:</p>
+                <AideFigure nom="trafic.webp" legende="Traffic data: coefficient, volume, eff. green, capacity used (green, orange, red), delay and maximum queue." />
+                <ul>
+                    <li><strong>Coef:</strong> Lane coefficient matching the traffic movements of the signal group (shared by all datasets)</li>
+                    <li><strong>Traffic:</strong> Traffic volume (veh/h), specific to each dataset. Press the <em>c</em> key to mark the traffic as coordinated: vehicles arrive in a platoon during the green, thanks to coordination with the upstream intersection (a green wave, for example), and do not wait at the signal. A small "c" appears next to the value; the group's Delay and Queue are set to 0, while Eff. green and used capacity are still calculated from the entered volume. Press <em>c</em> again to remove the coordination. A tooltip reminds you of this after hovering over the field for 2.5 s.</li>
+                    <li><strong>Eff. green:</strong> Green time needed to clear the traffic. Formula = Traffic / (1800 × Coef / Cycle)</li>
+                    <li><strong>Used cap.:</strong> Capacity used to clear the traffic assigned to the signal group. Formula = (Eff. green / Total green) × 100%</li>
+                    <li><strong>Delay:</strong> Average theoretical waiting time at the stop line, below saturation. Formula = (Cycle - Total green)² / (2 × Cycle × (1 - Traffic / (1800 × Coef))). <em>If a "Bandwidth start" action targets this group (Action GF), then Delay = max(0, Start of green - End of the action).</em></li>
+                    <li><strong>Queue:</strong> Maximum theoretical queue, below saturation. Formula = (integer part of (Traffic × (Cycle - Total green) / 3600 / Coef) + 1) × 6 metres. <em>If a "Bandwidth start" action targets this group (Action GF), then Queue = max(0, Start of green - End of the action).</em></li>
+                    <li><strong>Total green:</strong> The Used cap., Delay and Queue calculations take into account the main green time + the duration of the group's second windows. Exception: for a group with phase switching (« a »), only the main green counts. Its second window opens instead of the other branch of the switch and is not added to every cycle.</li>
+                </ul>
+                <p><strong>Interactive highlighting:</strong> Hovering over the Coef, Traffic, Eff. green, Used cap., Delay or Queue fields highlights the corresponding bar in the diagram.</p>
+                <p><strong>Datasets:</strong> The "Dataset" list box switches between several traffic datasets (HPM, HPS, etc.). Each dataset keeps its own traffic values.</p>
+                <p><strong>Custom datasets:</strong> Hover over the "Dataset" selector and press the <em>+</em> key to create a new custom dataset (17 characters max). The name is prefilled from the active dataset. Custom datasets are saved in the project and in local storage.</p>
+                <p><strong>Deleting a dataset:</strong> Hover over the "Dataset" selector and press the <em>−</em> key to delete the displayed dataset, after confirmation. Its volumes are erased; the dialog names the signal plans that used it and the dataset they switch to (the first other dataset with data). « Projection », always offered, cannot be deleted, nor can the last dataset in the list.</p>
+                <p><strong>Signal plan / dataset association:</strong> Each PF tab remembers the selected traffic dataset. When you switch PF tabs, the associated dataset is restored automatically. This association is saved in the project.</p>
+                <p><strong>Paste button:</strong> If the selected dataset is empty, a "Paste..." button appears to copy the data from another dataset.</p>
+                <p><strong>Used cap. colour code:</strong></p>
+                <ul>
+                    <li><span style={{color: '#4caf50'}}>Green</span>: &lt; 76% (free-flowing)</li>
+                    <li><span style={{color: '#ff9800'}}>Orange</span>: 76-85% (heavy)</li>
+                    <li><span style={{color: '#f44336'}}>Red</span>: 86-100% (saturated)</li>
+                    <li><span style={{color: '#000', background: '#ff6b6b', padding: '0 4px'}}>Black/Red</span>: &gt; 100% (oversaturated)</li>
+                </ul>
+            </section>
+
+            <h3 style={{ color: '#4ecdc4', borderBottom: '1px solid #4ecdc4', paddingBottom: '8px', marginTop: '32px', marginBottom: '16px' }}>Chapter 3 — Signal plans</h3>
+
+            <section id="help-diagramme" className="help-section">
+                <h4>Input fields</h4>
+                <AideFigure nom="diagramme.webp" zoom="zoom-champs.webp" demiZoom legende="The time-space diagram of plan PF1_120; click to enlarge the input fields: GF, name, DA, start, end and duration." />
+                <ul>
+                    <li><strong>DA:</strong> The route code of a bus line for approach time, commonly written T0, T1, T2... It identifies the line: the design assistant uses it to recognise the groups to hold at a rest point (« Bus rest points » step) and to index the variables of the waiting condition (T1 gives DA1, TMAB1), and the loop animation uses it to track the bus. A bus group without a route code is therefore not offered any rest point.</li>
+                    <li><strong>Start (Start of green):</strong> Position of the start of green in the cycle (in seconds from the start of the cycle)</li>
+                    <li><strong>End (End of green):</strong> Position of the end of green in the cycle (in seconds from the start of the cycle)</li>
+                    <li><strong>Duration:</strong> Duration of the green signal, calculated automatically as the difference between End and Start</li>
+                    <li><strong>Phase switching / skipping indicator:</strong> <em>Phase switching</em> dynamically chooses the next phase among several possible ones, depending on the actual arrival of road users; <em>skipping</em> removes a slice of the cycle. When a <em>Skipping</em> action is defined in the micro-regulation conditions, a small "e" automatically appears at the top right of the name of the groups concerned (source GF and target Action GF). Conflicts where this group is in first position (GFx in "GFx ↔ GFy") are then greyed out and not counted, which may allow the signal plan to be validated. You can also set this indicator manually: click a group name, then use <em>Alt+A</em> (phase switching) or <em>Alt+E</em> (skipping) to mark the group. A manually set indicator is not overwritten by the automatic one.</li>
+                    <li><strong>Simulation mode:</strong> When the Simulation tab is active, the diagram becomes read-only: the DA, Start and End values and the cycle time can no longer be edited. The diagram shows in real time the effect of the micro-regulation actions ticked in the simulation panel. Contracted zones (Vertical actuation, Phase skipping) visually shorten the cycle, early cut-offs adjust the ends of green, skipped greens remain visible but are crossed with dark hatching, and the micro-regulation actions (Pedestrian priority, Driver assistance signal, Advance arrow) follow the shifts. This mode lets you check the behaviour of the intersection under different combinations of actions before commissioning.</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Comments</h4>
+                <p>The <strong>Comment</strong> field is attached to each <em>signal group</em>. It lets you annotate an individual row of the diagram with free information (for example a technical note, a configuration reminder, a point to confirm with the client). Each signal group has its own comment, which stays displayed on its row in the diagram. Comments are saved with the project and are common to all signal plans (the same annotation remains valid for every PF of a given signal group).</p>
+                <ul>
+                    <li><strong>Colouring text:</strong> Select some text, then press <span style={{color: '#4CAF50'}}>+</span> (green) or <span style={{color: '#F44336'}}>−</span> (red).</li>
+                    <li><strong>Colouring the whole line:</strong> With no selection, <span style={{color: '#4CAF50'}}>+</span> or <span style={{color: '#F44336'}}>−</span> colours the whole content.</li>
+                    <li><strong>Back to white:</strong> If a whole line is already coloured, press <span style={{color: '#4CAF50'}}>+</span> or <span style={{color: '#F44336'}}>−</span> again to remove the colour.</li>
+                    <li><strong>Display:</strong> Comments are shown in the dedicated column of the diagram. The <em><VoirMenu chemin="Mise en page → Diagramme → Commentaires">Layout → Diagram → Comments</VoirMenu></em> option hides them globally.</li>
+                    <li><strong>Printing:</strong> In the printed report, the <em>Comments</em> box of each signal plan adds them as plain text, one « GF x: » line per commented group. See <em><VoirSection titre="Printing the report" /></em>.</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Remarks</h4>
+                <p>The <strong>Remarks</strong> field is attached to each <em>signal plan</em> (PF1, PF2, PF3...). It records overall information specific to a signal plan: justification of a cycle time choice, activation times, control scenario, committee approval, etc. Unlike comments (per group), each signal plan has its own remarks, independent of the other plans. Switching PF tab changes the displayed content.</p>
+                <ul>
+                    <li><strong>Colouring text:</strong> Select some text, then press <span style={{color: '#4CAF50'}}>+</span> (green) or <span style={{color: '#F44336'}}>−</span> (red).</li>
+                    <li><strong>Text size:</strong> Select some text, then press <strong>▲</strong> (larger) or <strong>▼</strong> (smaller). Useful to structure the information (larger heading, smaller details).</li>
+                    <li><strong>Formatting kept:</strong> If you paste from a word processor (Word, LibreOffice...), the formatting (font size, colours) is preserved.</li>
+                    <li><strong>Length:</strong> up to 1,000 characters per signal plan, whatever the number of groups. Line breaks, punctuation and formatting are kept; beyond the height of the diagram, the area scrolls. Once the limit is reached, typing stops; text pasted that is too long is cut to the remaining space.</li>
+                    <li><strong>Display:</strong> Remarks are shown in a dedicated area to the right of the diagram. The <em><VoirMenu chemin="Mise en page → Diagramme → Remarques">Layout → Diagram → Remarks</VoirMenu></em> option hides them globally.</li>
+                    <li><strong>Printing:</strong> In the printed report, the <em>Remarks</em> box of each signal plan adds them as plain text, with their line breaks. See <em><VoirSection titre="Printing the report" /></em>.</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Working with the diagram</h4>
+                <ul>
+                    <li><strong>Drag and drop:</strong> Move the diagram bars with the mouse (left/right edges to resize)</li>
+                    <li><strong>Draggable actions:</strong> Action overlays can also be resized by drag and drop</li>
+                    <li><strong>Zoom:</strong> Use the slider in the header</li>
+                    <li><strong>Dependencies:</strong> Show the clearance arrows with the "Dependency" button</li>
+                    <li><strong>Highlighting:</strong> Hover over an action in the table or the diagram to highlight it (see <em><VoirSection titre="Hover and cross-highlighting" /></em> below)</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Diagram menu</h4>
+                <ul>
+                    <li><strong>New signal plan:</strong> Creates a blank « New PF » tab, with the same groups and the same matrix: greens (Start, End), DA, micro conditions and variables empty. A dialog then offers the plan's traffic dataset (if there is any data): <em>Associate this dataset</em> associates it without closing the dialog (the button greys out), so you can go on to <em>Suggest the cycle…</em> or <em>Close</em>; <em>Associate and suggest the cycle…</em> does both at once; with no traffic, it invites you to enter it in the Traffic tab.</li>
+                    <li><strong>Duplicate:</strong> Creates a new PF tab with a copy of the current diagram</li>
+                    <li><strong>Edit diagram:</strong> submenu grouping the operations that rework the diagram: <em><VoirMenu chemin="Diagramme → Modification du diagramme → Déplacer un groupe de feu">Move a signal group</VoirMenu></em>, <em><VoirMenu chemin="Diagramme → Modification du diagramme → Glisser">Shift</VoirMenu></em>, <em><VoirMenu chemin="Diagramme → Modification du diagramme → Insérer">Insert</VoirMenu></em>, <em><VoirMenu chemin="Diagramme → Modification du diagramme → Réduire">Reduce</VoirMenu></em> and <em><VoirMenu chemin="Diagramme → Modification du diagramme → Intégrer un bi-Carrefour">Add a twin intersection</VoirMenu></em> (or <em><VoirMenu chemin="Diagramme → Modification du diagramme → Rétablir en uni-carrefour">Revert to single intersection</VoirMenu></em>), described below.</li>
+                    <li><strong>Shift:</strong> Shifts all groups by a given number of seconds</li>
+                    <li><strong>Insert:</strong> Inserts time into the cycle at a given position</li>
+                    <li><strong>Reduce:</strong> Removes a time range from the cycle at a given position</li>
+                    <li><strong>Move a group:</strong> Moves a group to a new position. <em>This action automatically synchronises the data (diagram, matrix, actions, traffic data) in all signal plans.</em> The dialog stays open after each move so you can chain several operations; only the close cross or the Cancel button closes it.</li>
+                    <li><strong>Add a twin intersection:</strong> Visually splits the intersection into two zones by designating a separating signal group. A horizontal and vertical white line appears in the intergreen matrix (Form tab and Matrix tab), as well as a white separating line in the signal plan diagram. The menu then switches to « Revert to single intersection » to remove the separation. This option is saved with the project.</li>
+                    <li><strong>Design assistant:</strong> Suggests a cycle time from the traffic and the critical groups of each phase, then the placement of the associated groups, the vertical actuations, the early cut-offs and the bus rest points (see the <VoirSection titre="Design assistant">section of the same name</VoirSection>)</li>
+                    <li><strong>Scenarios:</strong> submenu listing the simulation scenarios saved in the project's signal plans; greyed out until a plan has saved one. Choosing a scenario activates the signal plan that holds it, opens it and shows the simulation (see « <VoirSection titre="Simulation" /> »)</li>
+                    <li><strong>Options:</strong> Shows the visual legend of the actions</li>
+                </ul>
+            </section>
+
+            <h3 style={{ color: '#4ecdc4', borderBottom: '1px solid #4ecdc4', paddingBottom: '8px', marginTop: '32px', marginBottom: '16px' }}>Chapter 4 — Micro-regulation</h3>
+
+            <section id="help-actions" className="help-section">
+                <h4>Micro-regulation conditions table</h4>
+                <AideFigure nom="conditions.webp" zoom="zoom-conditions.webp" legende="The conditions of plan ACTUEL: actions, ranges, Action GF and indexed micro variables." />
+                <ul>
+                    <li><strong>GF:</strong> Signal group concerned by the action</li>
+                    <li><strong>Action:</strong> Action type (drop-down list)</li>
+                    <li><strong>Description:</strong> Free description (30 characters max)</li>
+                    <li><strong>Start/End:</strong> Start and end times of the action in the cycle</li>
+                    <li><strong>Abbr:</strong> Abbreviation shown on the diagram</li>
+                    <li><strong>Action_Micro:</strong> Micro-regulation action applied to the diagram (40 characters)</li>
+                    <li><strong>Range 1/2:</strong> Groups bounding the vertical zone (Actuation)</li>
+                    <li><strong>Action GF 1-4:</strong> Groups linked to the action (Early cut-off, Skipping)</li>
+                </ul>
+                <p>The <strong>Description</strong>, <strong>Abbr</strong> and <strong>Action_Micro</strong> columns are <strong>resizable</strong>: drag the handle to the right of their header to adjust the width (the other columns do not move); double-click the handle to return to the default width. The chosen widths are saved with the project.</p>
+            </section>
+
+            <section className="help-section">
+                <h4>Micro-regulation actions</h4>
+                <p>Defines special actions on the diagram. Hover over a row to highlight the corresponding action in the diagram (and vice versa).</p>
+                <ul>
+                    <li><strong>Vertical actuation:</strong> Green time adaptation zone (blue rectangle). Use Range1/Range2 to define the groups concerned.</li>
+                    <li><strong>Flow control:</strong> Commonly used at roundabouts to control certain upstream approaches in favour of the entry to be given priority. Shows a flashing amber/grey bar from START to (START + lead-in, bounded by the Mini field), then amber for the amber duration, then red until END. Outside this range, the signal flashes amber/grey until the next START: a signal is never dark. A rest point falling within the range holds the current state for the whole wait: the zone is lengthened accordingly and the following ones are pushed back. On the intersection image, the group's animated arrow follows these phases and remains visible even without Start/End in the form; in simulation, it takes the colour of the diagram.</li>
+                    <li><strong>Second window:</strong> Second green phase (dark green + amber). Creates an additional bar on the group's row.</li>
+                    <li><strong>Phase skipping:</strong> Phase that can be skipped (transparent grey rectangle over the full height).</li>
+                    <li><strong>Skipping:</strong> Skipping linked to a specific group. Set GF (source) and Action GF 1 (target) to show the dependency arrows. If the Start and End values are filled in, the hatched rectangle is placed on that range instead of the group's default green phase, which lets you target a second window.</li>
+                    <li><strong>Early start:</strong> Brings forward the change to green (green hatched bar).</li>
+                    <li><strong>Early cut-off:</strong> Brings forward the change to red (orange brace under the bar). The red Action GF arrows start from the end of this brace, including in simulation and in exports. Adding one or more signal groups in Action GF in effect creates shifts.</li>
+                    <li><strong>Driver assistance signal:</strong> Driver information signal (flashing amber + steady blue).</li>
+                    <li><strong>Bandwidth start/end:</strong> Dashed line showing the synchronisation at opening or closing between 2 signal groups.</li>
+                    <li><strong>Pedestrian priority:</strong> Action giving priority to pedestrians.</li>
+                    <li><strong>Instant Co:</strong> Synchronisation point in the cycle. If Range 1/2 are not filled in, it applies to all groups.</li>
+                    <li><strong>Rest point:</strong> Rest point in the cycle: during the wait, the flow control bars extend the held zone and their arrows keep that state, without starting to flash again. If Range 1/2 are not filled in, it applies to all groups. When it is created, the Description receives « attente maxi 10 secondes »: the number, in purple, is the rest duration applied in simulation, editable by hand (30 s at most). The number is read just after « maxi » or « max » (« maxi 15'' »), or just before (« 12'' max »). If the Description column was hidden, it switches to <em>Automatic</em> to show the suggested text.</li>
+                    <li><strong>BTS sync:</strong> Synchronisation with the BTS system. If Range 1/2 are not filled in, it applies to all groups.</li>
+                </ul>
+                <p><strong>Marker arrows:</strong> a Rest point, a BTS sync or an Instant Co is drawn as two vertical arrows at its time. The top arrow sits in the seconds bar: it remains visible when the diagram rows scroll, whatever the range. The bottom arrow sits below the last group of the range, and below the diagram when printed. Both can be hovered to show the second in the tooltip and dragged to move the time.</p>
+                <p><strong>DIASER variables (Bus priority).</strong> The micro-regulation actions dedicated to bus priority rely on the variables defined by the <strong>DIASER</strong> standard, the standard exchange protocol between the intersection controller and public transport vehicles. They are entered in the <code>Action_Micro</code> and <code>Description</code> columns.</p>
+
+                <h5 style={{ marginTop: '20px', marginBottom: '10px', color: '#aaa' }}>Symbol legend</h5>
+                <div className="legend-container" style={{ gap: '8px' }}>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-adaptatif"></div>
+                        <span>Vertical actuation</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-controle-flot">
+                            <div className="legend-cf-intermittent"></div>
+                            <div className="legend-cf-orange"></div>
+                            <div className="legend-cf-red"></div>
+                        </div>
+                        <span>Flow control</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-bande-debut">
+                            <svg viewBox="0 0 80 20" preserveAspectRatio="none">
+                                <line x1="5" y1="2" x2="58" y2="16" stroke="#00cc00" strokeWidth="0.8" strokeDasharray="4,3" />
+                                <path d="M58,16 L68,18 L62,10 Z" fill="#00cc00" />
+                            </svg>
+                        </div>
+                        <span>Bandwidth start</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-escamotage-group">
+                            <svg viewBox="0 0 80 20" preserveAspectRatio="none">
+                                <defs>
+                                    <pattern id="help-escam-hatch" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(-45)">
+                                        <line x1="0" y1="0" x2="0" y2="4" stroke="#1565C0" strokeWidth="2" />
+                                    </pattern>
+                                </defs>
+                                <rect x="20" y="5" width="40" height="10" fill="url(#help-escam-hatch)" stroke="#1565C0" strokeWidth="0.5" strokeDasharray="2,2" />
+                                <line x1="5" y1="3" x2="20" y2="10" stroke="#1565C0" strokeWidth="0.8" strokeDasharray="3,2" />
+                                <line x1="75" y1="3" x2="60" y2="10" stroke="#1565C0" strokeWidth="0.8" strokeDasharray="3,2" />
+                            </svg>
+                        </div>
+                        <span>Skipping</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-escamotage"></div>
+                        <span>Phase skipping</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-fermeture">
+                            <span className="brace-point"></span>
+                        </div>
+                        <span>Early cut-off</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-bande-fin">
+                            <svg viewBox="0 0 80 20" preserveAspectRatio="none">
+                                <line x1="5" y1="2" x2="58" y2="16" stroke="#00cc00" strokeWidth="0.8" strokeDasharray="4,3" />
+                                <path d="M58,16 L68,18 L62,10 Z" fill="#00cc00" />
+                            </svg>
+                        </div>
+                        <span>Bandwidth end</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-instant-co"></div>
+                        <span>Instant Co</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-ouverture"></div>
+                        <span>Early start</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-point-repos"></div>
+                        <span>Rest point</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-priorite-pietons"></div>
+                        <span>Pedestrian priority</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-lucarne"></div>
+                        <span>Second window</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-signa">
+                            <div className="legend-signa-orange"></div>
+                            <div className="legend-signa-blue"></div>
+                        </div>
+                        <span>Driver assistance signal</span>
+                    </div>
+                    <div className="legend-item">
+                        <div className="legend-preview legend-synchro-bts"></div>
+                        <span>BTS sync</span>
+                    </div>
+                </div>
+            </section>
+
+            <section className="help-section">
+                <h4>“Bus priority” panel</h4>
+                <p>
+                    TraCflux treats public transport priority as an integral part of
+                    micro-regulation, not as an add-on module on the
+                    periphery. The tool provides the modelling vocabulary — approach
+                    time (DA), maximum bus waiting time (TMAB), time spent in the phase
+                    (TPPh), before-green (AVer) — and the associated mechanisms — green
+                    extension and early start, phase skipping, rest point — to
+                    give the bus a <strong>clear</strong> time advantage. The philosophy
+                    is unchanged: the application represents and highlights the strategy
+                    you design; it does not impose it or calculate it for you. The
+                    intergreens and the consistency of the cycle remain the reference — bus
+                    priority fits within them without ever bypassing them.
+                </p>
+            </section>
+
+            <section className="help-section">
+                <h4>Conflict detection</h4>
+                <p>The application automatically detects conflicts between opposing groups:</p>
+                <ul>
+                    <li><strong>Insufficient clearance:</strong> The time between the end of green of one group and the start of green of another is shorter than the time required in the matrix.</li>
+                    <li><strong>Overlapping green phases:</strong> Two opposing groups have overlapping green phases.</li>
+                    <li><strong>Second window overlaps green:</strong> A second window overlaps the green phase of an opposing group.</li>
+                    <li><strong>Overlapping second windows:</strong> Two second windows of opposing groups overlap.</li>
+                </ul>
+                <p><em>Note: Overlap conflicts are automatically ignored when a Skipping or Phase skipping is defined between the two groups concerned.</em></p>
+            </section>
+
+            <section className="help-section">
+                <h4>Hover and cross-highlighting</h4>
+                <p>The same signal group is represented in several places at once: a row in the diagram, a row in the form, a row in the Traffic data, one or more arrows on the intersection plan. Hovering links them: <strong>placing the mouse on one of these representations highlights all the others.</strong></p>
+                <ul>
+                    <li><strong>Hovering over an arrow on the plan</strong> tints the group's row in the diagram, brings out all its phase bars, and highlights its row in the form and in the Traffic data.</li>
+                    <li><strong>Hovering over a diagram row</strong> lights up the corresponding arrows on the intersection plan.</li>
+                    <li><strong>Hovering over a Traffic data row</strong> has the same effect, and flags with a red tint a group whose capacity is exceeded.</li>
+                    <li><strong>Hovering over a micro-regulation action</strong>, in its table or in the simulation panel, outlines its overlay in the diagram with a yellow border.</li>
+                </ul>
+                <p>On the intersection plan, the hovered arrow is surrounded by a gently pulsing halo. Its colour adapts to the image background: <strong>magenta on a light plan</strong>, <strong>white on a dark aerial view</strong>. It is not a display fault if it changes when moving from one intersection to another — a white halo would be invisible on a line drawing, a bright colour less distinct on a photo.</p>
+                <p><strong>These links cross detached windows, in both directions.</strong> The intersection plan placed on a second screen reacts to hovering over the diagram left on the first, and vice versa. The same goes for the diagram mirror, the form and the Traffic data: a detached window is not a frozen copy, it stays linked to the rest.</p>
+                <p><strong>An arrow only reacts on its outline</strong>, with a few pixels of margin to make it easy to target, whatever its size and orientation. The empty square around it lets the mouse reach neighbouring arrows: moving from one arrow to another moves the highlight immediately, even on a dense plan. The same applies in the detached window and, with the <em>Signals</em> box, on the drawn signal. Where two arrows cross, the one on top responds.</p>
+                <p><em>If your system is set to “reduce motion”, the halo stays displayed but does not pulse.</em></p>
+            </section>
+
+
+            <section className="help-section">
+                <h4>Intersection image</h4>
+                <p><strong>Loading a background plan:</strong> Click the <em>Load / change image</em> button in the Intersection image area. The menu offers three sources: <strong>Browse…</strong> (select a file), <strong>Screen capture…</strong> (capture an image of your whole screen, a window or a tab — handy for grabbing a map or plan displayed in another application) or <strong>Paste (clipboard)…</strong>. To capture only a <em>specific area</em>, use the Windows snipping tool (<strong>Win+Shift+S</strong>), which lets you draw a rectangle, then choose <strong>Paste (clipboard)…</strong>. Screen capture and pasting require a secure context (localhost or HTTPS). In every case the image goes through the same processing (optimisation, cropping). Accepted file formats are the main web formats supported by your browser:</p>
+                <ul>
+                    <li><strong>JPEG</strong> (.jpg, .jpeg) — recommended for <em>aerial photos</em> (Géoportail, Google Maps, cadastral maps, IGN, drones…) and screenshots of CAD software</li>
+                    <li><strong>PNG</strong> (.png) — recommended for <em>line drawings, diagrams and sharp screenshots</em> with a transparent or white background</li>
+                    <li><strong>SVG</strong> (.svg) — vector format, ideal for <em>drawings exported from AutoCAD, Illustrator</em> or other vector tools (stays sharp at any zoom)</li>
+                    <li><strong>WebP, GIF, BMP, AVIF</strong> — also accepted (common web formats)</li>
+                </ul>
+                <p><strong>Automatic optimisation:</strong> on import, the image is automatically resized and re-encoded as WebP to keep the project light, without impairing the legibility of the background plan. A message at the bottom right confirms the saving (for example “848 KB → 279 KB”). <strong>SVG</strong> (vector) images are kept as they are. Optimisation happens only once, on import: the image is not recompressed afterwards. It remains embedded in base64 in the saved project; the source image on your disk is never modified.</p>
+                <p>Note on unsupported formats: <strong>TIFF / GeoTIFF</strong> (.tif), <strong>HEIC</strong> (iPhone photos) and other specialised formats are not displayed by browsers. Convert them to JPEG or PNG beforehand (most image viewers, or an export from a GIS, can do this).</p>
+
+                <p>Once loaded, the image shows the signal group arrows with a dynamic colour code:</p>
+                <ul>
+                    <li><strong>Hovering over the diagram:</strong> As you hover over the diagram, the arrows change colour according to the phase at the hovered instant:
+                        <ul>
+                            <li><span style={{color: '#00cc00'}}>Green</span>: normal green phase</li>
+                            <li><span style={{color: '#00aa00'}}>Dark green</span>: second window active</li>
+                            <li><span style={{color: '#ff9900'}}>Amber</span>: amber phase</li>
+                            <li><span style={{color: '#cc0000'}}>Red</span>: red phase</li>
+                        </ul>
+                    </li>
+                    <li><strong>Simulation mode:</strong> The arrows follow the time of the running simulation</li>
+                    <li><strong>Phase skipping:</strong> When skipping is active, the target group's arrow turns amber then red during the cut-off period</li>
+                    <li><strong>Removed movement:</strong> a group with no green start or end in the plan's diagram — a left turn dropped when traffic is light, for example — no longer shows its arrow or its number on the plan, including in the detached window. The arrow comes back by itself as soon as it is given green again. In simulation, a skipped group disappears in the same way. The signal follows the same rule: in Signals view, the signal head of a group without green is not drawn.</li>
+                    <li><strong>Moving with the keyboard:</strong> Select an arrow by clicking on its line, then use the arrow keys (left, right, up, down) to move it point by point. The focus must be on the intersection image (does not work when the image is detached).</li>
+                    <li><strong>Drag and drop:</strong> Click and hold on an arrow's line to move it. The arrow follows the mouse without re-centring on the click point. A click next to the line counts as a click on the image.</li>
+                </ul>
+                <p><strong>Arrow and Signals checkboxes:</strong> “Arrow” shows the group arrows, with their numbers and names. “Signals” shows instead an ISR signal head for each group whose <em>Signal</em> field is filled in on the form, based on the ISR figures (book 1, part 6). The two views are <strong>mutually exclusive</strong>: ticking one unticks the other; both can also be left unticked. In Signals view, only groups that have a signal are drawn — a group without a signal disappears — and the phasing bubbles do not change. The group number moves to the top right corner of the signal head. The Signals checkbox is greyed out until at least one group has a signal.</p>
+                <ul>
+                    <li><strong>Colour:</strong> The signal head follows the group's state like the arrow does, when hovering over the diagram as in simulation. A signal only shows the aspects it actually has, however: the pedestrian signal goes from green to red without amber, and the R17 or R18 signal stays white (vertical or slanted bar for green, disc for amber, horizontal bar for red).</li>
+                    <li><strong>Flashing amber:</strong> Signals R15, R16, R19 and those whose green is replaced by flashing amber (R11j, R13bj, R13cj, R22j…) only flash during playback; when stopped, they show steady amber. Outside the group's green, signals R15, R16 and R19, which have a single lamp, are off.</li>
+                    <li><strong>Settings:</strong> While the checkbox is ticked, the settings are greyed out for all groups: rotation, zoom, length, return, group and deletion only apply to arrows, and double-clicking no longer rotates anything. Group names are hidden and their checkbox is greyed out. Tick Arrow to get the arrows and their settings back, with the same values. The signal stays in place and moves like the arrow. It takes half the arrow's zoom so the plan remains visible; on pedestrian and cycle crossings its size is fixed, at 0.8 on that same setting.</li>
+                </ul>
+
+                <p>Hovering over an arrow surrounds it with a halo and highlights the group everywhere else — diagram, form, Traffic data. See <em><VoirSection titre="Hover and cross-highlighting" /></em>.</p>
+            </section>
+
+            <section className="help-section">
+                <h4>Keyboard shortcuts</h4>
+
+                <p><strong>Project</strong></p>
+                <ul>
+                    <li><strong>Ctrl+N:</strong> New project (resets the application)</li>
+                    <li><strong>Ctrl+O:</strong> Open a project</li>
+                    <li><strong>Ctrl+S:</strong> Save the project</li>
+                </ul>
+
+                <p><strong>Edit</strong></p>
+                <ul>
+                    <li><strong>Ctrl+Z:</strong> Undo the last action</li>
+                    <li><strong>Ctrl+Y</strong> (or <strong>Ctrl+Shift+Z</strong>) <strong>:</strong> Redo the last undone action</li>
+                </ul>
+
+                <p><strong>Diagram</strong></p>
+                <ul>
+                    <li><strong>Alt+A:</strong> Sets or removes a <em>phase switch</em> on a group. First click the group label, to the left of its row, to give it the focus.</li>
+                    <li><strong>Alt+E:</strong> Sets or removes a <em>skip</em>, in the same way. Both shortcuts toggle: pressing again removes the marker.</li>
+                </ul>
+
+                <p><strong>Intersection image</strong></p>
+                <ul>
+                    <li><strong>Arrow keys:</strong> Move the selected arrow on the intersection image point by point (the image must have the focus)</li>
+                </ul>
+
+                <p><strong>Comments and Remarks</strong></p>
+                <ul>
+                    <li><strong>+</strong> and <strong>−</strong>: Colour the selected text green or red (see the <VoirSection titre="Comments" /> and <VoirSection titre="Remarks" /> sections)</li>
+                    <li><strong>▲</strong> and <strong>▼</strong>: Enlarge or reduce the selected text in the Remarks</li>
+                </ul>
+
+                <p><strong>Help</strong></p>
+                <ul>
+                    <li><strong>Ctrl+F:</strong> Places the cursor in the help search box, when the help is open</li>
+                    <li><strong>Enter</strong> / <strong>Shift+Enter:</strong> Next / previous match</li>
+                    <li><strong>Esc:</strong> Clears the search</li>
+                </ul>
+
+                <p><strong>View</strong></p>
+                <ul>
+                    <li><strong>Ctrl + mouse wheel</strong> (or <strong>Ctrl +</strong> / <strong>Ctrl −</strong>) <strong>:</strong> Browser zoom — enlarges the whole interface, text and fields included. Applies independently in each detached window. Not to be confused with <em>Diagram stretch</em>, which stretches the time scale without changing the text size.</li>
+                </ul>
+
+                <p>The element with keyboard focus is always marked by a visible outline, whose colour follows the theme chosen in <em><VoirMenu chemin="Mise en page → Options de contraste">Layout → Contrast options</VoirMenu></em>.</p>
+            </section>
+
+            <h3 style={{ color: '#4ecdc4', borderBottom: '1px solid #4ecdc4', paddingBottom: '8px', marginTop: '32px', marginBottom: '16px' }}>Chapter 5 — Other actions</h3>
+
+            <section className="help-section">
+                <h4>Opening and saving projects</h4>
+                <ul>
+                    <li><strong>Autosave:</strong> Data is saved automatically in the browser (local storage)</li>
+                    <li><strong>New project:</strong> The <VoirMenu chemin="Fichier → Nouveau projet">File → New project</VoirMenu> menu resets the application (only active if the project has been modified)</li>
+                    <li><strong>Open a project:</strong> The <VoirMenu chemin="Fichier → Ouvrir un projet">File → Open project...</VoirMenu> menu loads a JSON file from disk. Recent folders are offered in a submenu.</li>
+                    <li><strong>Restore a recent project:</strong> The <VoirMenu chemin="Fichier → Restaurer un projet récent…">File → Restore a recent project…</VoirMenu> menu reloads a project saved automatically in the browser. The window's <strong>i</strong> button reminds you that these are the latest versions saved on this computer: check that a shared project has not been modified in the meantime by another user.</li>
+                    <li><strong>Save:</strong> The <VoirMenu chemin="Fichier → Sauvegarder">File → Save</VoirMenu> menu exports the project in JSON format to disk. Recent folders are offered in a submenu.</li>
+                    <li><strong>Firefox, Safari and Brave:</strong> These browsers do not have the Open / Save dialogs of Chrome and Edge (Brave disables them to protect privacy). <em>Open project</em> uses the standard file picker, and <em>Save</em> downloads the JSON file under the project name into the downloads folder — unless the browser is set to ask where to save (Firefox: Settings → General → Files and Applications; Brave: Settings → Downloads). Recent folders are not offered there.</li>
+                    <li><strong>Excel import:</strong> The <VoirMenu chemin="Fichier → Importer → Projet Excel...">File → Import → Excel project...</VoirMenu> menu loads data from an Excel file (.xlsx). Recent folders are offered in a submenu.</li>
+                </ul>
+                <h5 style={{ marginTop: '15px', marginBottom: '10px', color: '#aaa' }}>Save safety</h5>
+                <p>The application includes safeguards against data loss:</p>
+                <ul>
+                    <li><strong>Data validation:</strong> Saving is refused if the groups, signal plans or conflict matrix are empty</li>
+                    <li><strong>Corruption detection:</strong> Warning if the data to be saved looks abnormally small</li>
+                    <li><strong>Automatic backup:</strong> A backup copy is created before overwriting an existing save</li>
+                    <li><strong>Safety confirmation:</strong> Confirmation is requested if the new save is significantly smaller than the previous one</li>
+                    <li><strong>Error handling:</strong> Explicit error messages if something goes wrong (insufficient space, invalid data)</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Interoperability</h4>
+                <p>The <VoirMenu chemin="Fichier → Importer">File → Import</VoirMenu> and <VoirMenu chemin="Fichier → Exporter">File → Export</VoirMenu> menus carry the intended development path for exchanging traffic signal programming data with other systems, whether proprietary or open.</p>
+                <p>The long-term aim is to make it easier to bring signal plans into and out of TraCflux from the main environments on the market, avoiding re-entry and smoothing the work of traffic engineers. This interoperability is a major potential of the tool and a way of opening it up to the existing ecosystem.</p>
+                <p><em>This feature is not operational in the current version: it is presented as a product direction.</em> The only exception, at draft stage: importing DiagFeux projects, described in <em><VoirSection titre="DiagFeux import" /></em>.</p>
+            </section>
+
+            <section className="help-section">
+                <h4>External links</h4>
+                <p>The <VoirMenu chemin="Fichier → Liens externes">File → External links</VoirMenu> menu lets you create shortcuts to files or URLs associated with the project:</p>
+                <ul>
+                    <li><strong>Add a link:</strong> Enter a name and a path (local file or URL)</li>
+                    <li><strong>Path format:</strong>
+                        <ul>
+                            <li>URL: <code>https://example.com</code></li>
+                            <li>Local file: <code>C:\Documents\plan.pdf</code></li>
+                        </ul>
+                    </li>
+                    <li><strong>Open a link:</strong> Double-click the link to open it</li>
+                    <li><strong>PDF files:</strong> Open directly in the browser (built-in viewer)</li>
+                    <li><strong>Saving:</strong> Links are saved with each project (not globally)</li>
+                </ul>
+                <p><em>Note: For security reasons, the browser cannot launch external applications (Word, Excel). These files will be offered for download.</em></p>
+            </section>
+
+            <section className="help-section">
+                <h4>Printing the report</h4>
+                <p>The <strong><VoirMenu chemin="Fichier → Imprimer le projet...">File → Print project...</VoirMenu></strong> menu opens a dialog for selecting the sections to include in the printed report, and the page orientation.</p>
+                <AideFigure nom="dossier.webp" petite legende="The report print window: page orientation and sections to include, signal plan by signal plan." />
+                <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>Page orientation: landscape or portrait</h5>
+                <p>The selector is at the top of the dialog. <strong>Landscape</strong> is the default: it gives the diagram the width a long cycle needs. <strong>Portrait</strong> offers 190 mm of usable width instead of 277, but 240 mm of height instead of 148 — better suited to pages of tables. The chosen orientation is saved with the project.</p>
+                <p>The choice depends on the cycle time, following a simple rule. Each orientation has a <strong>reference cycle</strong>: 120 seconds in landscape, 80 in portrait. Below this threshold, one second always takes the same width, whatever the signal plan — so two plans of different durations remain comparable with a ruler. Above it, the diagram is compressed to fit on the page.</p>
+                <p>In other words: an intersection with a long cycle calls for landscape, otherwise the diagram is cramped; an intersection with a short cycle benefits from portrait, which leaves more height for the tables and the matrix.</p>
+                <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>Selecting sections</h5>
+                <p>The dialog presents checkboxes organised on two levels:</p>
+                <ul>
+                    <li><strong>Global sections</strong> (main level):
+                        <ul>
+                            <li><em>Intersection image:</em> Photo or drawing of the intersection with the signal group arrows</li>
+                            <li><em>GF numbers:</em> Shows the signal group numbers on the image (option available if the image contains arrows). On the printed page, the shape around the number indicates the type of movement: <strong>rectangle</strong> for a vehicle flow, <strong>triangle</strong> for a pedestrian crossing, <strong>circle</strong> for a pedestrian priority (PP movement), which is neither</li>
+                            <li><em>Form:</em> Table of groups with their parameters (type, movement, durations)</li>
+                            <li><em>Safety matrix:</em> Global matrix of clearance times between signal groups, across all signal plans</li>
+                            <li><em>Intergreen matrix:</em> Clearance matrix between conflicting groups for the active signal plan</li>
+                        </ul>
+                    </li>
+                    <li><strong>Sections per signal plan</strong> (one row per PF):
+                        <ul>
+                            <li>Each signal plan has its own checkbox</li>
+                            <li>Validated plans are shown in green and ticked by default; the others are unticked</li>
+                            <li>Ticking/unticking a plan automatically enables/disables its sub-options</li>
+                        </ul>
+                    </li>
+                    <li><strong>Sub-options per plan</strong> (indented under each PF):
+                        <ul>
+                            <li><em>Comments:</em> The comments of the plan's groups, one “GF x:” line per commented group. Only offered if the plan has comments</li>
+                            <li><em>Remarks:</em> The plan's remarks, with their line breaks. Only offered if the plan has remarks</li>
+                            <li><em>Empty sections:</em> Intersection image, Bubble phasing diagram (all instants at 0), Micro variables, Traffic data and Spare capacity (empty traffic dataset) remain in the list, but greyed out and unticked; they are not printed. Comments and remarks are printed as plain text, in the report font, without colour or size</li>
+                            <li><em>Micro-regulation conditions:</em> Table of the plan's micro-regulation actions</li>
+                            <li><em>Micro variables:</em> The plan's custom micro-regulation variables</li>
+                            <li><em>Bubble phasing diagram:</em> Graphical representation of the plan's phases as bubbles on the intersection image (available if the image and arrows exist)</li>
+                            <li><em>Traffic data and capacity:</em> Table of the traffic data associated with the plan</li>
+                            <li><em>Spare capacity:</em> Capacity offered, degree of saturation, spare capacity, average delay and queue, movement by movement</li>
+                        </ul>
+                    </li>
+                    <li><strong>Scenarios</strong> (last checkbox in the list):
+                        <ul>
+                            <li>Lists the <strong>saved scenarios</strong> of each signal plan, grouped by plan, with their number of actions and their simulated cycle; “All ticked” and “All unticked”, which are mere ticking shortcuts, are not included</li>
+                            <li>Each scenario is <strong>recalculated on its plan</strong>, from its saved version — not from the boxes ticked on screen</li>
+                            <li>The first time this dialog is opened, the chosen scenario of each plan starts ticked; after that, your choices are saved with the project. The <em>Scenarios</em> checkbox ticks or unticks everything</li>
+                            <li>It stays inactive as long as no scenario is saved in the Simulation tab</li>
+                            <li><em>For each ticked scenario</em>, options common to all:
+                                <ul>
+                                    <li><em>Simulated diagram:</em> Titled with the scenario, its plan and its simulated cycle, with the difference from the nominal cycle</li>
+                                    <li><em>Action list:</em> The actions taken into account by the simulation, each with its tick; excluded actions remain visible, in grey</li>
+                                    <li><em>Conflict list:</em> The conflicts of the simulated diagram, ticked skips deducted</li>
+                                    <li><em>Traffic data and capacity calculation:</em> The on-screen table, fed with the simulated times, with the plan's traffic dataset</li>
+                                    <li><em>Spare capacity:</em> Same formulas, groups at simulated times; groups inhibited by an action no longer show any capacity, as in the traffic table</li>
+                                </ul>
+                            </li>
+                            <li><em>Scenario comparison table:</em> One page per signal plan, one row per ticked scenario, the first recalling the nominal plan — actions, simulated cycle, conflicts, critical movement, degree of saturation and spare capacity, in the spare capacity colours</li>
+                        </ul>
+                    </li>
+                </ul>
+                <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>Layout of the printed document</h5>
+                <p>The report is structured as follows:</p>
+                <ul>
+                    <li><strong>Title page:</strong> Intersection name</li>
+                    <li><strong>Global sections:</strong> Intersection image, form, safety matrix and intergreen matrix (if ticked)</li>
+                    <li><strong>For each ticked plan:</strong> Signal plan diagram, followed by its micro-regulation conditions, micro variables, bubble phasing diagram, traffic/capacity data and spare capacity (according to the ticked sub-options)</li>
+                    <li><strong>Scenarios</strong> (if any are ticked): After their signal plan — even if its diagram is unticked — first the plan's comparison table, then each scenario: simulated diagram, actions, conflicts, traffic and spare capacity according to the options</li>
+                    <li><strong>Footer:</strong> “TraCflux” and the version number, at the bottom left of each page</li>
+                </ul>
+                <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>Recommended print settings</h5>
+                <ul>
+                    <li><strong>Colour:</strong> Select "Colour" to print the diagram bars in colour</li>
+                    <li><strong>Margins:</strong> Select "Minimum" or "None" to maximise space</li>
+                    <li><strong>Background graphics:</strong> Enable this option to print the phase bar colours and the grid</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>PNG export</h4>
+                <p>The <strong><VoirMenu chemin="Fichier → Exporter en PNG">File → Export as PNG</VoirMenu></strong> menu offers a submenu for capturing seven views of the application separately:</p>
+                <ul>
+                    <li><strong>Form:</strong> the table of groups (name, type, movement, durations, minimum green) as displayed in the Form tab</li>
+                    <li><strong>Diagram:</strong> the timing diagram of the active signal plan (without the comments/remarks side panels, which are hidden in the PNG)</li>
+                    <li><strong>Intergreen matrix:</strong> the clearance time matrix, in full (the export does not depend on the area visible on screen if the matrix is wider than the window)</li>
+                    <li><strong>Micro-regulation conditions:</strong> the action table of the active signal plan</li>
+                    <li><strong>Intersection image:</strong> the image area alone, without the title bar and without the editing controls</li>
+                    <li><strong>Capacity used:</strong> the capacity table with a formatted title “Capacity used per signal group — Diagram &lt;PF&gt; / with traffic &lt;active dataset&gt;” (in place of the editing header normally displayed)</li>
+                    <li><strong>Bubble phasing diagram:</strong> the circular representation of the active plan's phases</li>
+                </ul>
+                <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>Availability</h5>
+                <p>Each submenu entry is <strong>clickable only if the corresponding view is currently displayed on screen</strong>. Otherwise it is greyed out and a tooltip explains what to enable. For example, “Capacity used” is only clickable when the Traffic tab is open; “Bubble phasing diagram” only in Bubble phasing mode; and so on.</p>
+                <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>PNG rendering</h5>
+                <p>Whatever theme is active in the application (Dark, Sepia, Night blue, etc.), <strong>the PNG is always generated in the light theme (black on white)</strong>. Rationale: avoid solid black areas when printing on paper (ink saving, legibility). Font sizes are adjusted so that the content fits within the original proportional columns.</p>
+                <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>Download and clipboard</h5>
+                <p>On click, the PNG is <strong>simultaneously</strong>:</p>
+                <ul>
+                    <li>📥 <strong>Downloaded</strong> to your Downloads folder (name: <code>{`{Project}_{PF}_{View}_{date}.png`}</code>)</li>
+                    <li>📋 <strong>Copied to the clipboard</strong> — a simple <kbd>Ctrl+V</kbd> in Word, PowerPoint, an email or any graphics tool pastes the image directly without going through the file</li>
+                </ul>
+                <p>A confirmation toast shows the file name and the clipboard status. If copying to the clipboard fails (Safari, insecure HTTP context, permission denied), the download still works and the toast says so.</p>
+            </section>
+
+            <section className="help-section">
+                <h4>DiagFeux import</h4>
+                <p>The <strong><VoirMenu chemin="Fichier → Importer → Projet DiagFeux (.dfe)">File → Import → DiagFeux project (.dfe)</VoirMenu></strong> menu takes over a study carried out with DiagFeux, the software from CERTU (now Cerema), to avoid re-entering it. This feature is still a <strong>draft</strong>: it has not yet been tested against a real <code>.dfe</code> file. The result is a starting point to be checked, not a faithful conversion.</p>
+                <ol>
+                    <li><strong>Choose the file.</strong> A confirmation recalls this caveat and, if a project is open, that it will be replaced: save it first.</li>
+                    <li><strong>Read the points to check.</strong> At the end of the import, a window lists what needs checking or has not been imported.</li>
+                    <li><strong>Check the project.</strong> The file's offsets and clearances are kept as they are: any conflicts are shown in TraCflux and remain to be dealt with.</li>
+                </ol>
+                <ul>
+                    <li><strong>Imported:</strong> the groups, with their type deduced from the signal; the operating plans and their cycle, each in its own tab, up to 15, with the final scenario displayed on opening; offsets and green times; intergreen matrices; intersection properties and dates.</li>
+                    <li><strong>Traffic:</strong> volumes whose assignment to a group is certain are aggregated per group, without counting a shared movement twice. The others, especially in spreadsheet mode, are kept in the project comments.</li>
+                    <li><strong>Phasing:</strong> each group becomes independent. A row can stay green over two consecutive phases, including across the end of the cycle. Disjoint openings, or presence in every phase, are rejected when they cannot be converted faithfully.</li>
+                    <li><strong>Minimum greens:</strong> in TraCflux they are common to all plans. If they differ between scenarios, the maximum is kept and the source values are listed in the plans' remarks.</li>
+                    <li><strong>Not imported:</strong> the geometry (arms, lanes, islands, pedestrian crossings, background plan). Load an image in <em>Intersection image</em> and place the group arrows on it.</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Excel import</h4>
+                <p>
+                    The application includes an Excel (<code>.xlsx</code>) import able to
+                    load the complete configuration of an intersection in one go
+                    (groups, signal plans, clearance matrix, traffic data).
+                    However, this importer is <strong>designed for one specific Excel
+                    file structure</strong> — the one historically used by the
+                    author for his own projects. It cannot be used as it stands
+                    on Excel files from other practices or other tools:
+                    each organisation has its own conventions for sheets,
+                    columns and naming.
+                </p>
+                <p>
+                    A <strong>tailored import remains possible</strong>, provided a
+                    <strong> specific development</strong> is carried out based on
+                    exact knowledge of the source file structure. This option
+                    becomes relevant when <strong>migrating an asset base</strong> to
+                    TraCflux, when the number of projects to take over makes
+                    manual re-entry unrealistic.
+                </p>
+                <p>
+                    The recommended channel is then the project's GitHub repository: an issue
+                    describing the need (number of projects concerned, anonymised sample
+                    file, sheet format) makes it possible to discuss or contribute
+                    an <em>open source</em> development. TraCflux's native <code>.json</code> format
+                    serves as the target structure — the added value of a
+                    parser lies solely in reading your source Excel format correctly.
+                </p>
+                <p>
+                    <strong>Security — files from external sources:</strong> only import <code>.xlsx</code>
+                    files of known origin (your own sheets or those
+                    of identified colleagues). The reading library used (<code>xlsx</code>
+                    / SheetJS) has two known vulnerabilities with no fix published on the
+                    official npm registry. A malicious file opened through the import could
+                    disrupt the browser tab. In TraCflux's local, single-user use,
+                    the risk is low (phishing-type vector) and there is no risk to
+                    the operating system. The FAQ and the README describe the situation in detail.
+                </p>
+                <h5 style={{ marginTop: '14px', marginBottom: '8px', color: '#aaa' }}>Structure expected by the supplied importer</h5>
+                <p>For information (an example, not a standard):</p>
+                <ul>
+                    <li><strong>Formulaire sheet:</strong> signal groups (name, type, durations)</li>
+                    <li><strong>PF sheet:</strong> Diagram and clearance matrix for each signal plan</li>
+                    <li><strong>Trafic sheet:</strong> Traffic data per group — a column <em>X</em> for the lane coefficient (Coef), a column <em>Y</em> for a first dataset (name held in a dedicated header cell), and optionally a column <em>Z</em> for a second dataset.</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Authentication</h4>
+                <p>The application requires you to log in to access its features:</p>
+                <ul>
+                    <li><strong>First user:</strong> The first account created automatically becomes administrator</li>
+                    <li><strong>Permission levels:</strong></li>
+                    <ul>
+                        <li><em>Read only:</em> Viewing only (open, print, green wave)</li>
+                        <li><em>Partial editing:</em> Open, save, import Excel, print, duplicate</li>
+                        <li><em>Full editing:</em> All features + user management</li>
+                    </ul>
+                    <li><strong>User management:</strong> "Users" menu (admin only) to create, edit or delete accounts</li>
+                    <li><strong>Import/Export:</strong> The user list can be exported and imported as JSON</li>
+                </ul>
+            </section>
+
+            <h3 style={{ color: '#4ecdc4', borderBottom: '1px solid #4ecdc4', paddingBottom: '8px', marginTop: '32px', marginBottom: '16px' }}>Chapter 6 — Design and optimisation aids</h3>
+
+            <section id="help-atelier-assistant" className="help-section">
+                <h4>Workshop: building an intersection with the assistant</h4>
+                <p>This workshop follows the actual order of a simple study, from a blank project to the printed report. Allow half an hour to read it, or an hour if you try it out. Keep the <strong>example intersection</strong> open alongside for comparison.</p>
+                <ol>
+                    <li><strong>Create the project and describe the groups.</strong> <VoirMenu chemin="Fichier → Nouveau projet">File → New project</VoirMenu>, then the <em>Form</em> tab: name, type, signal, movement, minimum and amber. For a bus, enter its <strong>route code</strong> in DA (T0, T1…): this is what will open the bus rest point. <em>What to look for:</em> groups that are still empty are ignored by the analysis; an empty matrix, however, is flagged.</li>
+                    <li><strong>Enter the traffic.</strong> <em>Traffic</em> tab: volumes of the active dataset and lane coefficients. <em>What to look for:</em> the capacity used is drawn, a saturated movement turns black.</li>
+                    <li><strong>Fill in the matrix.</strong> <em>Matrix</em> tab: intergreen times of the conflicting pairs. A missing cell or an asymmetry is flagged. <em>What to look for:</em> no more red backgrounds in the diagram.</li>
+                    <li><strong>Open the assistant.</strong> <VoirMenu chemin="Diagramme → Assistant conception...">Diagram → Design assistant...</VoirMenu>, available if type, minimum and amber are filled in for 80% of the groups and the matrix is filled in (see “<VoirSection titre="Design assistant" />”). Choose the number of phases and the critical group of each; read the capacity used and the proposed clearances.</li>
+                    <li><strong>Validate the cycle.</strong> <em>Validate</em> in the <em>Cycle time</em> chapter writes the whole split: starts and greens of the critical groups, then associated groups. Invalidating the chapter restores the original diagram.</li>
+                    <li><strong>Associated groups, then bus rest points.</strong> Validate the proposed associated groups, then the <em>Bus rest points</em> chapter: one rest point per group with a route code, description “theoretical maximum bus wait 10 seconds”, condition indexed from the DA (T1 → DA1, TMAB1). <em>What to look for:</em> the rest band, and the flow-control red extended during the wait.</li>
+                    <li><strong>Review the micro-regulation proposals.</strong> Vertical actuation, cut-offs, rest points: apply them, then adapt each condition to the actual detection. <em>What to look for:</em> the result in the <em>Simulation</em> tab, and the arrows on the intersection image.</li>
+                    <li><strong>Check and print.</strong> <VoirMenu chemin="Diagramme → Analyse du diagramme...">Diagram → Diagram analysis...</VoirMenu>: rules not met first, then recommendations and suggestions. Correct, then <VoirMenu chemin="Fichier → Imprimer le projet...">File → Print project...</VoirMenu>.</li>
+                </ol>
+                <p><strong>What the workshop does not replace.</strong> The input data remain yours; the assistant proposes, it does not certify. Phasing, bus priority, coordination and knowledge of the site remain the designer's responsibility; the diagram analysis is a check, not a regulatory approval.</p>
+            </section>
+
+            <section id="help-demarche" className="help-section">
+                <h4>Recommended approach for a new intersection</h4>
+                <p>The application is structured to follow a step-by-step approach. Here is a sequence that works well:</p>
+                <ol>
+                    <li><strong>Describe the signal groups</strong> in the form (<em>Form</em> tab): name, type (vehicles, bus, pedestrian, cycle…), signal, movement and minimum green time. For a bus service, also enter its <strong>route code</strong> in the <em>DA</em> column (T0, T1…): it identifies the route and opens the assistant's bus rest point.</li>
+                    <li><strong>Fill in the intergreen matrix</strong>: the clearance times required between conflicting groups. An asymmetric matrix or missing cells are flagged (amber background).</li>
+                    <li><strong>Build PF1</strong>, the reference signal plan (nominal off-peak operation, for example): adjust offsets and green times in the diagram. The <em>diagram design assistant</em> (see “<VoirSection titre="Design assistant" />”) can propose a first version from the traffic volumes: critical groups, cycle, greens, then associated groups. Then validate its <em>Bus rest points</em> chapter for each group with a route code. The application checks in real time that intergreens are respected (red background in case of conflict).</li>
+                    <li><strong>Check the remaining conflicts</strong>: the list below the matrix shows the pairs in violation. Hovering over a red cell shows a tooltip describing the problem (overlapping greens or insufficient time).</li>
+                    <li><strong>Derive the other plans</strong> (HPM, HPS, HC, HN, bus priority variants…) from PF1: differences are coloured (red = increased, green = reduced) and explained in a tooltip on hover, which makes immediately visible what changes from one plan to another.</li>
+                    <li><strong>Refine</strong>: micro-regulation conditions and scenarios tested in simulation, traffic data, green wave if several intersections are coordinated.</li>
+                </ol>
+                <p>At any time you can open the <strong>example project</strong> from the welcome screen to compare with a fully completed intersection.</p>
+            </section>
+
+            <section className="help-section">
+                <h4>Simulation</h4>
+                <p>The Simulation tab lets you test the effect of micro-regulation actions on the diagram, <strong>without changing the original project</strong>. You tick the actions to activate, the diagram is redrawn with the simulated cycle, and you see conflicts and shifts. Unticking the boxes instantly returns to the initial state.</p>
+                <AideFigure nom="simulation.webp" reduite legende="The Simulation tab: chosen scenario and actions of the plan, to tick to see their effect." />
+                <p><strong>Actions combine:</strong> each one applies to the cycle already transformed by the previous ones. A rest point shifts what follows for all groups, a partial vertical actuation only for the groups in its range. An action whose zone overlaps the end of the cycle (from 102 to 8 s on a 120 s cycle, for example) is taken into account on both sides. Skippable green is struck through by a <strong>hatched band</strong> on its lower half, with the remaining green visible above; ticking the skipping makes it disappear. Hovering over an action in the list lights up its arrows on the intersection image.</p>
+                <p><strong>A scenario</strong> is a combination of ticked actions, under a title. Each <strong>signal plan</strong> can hold several: they are saved with the project and restored when it is reopened. The <em>Scenario</em> list, at the top of the panel, offers in order the two fixed scenarios <em>All ticked</em> and <em>All unticked</em>, the plan's scenarios (in alphabetical order, with their number of actions), then <em>+ New scenario…</em>, which asks for a title and keeps the boxes ticked at that moment. Fixed scenarios cannot be modified or deleted, and their titles are reserved: boxes changed from one of them are saved under a new scenario. The title of the chosen scenario heads the corresponding section of the printed report.</p>
+                <p>Ticking or unticking an action does not change the saved scenario: an orange <strong>●</strong> flags the difference, and the <em>Save…</em> button updates it. In its window, changing the title offers to <em>Rename</em> the scenario or <em>Create a copy</em>. <em>Delete…</em> removes the scenario from the list, after confirmation, leaving the boxes ticked. Opening a scenario while the ● is shown asks what to do with the changes: <em>Cancel</em> stays on the modified scenario without losing anything, <em>Discard</em> opens the requested scenario and forgets the changes, <em>Save</em> keeps them before opening it. Choosing the modified scenario itself again therefore takes you back to its saved version.</p>
+                <p><strong>Actions without an individual box:</strong> bandwidth start and end, pedestrian priority, driver assistance signal, BTS sync, CO instant and anticipation arrow do not appear in the panel's list and “All ticked” does not select them. BTS sync is involved in compensation only when the dedicated option is ticked. BTS sync and CO instant arrows remain drawn on the simulated diagram, at their entered instant, except BTS syncs replaced by a compensation wait.</p>
+                <ul>
+                    <li><strong>Tickable actions:</strong> Each action defined in the micro-regulation conditions can be ticked individually. The diagram updates in real time to show the combined effect of the selected actions.</li>
+                    <li><strong>Processing order:</strong> Actions are processed in the following order: Rest point → Early start → Early cut-off → Skipping (group) → Vertical actuation → Phase skipping. Each action applies to the virtual diagram resulting from the previous actions.</li>
+                    <li><strong>Compensate contractions at the BTS sync:</strong> this option, offered only if the plan has a BTS sync with a valid instant and unticked by default, simulates keeping the coordination between several intersections, notably in a green wave. A vertical actuation or a phase skipping can shorten the cycle and bring forward the return of the following phases. When the option is ticked, the next BTS sync acts as a rest point: a wait gives back the time actually removed before this sync, so that it keeps its timing appointment. For example, a 90 s cycle contracted by 8 s gets back to 90 s thanks to an 8 s wait. The diagram shows this wait as a band that replaces the arrows and the abbreviation of the compensated sync. Its duration is available on hover; the cycle time remains displayed at the top of the panel, without adding a row or moving the checkboxes.</li>
+                    <li><strong>Several contractions or BTS syncs:</strong> the wait adds up the contractions actually made since the previous BTS sync, or since the start of the cycle for the first one. Overlapping zones are counted only once; a contraction already compensated is not compensated again. A vertical actuation limited to a range of groups, which does not reduce the overall cycle time, does not create an overall wait. Contractions located after the last sync are not compensated by it: the cycle time is maintained only if all its reductions are compensated.</li>
+                    <li><strong>Scope for coordination:</strong> this option keeps the synchronisation appointment of the simulated plan; it does not compute offsets between intersections or the bandwidths of a green wave. Common cycle times, offsets and travel times still need checking in the coordination study. Explicit rest points keep their own duration, which is added to the cycle. This session setting is independent of the boxes saved in scenarios and starts unticked again when the application is reopened. Unticked, the option lets contractions shorten the cycle as before.</li>
+                    <li><strong>Cumulative contractions:</strong> Vertical actuation and Phase skipping contract the diagram. Contractions adjust to previous contractions to avoid double deductions.</li>
+                    <li><strong>Rest point:</strong> Ticking a Rest point at instant <em>t</em> freezes the cycle for the time given in its Description, the number attached to “maxi” — “attente maxi 15 secondes”, “maxi 15''” or “15'' max” freeze 15 s —, 30 s at most, 10 s if the Description says nothing: the cycle time is lengthened accordingly, the bars of the flow controls extend the state held at <em>t</em> (a held red runs beyond END) and their arrows stay in that state — steady red, without flashing — during the wait, groups whose green spans <em>t</em> are stretched (they stay green during the freeze), actions and groups located after <em>t</em> are shifted to the right. Several Rest points can be combined. A Rest point is automatically <em>inhibited</em> if it falls inside a selected Vertical actuation or Phase skipping zone. Visually, a grey hatched band labelled “Rest” marks the location of each Rest point on the timeline.</li>
+                    <li><strong>Playhead and ticked actions:</strong> Ticking or unticking an action during playback does not interrupt it, and the playhead stays at the same instant of the original cycle. After the affected point, it moves forward when you add a Rest point or restore a zone (Phase skipping, Vertical actuation unticked) and moves back when you remove a rest or a zone; before it, it does not move; inside a removed zone or an unticked rest, it is placed at its start. A Vertical actuation with a range does not change the cycle time: the playhead does not move.</li>
+                    <li><strong>Early cut-off and Action GF (or shifts):</strong> When an early cut-off points to the end of the green of a target group (Action GF), the end of that green is reduced. If it points to the start, the start is brought forward — this is called a <em>shift</em>. The effective duration takes into account the overlap with VA/PS zones.</li>
+                    <li><strong>DA, Start, End fields locked:</strong> While a simulation is active, the DA, Start and End fields of the diagram sidebar are disabled (greyed out, not clickable). The values shown are computed by the simulation and no longer reflect user input — changing them would make no sense. They are enabled again as soon as no action is ticked in the Simulation panel.</li>
+                    <li><strong>Greyed-out actions:</strong> Actions whose [Start, End] range falls entirely within a removed zone (VA or PS) are shown greyed out in the list.</li>
+                    <li><strong>Simulated conflicts:</strong> The conflict table updates according to the simulated green times. Groups reduced to zero green are excluded from conflicts. Hovering over a conflict shows a dotted red arrow in the diagram from the simulated positions.</li>
+                    <li><strong>Traffic data:</strong> Eff. green, Used cap., Delay and Queue data are always displayed. Values inhibited by the ticked actions appear greyed out.</li>
+                    <li><strong>All ticked / All unticked</strong> (at the top of the <em>Scenario</em> list): Fixed scenarios that tick or untick all replayed actions. A plan with no chosen scenario shows the one that matches its boxes.</li>
+                    <li><strong>Printing scenarios:</strong> The saved scenarios of all signal plans are printed in the report (<em>Scenarios</em> box), whether or not the Simulation tab is open. Only the saved version is printed: save your changes first. See “<VoirSection titre="Printing the report" />”, below.</li>
+                    <li><strong>Choosing a scenario without opening the tab:</strong> the <strong><VoirMenu chemin="Diagramme → Scénarios">Diagram → Scenarios</VoirMenu></strong> menu lists the saved scenarios of all signal plans, plan by plan. Greyed out as long as no plan has saved one, it opens the chosen scenario with one click: the signal plan holding it becomes active and the simulation is displayed. It is the same choice as in the <em>Scenario</em> list of the Simulation tab; a scenario modified since it was saved first offers to return to its saved version.</li>
+                </ul>
+                <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>Building and justifying a scenario</h5>
+                <p>A scenario (“bus phase 1 skipping”, “bus priority only”, “bus priority + early start”…) is the unit of work for proposing a change and defending it to a client. The approach has six steps:</p>
+                <ol>
+                    <li><strong>Enter the actions</strong> in the micro-regulation conditions table of the plan concerned. At this stage they are described but inactive: the diagram does not change.</li>
+                    <li><strong>Open the Simulation tab and tick a single action.</strong> This is the precaution that saves time: the effect of a skipping on its own can be read at a glance, that of four combined actions gets debated for an hour. The diagram becomes read-only and is redrawn.</li>
+                    <li><strong>Read the simulated cycle</strong>, shown at the top of the diagram with its difference from the nominal cycle, for example <code>122 s (−15 s)</code>. This is often the first argument: what time the action gives back, and to whom.</li>
+                    <li><strong>Check the conflicts</strong> listed under the actions. A ticked skipping takes care of the clearance of the pair of groups it names: that conflict disappears from the list, which is normal. The others need to be dealt with.</li>
+                    <li><strong>Measure the effect on capacity</strong> in the traffic data table, below the panel: groups whose green is removed by an action (phase skipping, early cut-off, vertical actuation) no longer show a capacity. The traffic dataset displayed (morning peak, evening peak…) is chosen in this table. The <em><VoirMenu chemin="Diagramme → Capacité des plans de feu">Diagram → Signal plan capacity</VoirMenu></em> menu puts signal plans and scenarios side by side, with equal traffic if you ask for it.</li>
+                    <li><strong>Save the scenario</strong> from the <em>Scenario</em> list, under a meaningful name, then start again for each variant.</li>
+                </ol>
+                <p><strong>The deliverable:</strong> in <em><VoirMenu chemin="Fichier → Imprimer le projet…">File → Print project…</VoirMenu></em>, the <em>Scenarios</em> box lists the saved scenarios of each plan, to be ticked one by one. For each plan, a comparison table puts the ticked scenarios side by side, with the nominal plan on the first row: actions, simulated cycle, conflicts, critical movement, degree of saturation and spare capacity. Then comes each scenario: its recalculated diagram, titled with its name and simulated cycle, with optionally the list of actions (those left out remaining visible in grey), the conflicts, the traffic data and the spare capacity. Enough to show what was kept, what was left out and what difference it makes. Printing is prepared in a separate tab: the application remains usable while the print dialog is open.</p>
+            </section>
+
+            <section className="help-section">
+                <h4>Design assistant</h4>
+                <p>The <strong>diagram design assistant</strong> is used to <strong>rough out a signal plan quickly</strong> from traffic flows. In a few minutes it lays down a consistent, quantified base — critical path, cycle time, green split, group placement, first micro-regulation conditions — which you then refine rather than starting from a blank page. The <strong><VoirMenu chemin="Diagramme → Nouveau plan de feu…">Diagram → New signal plan…</VoirMenu></strong> menu creates a blank plan (empty greens, starts and ends, no micro-regulation) and invites you to associate a traffic dataset with it, or to enter one in the <em>Traffic</em> tab.</p>
+                <AideFigure nom="assistant.webp" legende="The design assistant: critical groups, expected capacity, proposed cycle and micro-regulation chapters." />
+                <p>On the tutorial intersection “cross with bus approach lane”, the assistant produces a complete diagram in one click, <strong>without any conflict</strong> with the matrix. Since groups without green are not counted in conflicts, a plan under construction is not covered in alerts. What it mainly brings: <strong>rigour and time</strong>. The tedious calculations and mechanical checks are done, each proposal is justified, and you can devote your energy to the real design choices.</p>
+                <p>The <strong><VoirMenu chemin="Diagramme → Assistant conception…">Diagram → Design assistant…</VoirMenu></strong> menu (available as soon as the displayed signal plan has traffic in its dataset) calculates a cycle time using <strong>Webster's method</strong>.</p>
+                <ul>
+                    <li><strong>Phasing:</strong> choose the number of phases (2 to 6), then, in cycle order, the <strong>critical group</strong> of each phase: its most heavily loaded movement.</li>
+                    <li><strong>Proposed critical path:</strong> if the diagram is already filled in (and no phasing is saved for the plan), the table is pre-filled: phases read from the diagram, the group with the highest capacity used in each phase (for a pedestrian phase, the least favourable crossing) and effective clearances between phases. A pedestrian or cyclist green is attached to the phase it overlaps most, even if it is longer than that phase: what counts is the overlap with the phase's greens, never its own green, otherwise a 19 s crossing accompanying a 10 s phase would become a separate phase with a critical group carrying no traffic. This is a general rule, not a certainty: check and correct if needed. The <em>Re-read the diagram</em> button runs the detection again.</li>
+                    <li><strong>Clearances:</strong> the clearance from one phase to the next is proposed by the intergreen matrix, from the critical group of one phase to that of the next. It remains editable: the most restrictive clearance may come from another group in the phase. An empty matrix cell is flagged in orange.</li>
+                    <li><strong>Result:</strong> y = flow / (1,800 × lane coefficient) for each phase, Y = Σ y, lost time L = Σ clearances; minimum cycle L / (1 − Y), Webster optimum cycle (1.5 L + 5) / (1 − Y), cycle meeting a target degree of saturation (85% by default), and proposed greens per phase, proportional to the y values and never below the minimum green. A warning is shown when Y reaches 0.9: the intersection is saturated.</li>
+                    <li><strong>Proposed cycle:</strong> the larger of two cycles, Webster's and the one that keeps each critical group below the <em>target degree of saturation</em> (85% by default), rounded up to the next ten (65.6 s gives 70 s). Webster optimises delay but may leave a phase above the threshold when Y is high; the saturation cycle is then proposed, and the window says so. If the minimum greens eat into the split and still leave a critical group above the threshold, the cycle is lengthened in steps of ten. The proposed greens are calculated on this cycle, and the <em>Expected cap. used</em> column shows the capacity obtained with these greens — the value of the current diagram remains in the tooltip, to measure the progress made.</li>
+                    <li><strong>Collapsible chapters:</strong> the window is divided into chapters — phases and critical groups, cycle time, associated groups, vertical actuations, early cut-offs, bus rest points. On opening, only the critical groups table is expanded; the other chapters are collapsed, and each title keeps a summary of its values (phases and critical groups, proposed cycle, VA and EC zones, rests…). Clicking the title expands or collapses the chapter.</li>
+                    <li><strong>Detached window:</strong> the assistant opens in its own window, like detached panels: you can put it on another screen to keep all the space for the diagram, and its position is remembered from one opening to the next. If the browser blocks detached windows, it is displayed in the page, without dimming the application.</li>
+                    <li><strong>Pre-filled diagram:</strong> a critical group without green (Start and End empty) is placed at the proposed position as soon as the calculation is complete, if the phase fits in the plan's cycle. Groups already set are not changed, unless they overflow the new cycle (start + green): they are then moved to the proposed position.</li>
+                    <li><strong>Buttons:</strong> <em>Apply cycle</em> sets the plan's cycle time, writes the calculated split (each critical group receives its proposed start and green), places the associated groups marked “with the cycle”, then writes the proposed vertical actuations (invalidating the chapter restores the original diagram); <em>Save phasing</em>, placed just to the right of the target degree of saturation, keeps the critical groups and clearances with the signal plan — greyed out until each phase has its critical group, then shown as “Phasing saved” until the next change to a phase, a clearance or the target degree. With the <em>Modify or pre-fill the bubble phasing diagram</em> box ticked, both buttons also set the bubble phasing diagram: one bubble per phase, in the middle of its critical group's green.</li>
+                    <li><strong>Associated groups:</strong> once the critical groups are placed, the window proposes the phase and the Start–End of the other groups, with the <strong>source</strong> of each deduction, as a badge: <em>Matrix</em> (the group joins the phase whose critical group is not conflicting with it; it opens as early and closes as late as the clearances allow, longest permitted green), otherwise <em>Same road</em> (label shared with a critical group, for example “Av. du Parc nord” and “sud”), otherwise <em>Opposite arrow</em> (direction opposite to that of a critical group on the intersection image). When the group already has its Start–End in the diagram, its values carry the <em>Entered</em> badge: the entered values prevail, and the deduction shown next to them is only an explanation, set back. The <em>Placement</em> column gives the status, in colour: <em>already set</em> (green: diagram values match the proposal), <em>to update</em> (amber: diagram values differ from the proposal, the <em>Update</em> button flashes), <em>with the cycle</em> (blue: Start–End empty, the group will be written by <em>Apply cycle</em>), <em>by hand</em> (orange: uncertain deduction, flagged “to check”, with a <strong>checkbox</strong> — ticking the group places it <strong>immediately</strong> with its proposed Start–End, and the chapter becomes validated; invalidating the chapter restores the previous state). A box only appears if a Start–End range is proposed. A legend under the table recalls these colours and those of the sources.</li>
+                    <li><strong>Vertical actuations (proposal):</strong> under the associated groups, the window proposes a vertical actuation zone for each phase. The zone ends at the earliest of the green ends of the phase's groups (contracting beyond would bring a group closer to its next conflicting group, at the expense of intergreen times) and contains no green start or end. It is lengthened as long as, on the contracted cycle, each group with traffic stays below the <em>target degree of saturation</em> and each shortened group keeps its minimum green; the <em>Limited by</em> column says what stops it. The target degree for zones can be set separately: <strong>90%</strong> by default, above the 85% of the cycle calculation, since a phase only contracts once its demand has been served. Two calculations: <em>Iterative</em> (default) — contracting one phase gives capacity back to the others, hence up to 3 passes; the target degree is then only met if all zones contract together (<em>Used cap. zone alone</em> column, in orange beyond it; degree given for information, since in principle the demand has been satisfied); <em>Cautious</em> — each zone is calculated alone, and the degree holds whatever the combination. <em>Apply cycle</em> writes the zones into the micro-regulation conditions, after the cycle and the associated groups: one “Adaptatif vertical” row per zone, abbreviation <em>AV</em> followed by the phase number (AV1, AV2…), description “Contraction théorique”, condition “Contraction si absence de demande sur …” to be adapted to the actual detection. The AV1, AV2… of a previous pass are replaced; the other conditions are not touched. Check the result in the Simulation tab.</li>
+                    <li><strong>Early cut-offs with shifts (proposal):</strong> under the vertical actuations, the window identifies the vehicle groups whose capacity used, at the proposed cycle, is below a threshold (81% by default, adjustable). Their available time is the green minus the effective green; about two thirds of it is proposed as an early cut-off, at the end of the green, without going below the minimum green. The conflicting groups that open next (all types) and can open earlier without an intergreen conflict with their other conflicting groups are set as <em>Action GF</em> (4 at most): the cut-off points to their green start, hence a shift. The <em>Not retained</em> column says which group prevents the others from shifting. If no shift is possible, nothing is proposed for that group. <em>Apply cycle</em> writes these cut-offs into the micro-regulation conditions (FA1, FA2…, “Fermeture théorique”, “Fermeture si absence de demande sur …”), replacing those of a previous pass. A cut-off that falls in a vertical actuation zone only takes effect when that zone is not contracted.</li>
+                    <li><strong>Bus rest points (proposal):</strong> for each group carrying a <strong>route code</strong> in the DA column, a rest point in the last 5 seconds of its green, at the instant when the most groups are on green (they all benefit from the wait), as late as possible in case of a tie. <em>Apply cycle</em> writes it: abbreviation “Att bus”, description “attente bus théorique maxi 10 secondes” (the value of TMABx, which sets the rest duration in simulation), condition “Attente quittée si TPPh_L<em>n</em> + DAx &gt; N + TMABx”, N being the time spent in the bus phase at the instant of the rest, minus 1. The group's route code is kept and used as the index of the variables: for a code T1, the condition uses DA1 and TMAB1 (and AVert1 where it appears), and the micro variable “TMAB1 = 10” is added if the plan does not have it. Without a digit in the code, x remains to be replaced. Only “attente bus théorique” rests from a previous pass are replaced; a rest written by hand is not touched.</li>
+                    <li><strong>Bubble phasing diagram:</strong> once the diagram is entered, the <em>Initialise from critical groups</em> button of the bubble phasing settings panel creates one bubble per phase, in the middle of its critical group's green.</li>
+                </ul>
+                <AideFigure nom="phasage.webp" legende="The bubble phasing frame: the displayed groups, and the Select all and Deselect all buttons." />
+                <h5 style={{ marginTop: '12px', marginBottom: '8px', color: '#aaa' }}>What the assistant leaves to the designer</h5>
+                <p>The assistant is an <strong>excellent starting point</strong>, not a turnkey design. It is all the more useful when you know what it does and what it leaves to the user:</p>
+                <ul>
+                    <li><strong>Input data:</strong> flows, coefficients, minimum greens and intergreen times are yours; the quality of the proposal follows that of the data.</li>
+                    <li><strong>Checking deductions:</strong> each placement shows its source; an uncertain deduction (ambiguous name, silent matrix) is flagged “to check” and left to you rather than applied automatically.</li>
+                    <li><strong>The scope of Webster's cycle:</strong> a recognised benchmark, it minimises the average vehicle delay, but on its own does not take into account pedestrian waiting, coordination with neighbouring intersections or priority given to public transport.</li>
+                    <li><strong>Phasing:</strong> number and order of phases, handling of left turns, place of pedestrians and cyclists.</li>
+                    <li><strong>Conditional operation:</strong> the assistant sizes the vertical actuation zones, but the contraction condition (detection, demand, bus priority) remains to be written; second window and skipping are then built on the base laid down.</li>
+                    <li><strong>Knowledge of the site:</strong> detailed geometry, visibility, user behaviour, the local authority's objectives.</li>
+                </ul>
+                <p>Designing a signal timing diagram is a <strong>discipline in its own right</strong>: balancing safety, capacity, waiting time, clarity for users and mobility strategy calls for the approach of a <strong>traffic engineer or expert</strong>. The assistant is designed to serve this expertise: it roughs out the subject methodically, so that the designer can focus on what makes a good signal plan.</p>
+            </section>
+
+            <section className="help-section">
+                <h4>Diagram analysis</h4>
+                <p>The <strong><VoirMenu chemin="Diagramme → Analyse du diagramme...">Diagram → Diagram analysis...</VoirMenu></strong> menu opens a window that <strong>reviews the active signal plan</strong> and gathers what it does not comply with: durations, waits, pedestrian crossings, intergreen matrix, signals, intersection image and capacity. It does not judge for you and changes nothing: it <strong>flags</strong>, you <strong>decide</strong>.</p>
+                <AideFigure nom="analyse.webp" legende="The analysis of plan PF_90: rules not respected, recommendations and points of attention, suggestions." />
+                <p>The point is to have, before delivering a report, a <strong>systematic review</strong> of the plan: input omissions, inconsistencies between the matrix and the diagram and settings that depart from the rules or good practice stand out without having to look for them. The analysis produces no rating or score: an intersection is not “good” or “bad” in itself, and a flagged point may be a deliberate choice.</p>
+                <p>Findings are grouped into three families, shown in this order:</p>
+                <ul>
+                    <li><strong>Rules not met (red, first).</strong> What must be corrected: green below the regulatory minimum, non-standard amber, wait beyond 120 s, matrix conflict, matrix symmetry not respected, inconsistent matrix cell, R11 and R14 on neighbouring arrows (non-compliant intersection)… These points affect the safety or regulatory validity of the plan.</li>
+                    <li><strong>Recommendations and points of attention (orange).</strong> Recommendations of the Certu guide that the plan does not apply (short cycle, refuge beyond 12 m, pedestrian delay) and <em>points of attention</em>, which are not faults but deserve a look: high capacity used, pedestrian wait beyond the tolerance threshold, low intergreen time, empty matrix.</li>
+                    <li><strong>Suggestions (blue).</strong> Useful additions with no urgency: green between the minimum and the rational capacity value, very long green, group without an arrow on the image, signal not entered, capacity used becoming significant.</li>
+                </ul>
+                <p>Conflicts of a group marked <em>switching</em> or <em>skipping</em> are not flagged, as in the conflict list: the operation is handled by micro-regulation.</p>
+                <p><strong>Groups without a type or without green are ignored.</strong> A plan under construction, or an intersection with groups not filled in, therefore triggers no alert about them; a counter at the top of the window shows how many groups have been left out. Each finding cites its groups (GFx), the action to take and its source — ISR article, Certu guide page or design rule.</p>
+                <p><strong>Adjustable thresholds.</strong> The <strong><VoirMenu chemin="Diagramme → Options → Réglage des seuils...">Diagram → Options → Threshold settings...</VoirMenu></strong> menu lets you change the values the analysis compares with the data: minimum green and comfort green, rational capacity green, desired pedestrian green, long green, waits (including the maximum pedestrian wait, 50 s by default), average pedestrian delay (30 s by default, whereas the Certu guide already considers 20 s abnormally long), minimum cycle, crossing without refuge, capacity thresholds (85 and 100%, average queue at 100 m) and left-turn thresholds (natural storage at 100 pcu/h, protection at 150, opposing traffic per lane, product of LT × opposing traffic). These values are saved for <strong>the whole application</strong>, across all projects; they never change the project itself. A <em>Reset</em> button restores the default values.</p>
+                <p>The window opens <strong>detached</strong>, movable to another screen, like the design assistant; if the browser blocks detached windows, or on a phone, it is displayed in the page. It is recalculated on every change to the plan, without having to reopen it.</p>
+            </section>
+
+            <section className="help-section">
+                <h4>Signal plan capacity and scenarios</h4>
+                <p>The <strong><VoirMenu chemin="Diagramme → Capacité des plans de feu…">Diagram → Signal plan capacity…</VoirMenu></strong> menu (available as soon as there are at least two signal plans) opens, in a <strong>movable, non-modal window</strong> (which can stay open while you work, even on a second screen), a comparison table of <strong>effective green</strong> and <strong>capacity used</strong> across several signal plans. Goal: spot at a glance which programme best absorbs the traffic and where each signal plan reaches saturation.</p>
+                <ul>
+                    <li><strong>Signal plans and scenarios:</strong> the drop-down list offers the signal plans to tick and, indented under each, its scenarios saved in the Simulation tab. A plan is evaluated at its nominal values; a scenario, on the simulated diagram of its actions (simulated cycle, recalculated greens). You can thus line up the day's programmes (peak, off-peak, night), several versions of a diagram, or a plan and its micro-regulation variants. A plan whose traffic dataset is empty is greyed out, and so are its scenarios; with a single dataset applied to all, they all become available again.</li>
+                    <li><strong>Traffic dataset:</strong> two modes. <em>“Dataset associated with each PF”</em> — each signal plan uses its own traffic dataset. <em>A single dataset</em> (HPM, HPS, HC…) — the same traffic is applied to all ticked signal plans, which isolates the effect of the plan with equal traffic. Datasets with no data entered appear greyed out and cannot be selected.</li>
+                    <li><strong>Reading the table:</strong> one row per vehicle signal group, one column per plan or scenario showing Traffic, Eff. green and Used cap.. The <em>Show effective green</em> box hides or restores the Eff. green column. When all columns share the same traffic, a single Traffic column is shown at the start to avoid repetition. Capacity used is coloured according to the usual thresholds (green &lt; 76%, orange ≤ 85%, red ≤ 100%, black &gt; 100%).</li>
+                    <li><strong>Nominal values:</strong> each signal plan is evaluated with its own green and its own cycle, without micro-regulation actions — that is the point of a comparison between programmes. Only second windows count in the green, to match the values of the Traffic table.</li>
+                    <li><strong>Printed report:</strong> the <em>Signal plan capacity and scenarios</em> box in <em><VoirMenu chemin="Fichier → Imprimer le projet…">File → Print project…</VoirMenu></em> adds the table at the end of the report, as set in this window (plans, scenarios, traffic dataset, effective green). These settings are saved with the project.</li>
+                    <li><strong>Export (PNG):</strong> the button generates an image of the table, downloads it and copies it to the clipboard, ready to paste into a report or an email (colours included).</li>
+                </ul>
+            </section>
+
+            <section id="help-agent-ia" className="help-section">
+                <h4>With an AI agent</h4>
+                <p>TraCflux is a design tool, and you are the designer. An AI agent, for example a <a href="https://molted.studio/dreams/ai-agent-for-traffic-signal-design" target="_blank" rel="noopener noreferrer" className="help-lien">Molted agent</a>, can use it at your request, in a browser, to prepare and check the work.</p>
+                <p><strong>What it brings</strong></p>
+                <ul>
+                    <li>It enters the signal groups, traffic flows and intergreen times you provide into a project.</li>
+                    <li>It runs the design assistant, conflict detection and diagram analysis, then summarises the results for you.</li>
+                    <li>It compares the capacity used across several signal plans and scenarios.</li>
+                    <li>It prepares the printed report.</li>
+                </ul>
+                <p><strong>Its limits</strong></p>
+                <ul>
+                    <li>It can make mistakes: misread a count or a drawing, swap two groups, fill in missing data with an assumption.</li>
+                    <li>It does not know the site: visibility, actual behaviour, the operator's constraints.</li>
+                    <li>TraCflux checks the plan against the data entered. If an intergreen time is wrong, the absence of conflicts proves nothing.</li>
+                    <li>Neither the agent nor TraCflux certifies that a plan complies with regulations.</li>
+                    <li>TraCflux keeps your projects on your computer, but files you hand to an agent leave it. Check that you are allowed to share them.</li>
+                </ul>
+                <p><strong>You stay in control</strong></p>
+                <p>Phasing, minimum greens, intergreen times, priorities and micro-regulation conditions remain your decisions. Ask the agent for the source of each value and the list of its assumptions, then review the project in TraCflux. What it produces remains a draft until a qualified person has checked and approved it.</p>
+            </section>
+
+            <h3 id="help-onde-verte" style={{ color: '#4ecdc4', borderBottom: '1px solid #4ecdc4', paddingBottom: '8px', marginTop: '32px', marginBottom: '16px' }}>Chapter 7 — Green wave</h3>
+
+            <section className="help-section">
+                <h4>Overview</h4>
+                <p>A green wave coordinates the traffic signals along a road corridor so that road users progress smoothly, without stopping at successive signals.</p>
+                <p>Directly linked to the signal plans of your intersections, the green wave is built and updated in real time: change an offset, switch signal plan or adjust a speed, and the time-space diagram is redrawn instantly. Each intersection you add automatically retrieves its data from the saved project, keeping your signal timing diagrams and the corridor coordination consistent at all times. Synchronisation, global or individual signal plan switching and the immediate display of bandwidths make this tool a genuine assistant for optimising the flow along your corridors.</p>
+            </section>
+
+            <section className="help-section">
+                <h4>Getting started</h4>
+                <p>The most intuitive method is to start with the <strong>southernmost</strong> intersection on the corridor, then add the following ones towards the north. The distances between intersections are adjusted afterwards.</p>
+                <p>If you later want to add an intersection located further south on the green wave, you can enter <strong>negative</strong> distances. This avoids re-entering all the distances between the existing intersections.</p>
+            </section>
+
+            <section className="help-section">
+                <h4>Creating a green wave</h4>
+                <ul>
+                    <li><strong>File → Green wave menu:</strong> Opens the creation wizard</li>
+                    <li><strong>Adding intersections:</strong> Select saved projects and add them to the list (at least 2 intersections required)</li>
+                    <li><strong>Signal plan:</strong> For each intersection, choose the signal plan (PF) to use</li>
+                    <li><strong>Signal groups:</strong> Assign one group for the outbound direction (outbound GF) and one for the inbound direction (inbound GF)</li>
+                    <li><strong>Distances:</strong> Enter the distance in metres for each direction. The inbound distance is pre-filled automatically (outbound distance + 20 m)</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Interaction with signal plans</h4>
+                <p>The green wave is directly linked to the intersection data:</p>
+                <ul>
+                    <li><strong>Data loading:</strong> Groups, green times, offsets and cycle times are automatically extracted from the signal plan selected for each intersection</li>
+                    <li><strong>Individual PF switching:</strong> In the input data table, change an intersection's PF to see the effect on the diagram instantly</li>
+                    <li><strong>Global PF switching:</strong> The selector at the top of the page switches all intersections to the same signal plan at once. Settings (speeds, offsets) are saved and restored automatically for each PF</li>
+                    <li><strong>Synchronisation:</strong> The "Synchronise" button reloads the data of all intersections from the saved projects, bringing in the changes made to the signal timing diagrams</li>
+                    <li><strong>Cycle conflict detection:</strong> If an intersection has a different cycle from the others, its row is highlighted in red in the table</li>
+                    <li><strong>Actions taken into account:</strong> Second windows and early starts defined in the micro-regulation conditions are shown on the green wave diagram</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Time-space diagram</h4>
+                <p>The diagram shows the green phases of each intersection against time (horizontal axis) and distance (vertical axis):</p>
+                <ul>
+                    <li><strong>Green bars:</strong> Green phases of the outbound group, placed at the outbound GF distance</li>
+                    <li><strong>Orange bars:</strong> Green phases of the inbound group, placed at the inbound GF distance</li>
+                    <li><strong>Speed lines (dashed):</strong> Show the progression of vehicles:
+                        <ul>
+                            <li><span style={{color: '#4CAF50'}}>Green</span>: Outbound direction (bottom to top)</li>
+                            <li><span style={{color: '#FF9800'}}>Orange</span>: Inbound direction (top to bottom)</li>
+                        </ul>
+                    </li>
+                    <li><strong>Bandwidths:</strong> Semi-transparent coloured areas showing the time window in which vehicles can pass through all intersections without stopping. The width in seconds is shown in the legend</li>
+                    <li><strong>Multi-cycle display:</strong> Choose to display 2 or 3 cycles for a better view of the coordination</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Interactive controls</h4>
+                <ul>
+                    <li><strong>Speeds:</strong> Adjust the outbound and inbound speeds (10 to 130 km/h) to change the slope of the speed lines and the bandwidth calculation</li>
+                    <li><strong>Dragging speed lines:</strong> Click and drag a speed line horizontally to adjust the offset in seconds. The line becomes thicker while dragging</li>
+                    <li><strong>Zoom X:</strong> Slider from 3 to 20 pixels/second to adjust the time scale</li>
+                    <li><strong>Zoom Y:</strong> Slider from 0.5 to 3 pixels/metre to adjust the distance scale</li>
+                    <li><strong>Speed lines:</strong> Checkbox to show or hide the guide lines</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Input data table</h4>
+                <ul>
+                    <li><strong>Order:</strong> Reorder the intersections with the ↑ and ↓ buttons</li>
+                    <li><strong>Intersection:</strong> Project name (read-only, taken from the saved project)</li>
+                    <li><strong>PF:</strong> Individual choice of signal plan for each intersection</li>
+                    <li><strong>Cycle:</strong> Cycle time (highlighted in red if it differs from the reference cycle, i.e. the most frequent cycle)</li>
+                    <li><strong>Outbound GF:</strong> Signal group and distance (in metres) for the outbound direction</li>
+                    <li><strong>Inbound GF:</strong> Signal group and distance (in metres) for the inbound direction</li>
+                    <li><strong>Add:</strong> The "+" button adds new intersections to the list</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Toolbar</h4>
+                <ul>
+                    <li><strong>Out. speed / In. speed:</strong> Outbound and inbound speeds in km/h (10 to 130). They set the slope of the guide lines and the bandwidth calculation.</li>
+                    <li><strong>Zoom X:</strong> Horizontal scale of the diagram (in px/s)</li>
+                    <li><strong>Zoom Y:</strong> Vertical scale of the diagram (in px/m)</li>
+                    <li><strong>Cycles:</strong> Number of cycles displayed (2 or 3)</li>
+                    <li><strong>Guide lines:</strong> Shows or hides the diagonal speed lines on the diagram</li>
+                    <li><strong>Synchronise:</strong> Refreshes the data (offset, green time, cycle) from the saved projects for the selected signal plan of each intersection</li>
+                    <li><strong>Save:</strong> Exports the green wave to a JSON file on disk</li>
+                    <li><strong>Print:</strong> Generates a printable version of the diagram in A4 landscape with legend, speeds and bandwidths</li>
+                </ul>
+            </section>
+
+            <section className="help-section">
+                <h4>Saving and loading</h4>
+                <ul>
+                    <li><strong>Creation:</strong> The Green wave → Create a green wave menu creates a new green wave and opens it in a new tab</li>
+                    <li><strong>Opening:</strong> The Green wave → Open a green wave menu loads an existing green wave from local storage</li>
+                    <li><strong>Settings per PF:</strong> Speeds, offsets and display options are saved separately for each signal plan, making it easy to compare different scenarios</li>
+                </ul>
+            </section>
+
+            <h3 style={{ color: '#4ecdc4', borderBottom: '1px solid #4ecdc4', paddingBottom: '8px', marginTop: '32px', marginBottom: '16px' }}>Glossary</h3>
+
+            <section className="help-section">
+                <h4>Glossary</h4>
+                <dl style={{ margin: 0 }}>
+                    <dt><strong>Vertical actuation (adaptatif vertical)</strong></dt>
+                    <dd>Neutralisation of part of the cycle in order to shorten it. Shown in the diagram as a blue rectangle.</dd>
+
+                    <dt><strong>Phase switching (aiguillage de phase)</strong></dt>
+                    <dd>Control function that dynamically chooses the next phase among several possible options, according to the actual arrival of road users or the traffic situation. Set or removed manually on a group with <em>Alt+A</em>.</dd>
+
+                    <dt><strong>Time before green (AVer)</strong></dt>
+                    <dd>Variable giving the time remaining before a group's green appears. Used in micro-regulation conditions to trigger an action just before a signal turns green. Recognised with or without the final T (AVer also covers the spelling AVert).</dd>
+
+                    <dt><strong>Bandwidth (start / end)</strong></dt>
+                    <dd>Markers showing the limits of a vehicle's progression from one signal to the next along a corridor. They are entered in the conditions table but are purely a matter of representation: drawing shortcuts, not actions affecting the signal plan. Shown in the diagram as dotted green arrows.</dd>
+
+                    <dt><strong>Lane coefficient</strong></dt>
+                    <dd>Weighting applied to the theoretical saturation flow of a lane to reflect local features (gradient, left turn, width, etc.). Used in capacity and degree of saturation calculations.</dd>
+
+                    <dt><strong>Movement (courant)</strong></dt>
+                    <dd>Text description of the traffic movement associated with the signal group (e.g. “North entry”, “East left turn”).</dd>
+
+                    <dt><strong>Cycle</strong></dt>
+                    <dd>Total duration (in seconds) of one complete sequence of the intersection's phases. Main parameter of the diagram.</dd>
+
+                    <dt><strong>DA (approach time)</strong></dt>
+                    <dd>Travel time between a call point (detector or geographical position) and the stop line. Used in particular for bus priority and anticipation arrows.</dd>
+
+                    <dt><strong>Signal timing diagram</strong></dt>
+                    <dd>Time-based representation of a signal cycle, in which each group has a row and each period (green, amber, red) is shown as a coloured bar.</dd>
+
+                    <dt><strong>Phase skipping</strong></dt>
+                    <dd>Removal of a phase from the cycle when it is not demanded.</dd>
+
+                    <dt><strong>Early cut-off</strong></dt>
+                    <dd>Action that shortens a signal group's green time by bringing its end forward. Shown by a brace at the end of the green. When it is linked to an action on another signal group (<em>Action GF</em> field), it is also called <em>shifting</em>.</dd>
+
+                    <dt><strong>Anticipation arrow</strong></dt>
+                    <dd>Visual indication shown as a flashing amber bar, representing a visual device for drivers (approach signal) upstream of the signal group.</dd>
+
+                    <dt><strong>Signal group control</strong></dt>
+                    <dd>Control mode in which each signal group (GF) is driven independently, with its own green times and conditions. Offers fine granularity but requires rigorous coordination.</dd>
+
+                    <dt><strong>Phase control</strong></dt>
+                    <dd>Control mode in which compatible groups are gathered into phases that are driven synchronously. Simplifies configuration at the cost of less flexibility than signal group control.</dd>
+
+                    <dt><strong>Shifting (glissement)</strong></dt>
+                    <dd>Effect of an early cut-off linked to an action on another signal group (via the <em>Action GF</em> field): the start or end of the target group's green is moved in step with the source group. Propagates control between linked groups without copying the instruction.</dd>
+
+                    <dt><strong>Signal group (GF)</strong></dt>
+                    <dd>Set of traffic signals for the same movement, controlled simultaneously. Also called a <em>signal line</em> in some professional contexts. Each GF is defined by a type (VL, TC, Pedestrian, Cyclist), a movement, a minimum green time and period durations.</dd>
+
+                    <dt><strong>HPM, HPS, HC, HN</strong></dt>
+                    <dd>Standard periods used to characterise traffic:
+                        <ul style={{ marginTop: '4px' }}>
+                            <li><strong>HPM</strong> — Morning peak hour</li>
+                            <li><strong>HPS</strong> — Evening peak hour</li>
+                            <li><strong>HC</strong> — Off-peak hour (or average hour)</li>
+                            <li><strong>HN</strong> — Night hour</li>
+                        </ul>
+                    </dd>
+
+                    <dt><strong>CO point (instant CO)</strong></dt>
+                    <dd>Fixed point in the cycle where the controller waits for coordination. Shown in the diagram by vertical orange arrows.</dd>
+
+                    <dt><strong>Intergreen (time)</strong></dt>
+                    <dd>Minimum clearance time (in seconds) to be observed between the end of one group's green and the start of a conflicting group's green. Stored in the intergreen matrix.</dd>
+
+                    <dt><strong>Intergreen matrix</strong></dt>
+                    <dd>NxN table (N = number of groups) giving the clearance times required between each pair of conflicting groups. Enables automatic conflict detection in the diagram.</dd>
+
+                    <dt><strong>Micro-regulation</strong></dt>
+                    <dd>Set of mechanisms (actuation, skipping, early cut-off/early start, priority…) used to adjust the cycle according to actual demand (detections, buses, pedestrians).</dd>
+
+                    <dt><strong>Green wave</strong></dt>
+                    <dd>Time coordination of several successive intersections along the same corridor, so that a vehicle travelling at the design speed meets green signals continuously.</dd>
+
+                    <dt><strong>Early start</strong></dt>
+                    <dd>Counterpart of the early cut-off: it brings forward the start of a signal group's green relative to its nominal timing.</dd>
+
+                    <dt><strong>Phase</strong></dt>
+                    <dd>Part of the cycle during which a set of compatible groups is green at the same time.</dd>
+
+                    <dt><strong>Bubble phasing diagram</strong></dt>
+                    <dd>Compact graphical representation of the phases of a cycle as coloured bubbles, used as an overview of the signal plan.</dd>
+
+                    <dt><strong>Signal plan (PF)</strong></dt>
+                    <dd>Complete timing configuration of a signal cycle (durations, offsets, actions). A project can contain several signal plans (PF1, PF2, ...) to compare scenarios or handle different time periods.</dd>
+
+                    <dt><strong>Rest point</strong></dt>
+                    <dd>Fixed point in the cycle where the controller waits for an event. Shown in the diagram by vertical red arrows.</dd>
+
+                    <dt><strong>Bus priority</strong></dt>
+                    <dd>Set of mechanisms (green extension, phase skipping, rest point, etc.) giving a time advantage to public transport vehicles detected on the approach to the intersection.</dd>
+
+                    <dt><strong>Pedestrian priority</strong></dt>
+                    <dd>A13b-type sign warning of a conflict between a pedestrian period given priority and a turning movement.</dd>
+
+                    <dt><strong>Second window</strong></dt>
+                    <dd>Additional signal period for a group, allowing a second green in the cycle — used for some movements that need two slots (two-way pedestrian crossing, for example).</dd>
+
+                    <dt><strong>BTS sync</strong></dt>
+                    <dd>Synchronisation action of the “system time base” (BTS) type — aligns the local cycle with an external synchronisation signal (e.g. coordination of cascaded intersections). Shown in the diagram by vertical blue arrows.</dd>
+
+                    <dt><strong>TMAB (maximum bus waiting time)</strong></dt>
+                    <dd>Maximum waiting time allowed for a bus at the intersection. Used as a threshold in bus priority micro-regulation conditions.</dd>
+
+                    <dt><strong>TPPh (time spent in phase)</strong></dt>
+                    <dd>Micro-regulation variable giving the time elapsed since the start of the current phase. Used in conditions (e.g. extend the green while TPPh {'<'} X).</dd>
+
+                    <dt><strong>Minimum green (Vm)</strong></dt>
+                    <dd>Mandatory minimum green time of a group, ensuring safety and comfort for road users (full pedestrian crossing, vehicle clearance, etc.). Threshold below which an alert is raised.</dd>
+                </dl>
+            </section>
+        </>
+);
 
 export default HelpContent;

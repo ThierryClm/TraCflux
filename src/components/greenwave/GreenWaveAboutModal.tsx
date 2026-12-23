@@ -1,4 +1,5 @@
 import { APP_NAME, APP_VERSION, APP_DESCRIPTION } from '../../version';
+import { selon, t } from '../../i18n';
 import ReglementationAppliquee from '../ReglementationAppliquee';
 
 interface GreenWaveAboutModalProps {
@@ -21,14 +22,14 @@ const GreenWaveAboutModal = ({ onClose, showCredits = false }: GreenWaveAboutMod
                     {APP_NAME}
                 </div>
                 <div style={{ fontSize: '1.1em', color: '#aaa', marginBottom: '4px' }}>
-                    Version {APP_VERSION}
+                    {t('Version {version}', { version: APP_VERSION })}
                 </div>
                 <div style={{ fontSize: '0.9em', color: '#888', marginBottom: '12px' }}>
                     {APP_DESCRIPTION}
                 </div>
                 <div style={{ fontSize: '0.95em', marginBottom: '12px' }}>
-                    <div>Module <strong>Onde verte</strong></div>
-                    <div style={{ marginTop: '4px', color: '#aaa' }}>Conception d'ondes vertes bidirectionnelles modérantes</div>
+                    <div>{selon(<>Module <strong>Onde verte</strong></>, <><strong>Green wave</strong> module</>)}</div>
+                    <div style={{ marginTop: '4px', color: '#aaa' }}>{t("Conception d'ondes vertes bidirectionnelles modérantes")}</div>
                 </div>
                 <div style={{ fontSize: '0.85em', color: '#888', lineHeight: '1.6' }}>
                     {showCredits && (
@@ -36,12 +37,14 @@ const GreenWaveAboutModal = ({ onClose, showCredits = false }: GreenWaveAboutMod
                             <hr style={{ border: 'none', borderTop: '1px solid #444', margin: '12px 0' }} />
                             <div>
                                 <div>
-                                    Développée en <strong>TypeScript</strong> avec <strong>React</strong> et <strong>Vite</strong>
-                                    {' '}· application web installable (PWA)
+                                    {selon(
+                                        <>Développée en <strong>TypeScript</strong> avec <strong>React</strong> et <strong>Vite</strong> · application web installable (PWA)</>,
+                                        <>Built in <strong>TypeScript</strong> with <strong>React</strong> and <strong>Vite</strong> · installable web app (PWA)</>,
+                                    )}
                                 </div>
                                 <div style={{ marginTop: '4px' }}>© 2026 Thierry Colmon</div>
                                 <div style={{ marginTop: '4px' }}>
-                                    Licence{' '}
+                                    {t('Licence')}{' '}
                                     <a
                                         href="https://www.gnu.org/licenses/agpl-3.0.html"
                                         target="_blank"
@@ -50,7 +53,7 @@ const GreenWaveAboutModal = ({ onClose, showCredits = false }: GreenWaveAboutMod
                                     >
                                         GNU AGPL v3
                                     </a>
-                                    {' '}· Code source :{' '}
+                                    {' '}· {t('Code source :')}{' '}
                                     <a
                                         href="https://github.com/ThierryClm/TraCflux"
                                         target="_blank"
@@ -70,7 +73,7 @@ const GreenWaveAboutModal = ({ onClose, showCredits = false }: GreenWaveAboutMod
                     onClick={onClose}
                     style={{ marginTop: '12px' }}
                 >
-                    Fermer
+                    {t('Fermer')}
                 </button>
             </div>
         </div>

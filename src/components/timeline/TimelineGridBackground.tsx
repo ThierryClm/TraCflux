@@ -2,6 +2,7 @@ import React, { type ReactNode } from 'react';
 import type { Groupe, Matrice } from '../../types/projet';
 import EmptyState from '../EmptyState';
 import type { TimelineSimulationResult } from './timelineTypes';
+import { t } from '../../i18n';
 
 interface TimelineEmptyStateProps {
     conflictMatrix: Matrice;
@@ -22,16 +23,16 @@ export const TimelineEmptyState = ({ conflictMatrix, groups, aDesActions = false
         && conflictMatrix.length > 0
         && conflictMatrix.every((row) => row.every((value) => value === '' || value === null || value === undefined));
     const steps = [];
-    if (formEmpty) steps.push('Renseigner le formulaire des groupes de feu (onglet Configuration)');
-    if (matrixEmpty) steps.push('Renseigner la matrice des temps interverts');
-    steps.push('Saisir les durées de vert pour voir les phases apparaître');
+    if (formEmpty) steps.push(t('Renseigner le formulaire des groupes de feu (onglet Configuration)'));
+    if (matrixEmpty) steps.push(t('Renseigner la matrice des temps interverts'));
+    steps.push(t('Saisir les durées de vert pour voir les phases apparaître'));
 
     return (
         <div className="empty-state-overlay">
             <EmptyState
                 icon="diagram"
-                title="Diagramme vide"
-                hint={`Veuillez :\n${steps.map((step) => `•  ${step}`).join('\n')}`}
+                title={t('Diagramme vide')}
+                hint={`${t('Veuillez :')}\n${steps.map((step) => `•  ${step}`).join('\n')}`}
             />
         </div>
     );
@@ -90,7 +91,7 @@ const TimelineGridBackground = ({
                     <div
                         className="ruler-playback"
                         style={{ width: `${(((playbackTime % timeWindow) + timeWindow) % timeWindow) * pixelsPerSecond}px` }}
-                        title={tip(`Animation en cours — ${Math.floor(playbackTime)}s / ${timeWindow}s`)}
+                        title={tip(t('Animation en cours — {t}s / {total}s', { t: Math.floor(playbackTime), total: timeWindow }))}
                     />
                 )}
                 {reperesRegle}
@@ -105,9 +106,11 @@ const TimelineGridBackground = ({
                         width: `${restPoint.duration * pixelsPerSecond}px`,
                         height: `${overlayHeight}px`
                     }}
-                    title={tip(`${restPoint.source === 'Synchro BTS' ? 'Attente BTS' : 'Point de repos'} — ${restPoint.duration}s à t=${restPoint.originalDeb}s`)}
+                    title={tip(restPoint.source === 'Synchro BTS'
+                        ? t('Attente BTS — {d}s à t={deb}s', { d: restPoint.duration, deb: restPoint.originalDeb })
+                        : t('Point de repos — {d}s à t={deb}s', { d: restPoint.duration, deb: restPoint.originalDeb }))}
                 >
-                    <span className="rest-point-label" style={restPoint.source === 'Synchro BTS' ? { top: `${rulerHeight + 4}px` } : undefined}>{restPoint.source === 'Synchro BTS' ? 'Attente BTS' : 'Repos'}</span>
+                    <span className="rest-point-label" style={restPoint.source === 'Synchro BTS' ? { top: `${rulerHeight + 4}px` } : undefined}>{restPoint.source === 'Synchro BTS' ? t('Attente BTS') : t('Repos')}</span>
                 </div>
             ))}
 

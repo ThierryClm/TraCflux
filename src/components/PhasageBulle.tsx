@@ -5,6 +5,7 @@ import type { ActionMicro, FlecheCarrefour, Groupe } from '../types/projet';
 import type { SimulationResult } from '../simulation';
 import './PhasageBulle.css';
 import { MentionVerrou, ZoneVerrouSaisie } from '../utils/verrouSaisie';
+import { t } from '../i18n';
 
 /** Unité des longueurs émises : pixels à l'écran, millimètres sur la feuille. */
 export type UniteLongueur = 'px' | 'mm';
@@ -518,8 +519,8 @@ const PhasageBulle = ({
                         transform: 'translate(-100%, -100%)'
                     }}
             >
-                <span className="phase-number">Phase {index + 1}</span>
-                <span className="phase-time-display">Seconde {time}</span>
+                <span className="phase-number">{t('Phase {n}', { n: index + 1 })}</span>
+                <span className="phase-time-display">{t('Seconde {s}', { s: time })}</span>
             </div>
         );
     };
@@ -598,7 +599,7 @@ const PhasageBulle = ({
         <ZoneVerrouSaisie section="phasages"><div className="phasage-bulle-container">
             <div className="phasage-bulle-header">
                 <div className="phasage-title-section">
-                    <h3>Phasage bulle <MentionVerrou section="phasages" /></h3>
+                    <h3>{t('Phasage bulle')} <MentionVerrou section="phasages" /></h3>
                     {(planName || intersectionName) && (
                         <span className="phasage-plan-name">
                             {planName && intersectionName
@@ -609,18 +610,18 @@ const PhasageBulle = ({
                 </div>
                 <div className="phasage-controls">
                     <label className="phasage-slider-label">
-                        Bulles
+                        {t('Bulles')}
                         <input type="range" min="50" max="150" value={bubbleScaleUser} onChange={(e) => { const v = parseInt(e.target.value, 10); setBubbleScaleUser(v); onBubbleScaleChange?.(v); }} className="phasage-slider" />
                     </label>
                     <label className="phasage-slider-label">
-                        H/L
+                        {t('H/L')}
                         <input type="range" min="50" max="150" value={bubbleRatioUser} onChange={(e) => { const v = parseInt(e.target.value, 10); setBubbleRatioUser(v); onBubbleRatioChange?.(v); }} className="phasage-slider" />
                     </label>
                     <label className="phasage-slider-label">
-                        Ellipse
+                        {t('Ellipse')}
                         <input type="range" min="50" max="150" value={ellipseScaleUser} onChange={(e) => { const v = parseInt(e.target.value, 10); setEllipseScaleUser(v); onEllipseScaleChange?.(v); }} className="phasage-slider" />
                     </label>
-                    <span className="phasage-info">Cycle: {cycleLength}s</span>
+                    <span className="phasage-info">{t('Cycle: {n}s', { n: cycleLength })}</span>
                 </div>
             </div>
 

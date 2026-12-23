@@ -14,6 +14,7 @@ import { booleenDuMode, lireModeAffichage, modeDuBooleen, type ModeAffichage } f
 import type { CadrageImage, Projet } from '../types/projet';
 import type { EtatProjet } from './useTrafficLight';
 import type { RecentDirectory, RecentDirectoryType } from './useRecentDirectories';
+import { t } from '../i18n';
 
 type StateSetter<T> = Dispatch<SetStateAction<T>>;
 
@@ -135,6 +136,110 @@ const useFileOperations = ({
         window.alert(dialogue.message);
         return Promise.resolve();
     }, [showAlert]);
+
+    /**
+     * Installe un projet lu (fichier ouvert, ou étude reprise après un
+     * changement de langue) : état, noms, indicateur « modifié », mise en
+     * page, cadrage de l'image et options du dossier. `charger` permet de
+     * rester en mode exemple (loadFullStateRaw) ; par défaut, on en sort.
+     */
+    const appliquerProjetOuvert = (
+        data: EtatProjet & Record<string, unknown>,
+        nomFichier: string,
+        charger: (etat: EtatProjet) => unknown = loadFullState,
+    ) => {
+        charger({
+            ...data,
+            ...nomsALOuverture(nomFichier, data.intersectionName, data.projectName)
+        });
+
+        // Active l'interface principale (sortie de l'écran d'accueil).
+        setHasActiveProject?.(true);
+
+        // Mémoriser le chemin du projet
+        setCurrentProjectPath(nomFichier);
+        setProjectModified(true); // active "Nouveau projet" dans le menu
+        projectModifiedSkipRef.current = true; // absorbe le prochain changement de deps
+        setHasUnsavedChanges(false); // pas de modifications non sauvegardées
+
+        // Hauteur du diagramme : donnée de projet. Absente du fichier, on
+        // repart de la hauteur automatique — sans quoi le projet héritait de
+        // celle du précédent. resetDiagramHeight et non setDiagramHeight(null) :
+        // il efface aussi la valeur mémorisée par le navigateur, qui sinon
+        // reviendrait au prochain rechargement.
+        if (data.diagramHeight !== undefined && data.diagramHeight !== null) {
+            setDiagramHeight(data.diagramHeight);
+        } else {
+            resetDiagramHeight?.();
+        }
+
+        // Rognage et zoom de l'image détachée : données du projet. Absents
+        // du fichier (projet antérieur, ou jamais rogné), on repart du
+        // cadrage neutre — hériter de celui du projet précédent n'a pas de
+        // sens et laissait les curseurs déjà engagés au premier détachement.
+        setFloatingCrop(data.floatingCrop !== undefined ? data.floatingCrop : { ...DEFAULT_CROP });
+        setFloatingZoom(data.floatingZoom !== undefined ? data.floatingZoom : DEFAULT_ZOOM);
+        markLegacyCrop?.(data.floatingCrop !== undefined && data.floatingCropBasis !== CROP_BASIS);
+
+        // Restaurer les options de mise en page sauvegardées dans le projet :
+        // - Format moderne : data.layoutOptions = { showParameters, showComments, showRemarks, showActionDescription, showFloating* }
+        // - Format ancien (rétrocompatibilité) : auto-détection des coches
+        //   commentaires/remarques selon la présence de contenu
+        if (data.layoutOptions && typeof data.layoutOptions === 'object') {
+            const lo = data.layoutOptions;
+            // Absent d'un projet enregistré avant que l'option n'existe :
+            // panneau affiché, comme pour un projet neuf.
+            setSidebarVisible(typeof lo.showParameters === 'boolean' ? lo.showParameters : true);
+            const modeCommentaires = lireModeAffichage(lo, 'comments');
+            const modeRemarques = lireModeAffichage(lo, 'remarks');
+            if (modeCommentaires) setCommentsMode(modeCommentaires);
+            if (modeRemarques) setRemarksMode(modeRemarques);
+            const modeDescription = lireModeAffichage(lo, 'description');
+            if (modeDescription) setDescriptionMode(modeDescription);
+
+            // Détachements de fenêtres : on applique directement les
+            // valeurs du projet. Pas de close-then-reopen : le setTimeout
+            // casserait la chaîne « geste utilisateur » du clic d'origine
+            // et déclencherait le bloqueur de popups du navigateur.
+            if (typeof lo.showFloatingForm === 'boolean') setShowFloatingForm(lo.showFloatingForm);
+            if (typeof lo.showFloatingMatrix === 'boolean') setShowFloatingMatrix(lo.showFloatingMatrix);
+            if (typeof lo.showFloatingTraffic === 'boolean') setShowFloatingTraffic(lo.showFloatingTraffic);
+            if (typeof lo.showFloatingImage === 'boolean') setShowFloatingImage(lo.showFloatingImage);
+            if (typeof lo.showFloatingConditions === 'boolean') setShowFloatingConditions(lo.showFloatingConditions);
+            if (typeof lo.showFloatingVariables === 'boolean') setShowFloatingVariables(lo.showFloatingVariables);
+            if (typeof lo.showFloatingRemarks === 'boolean') setShowFloatingRemarks(lo.showFloatingRemarks);
+        } else {
+            const hasComments = data.groups?.some(g => g.comment && g.comment.trim() !== '') || (data.pfTabs || []).some(pf => pf.diagram?.some(d => d.comment && d.comment.trim() !== ''));
+            setCommentsMode(modeDuBooleen(!!hasComments));
+            const pfList = data.pfTabs || [];
+            const hasRemarks = pfList.some(pf => pf.remarques && pf.remarques.trim() !== '');
+            setRemarksMode(modeDuBooleen(!!hasRemarks));
+
+            // Projet ancien sans layoutOptions : on décoche tous les
+            // détachements pour repartir d'un espace de travail propre.
+            // L'utilisateur détachera ce dont il a besoin pour ce projet.
+            setSidebarVisible(true);
+            setShowFloatingForm(false);
+            setShowFloatingMatrix(false);
+            setShowFloatingTraffic(false);
+            setShowFloatingImage(false);
+            setShowFloatingConditions(false);
+            setShowFloatingVariables(false);
+            setShowFloatingRemarks(false);
+        }
+
+        // Restaurer les options du dossier d'impression
+        if (data.dossierSections && Object.keys(data.dossierSections).length > 0) {
+            setDossierSections(data.dossierSections);
+        }
+
+        // Ramène les popups détachées au premier plan : après l'ouverture
+        // d'un projet, le focus est revenu sur la fenêtre principale et
+        // les popups peuvent passer derrière. Sans ça, l'utilisateur doit
+        // cliquer sur la fenêtre principale pour les voir réapparaître.
+        setTimeout(() => bringAllPopupsToFront(null), 100);
+    };
+
     // Ouvrir un fichier JSON avec File System Access API
     const handleOpenFileWithPicker = useCallback(async () => {
         if (!window.showOpenFilePicker) {
@@ -147,7 +252,7 @@ const useFileOperations = ({
         try {
             const options: FilePickerOptionsLike = {
                 types: [{
-                    description: 'Fichiers Projet',
+                    description: t('Fichiers Projet'),
                     accept: { 'application/json': ['.json'] }
                 }],
                 multiple: false
@@ -164,7 +269,7 @@ const useFileOperations = ({
 
             // Validation du contenu avant parsing
             if (!content || content.trim() === '') {
-                alertFn({ title: 'Fichier vide', message: 'Le fichier est vide.' });
+                alertFn({ title: t('Fichier vide'), message: t('Le fichier est vide.') });
                 return;
             }
 
@@ -174,20 +279,20 @@ const useFileOperations = ({
             } catch (parseError) {
                 console.error('Erreur parsing JSON:', parseError);
                 alertFn({
-                    title: 'Fichier JSON invalide',
-                    message: 'Le fichier JSON est invalide ou corrompu.\n\nDétails : ' + parseError.message + '\n\nEssayez d\'ouvrir le fichier dans un éditeur de texte pour vérifier sa structure.'
+                    title: t('Fichier JSON invalide'),
+                    message: t('Le fichier JSON est invalide ou corrompu.\n\nDétails : {details}\n\nEssayez d\'ouvrir le fichier dans un éditeur de texte pour vérifier sa structure.', { details: parseError.message })
                 });
                 return;
             }
 
             const validation = validateProject(data);
             if (!validation.ok) {
-                alertFn({ title: 'Fichier incompatible', message: validation.error });
+                alertFn({ title: t('Fichier incompatible'), message: validation.error });
                 return;
             }
             if (validation.warnings.length > 0) {
                 console.warn('Avertissements validation projet :', validation.warnings);
-                toast.info(`Projet chargé avec ${validation.warnings.length} avertissement(s) — voir console`);
+                toast.info(t('Projet chargé avec {n} avertissement(s) — voir console', { n: validation.warnings.length }));
             }
 
             // Garde-fou : si le projet courant a des modifications non
@@ -196,9 +301,9 @@ const useFileOperations = ({
             // si le fichier choisi n'est pas exploitable.)
             if (isDirty && askConfirm) {
                 const ok = await askConfirm({
-                    title: 'Modifications non enregistrées',
-                    message: 'Le projet courant a des modifications non enregistrées qui seront perdues.\n\nContinuer et ouvrir le nouveau projet ?',
-                    confirmLabel: 'Continuer',
+                    title: t('Modifications non enregistrées'),
+                    message: t('Le projet courant a des modifications non enregistrées qui seront perdues.\n\nContinuer et ouvrir le nouveau projet ?'),
+                    confirmLabel: t('Continuer'),
                     danger: true,
                 });
                 if (!ok) return;
@@ -217,105 +322,15 @@ const useFileOperations = ({
                 // getParent n'est pas toujours disponible
             }
 
-            // Charger les données du projet
             const projName = file.name.replace(/\.json$/i, '');
-            loadFullState({
-                ...data,
-                ...nomsALOuverture(file.name, data.intersectionName, data.projectName)
-            });
+            appliquerProjetOuvert(data, file.name);
 
-            // Active l'interface principale (sortie de l'écran d'accueil).
-            setHasActiveProject?.(true);
-
-            // Mémoriser le chemin du projet
-            setCurrentProjectPath(file.name);
-            setProjectModified(true); // active "Nouveau projet" dans le menu
-            projectModifiedSkipRef.current = true; // absorbe le prochain changement de deps
-            setHasUnsavedChanges(false); // pas de modifications non sauvegardées
-
-            // Hauteur du diagramme : donnée de projet. Absente du fichier, on
-            // repart de la hauteur automatique — sans quoi le projet héritait de
-            // celle du précédent. resetDiagramHeight et non setDiagramHeight(null) :
-            // il efface aussi la valeur mémorisée par le navigateur, qui sinon
-            // reviendrait au prochain rechargement.
-            if (data.diagramHeight !== undefined && data.diagramHeight !== null) {
-                setDiagramHeight(data.diagramHeight);
-            } else {
-                resetDiagramHeight?.();
-            }
-
-            // Rognage et zoom de l'image détachée : données du projet. Absents
-            // du fichier (projet antérieur, ou jamais rogné), on repart du
-            // cadrage neutre — hériter de celui du projet précédent n'a pas de
-            // sens et laissait les curseurs déjà engagés au premier détachement.
-            setFloatingCrop(data.floatingCrop !== undefined ? data.floatingCrop : { ...DEFAULT_CROP });
-            setFloatingZoom(data.floatingZoom !== undefined ? data.floatingZoom : DEFAULT_ZOOM);
-            markLegacyCrop?.(data.floatingCrop !== undefined && data.floatingCropBasis !== CROP_BASIS);
-
-            // Restaurer les options de mise en page sauvegardées dans le projet :
-            // - Format moderne : data.layoutOptions = { showParameters, showComments, showRemarks, showActionDescription, showFloating* }
-            // - Format ancien (rétrocompatibilité) : auto-détection des coches
-            //   commentaires/remarques selon la présence de contenu
-            if (data.layoutOptions && typeof data.layoutOptions === 'object') {
-                const lo = data.layoutOptions;
-                // Absent d'un projet enregistré avant que l'option n'existe :
-                // panneau affiché, comme pour un projet neuf.
-                setSidebarVisible(typeof lo.showParameters === 'boolean' ? lo.showParameters : true);
-                const modeCommentaires = lireModeAffichage(lo, 'comments');
-                const modeRemarques = lireModeAffichage(lo, 'remarks');
-                if (modeCommentaires) setCommentsMode(modeCommentaires);
-                if (modeRemarques) setRemarksMode(modeRemarques);
-                const modeDescription = lireModeAffichage(lo, 'description');
-                if (modeDescription) setDescriptionMode(modeDescription);
-
-                // Détachements de fenêtres : on applique directement les
-                // valeurs du projet. Pas de close-then-reopen : le setTimeout
-                // casserait la chaîne « geste utilisateur » du clic d'origine
-                // et déclencherait le bloqueur de popups du navigateur.
-                if (typeof lo.showFloatingForm === 'boolean') setShowFloatingForm(lo.showFloatingForm);
-                if (typeof lo.showFloatingMatrix === 'boolean') setShowFloatingMatrix(lo.showFloatingMatrix);
-                if (typeof lo.showFloatingTraffic === 'boolean') setShowFloatingTraffic(lo.showFloatingTraffic);
-                if (typeof lo.showFloatingImage === 'boolean') setShowFloatingImage(lo.showFloatingImage);
-                if (typeof lo.showFloatingConditions === 'boolean') setShowFloatingConditions(lo.showFloatingConditions);
-                if (typeof lo.showFloatingVariables === 'boolean') setShowFloatingVariables(lo.showFloatingVariables);
-                if (typeof lo.showFloatingRemarks === 'boolean') setShowFloatingRemarks(lo.showFloatingRemarks);
-            } else {
-                const hasComments = data.groups?.some(g => g.comment && g.comment.trim() !== '') || (data.pfTabs || []).some(pf => pf.diagram?.some(d => d.comment && d.comment.trim() !== ''));
-                setCommentsMode(modeDuBooleen(!!hasComments));
-                const pfList = data.pfTabs || [];
-                const hasRemarks = pfList.some(pf => pf.remarques && pf.remarques.trim() !== '');
-                setRemarksMode(modeDuBooleen(!!hasRemarks));
-
-                // Projet ancien sans layoutOptions : on décoche tous les
-                // détachements pour repartir d'un espace de travail propre.
-                // L'utilisateur détachera ce dont il a besoin pour ce projet.
-                setSidebarVisible(true);
-                setShowFloatingForm(false);
-                setShowFloatingMatrix(false);
-                setShowFloatingTraffic(false);
-                setShowFloatingImage(false);
-                setShowFloatingConditions(false);
-                setShowFloatingVariables(false);
-                setShowFloatingRemarks(false);
-            }
-
-            // Restaurer les options du dossier d'impression
-            if (data.dossierSections && Object.keys(data.dossierSections).length > 0) {
-                setDossierSections(data.dossierSections);
-            }
-
-            // Ramène les popups détachées au premier plan : après l'ouverture
-            // d'un projet, le focus est revenu sur la fenêtre principale et
-            // les popups peuvent passer derrière. Sans ça, l'utilisateur doit
-            // cliquer sur la fenêtre principale pour les voir réapparaître.
-            setTimeout(() => bringAllPopupsToFront(null), 100);
-
-            toast.success(`Projet ouvert : ${projName}`);
+            toast.success(t('Projet ouvert : {nom}', { nom: projName }));
 
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur ouverture fichier:', e);
-                toast.error('Échec de l\'ouverture : ' + e.message);
+                toast.error(t('Échec de l\'ouverture : {message}', { message: e.message }));
             }
         }
     }, [loadFullState, saveDirectoryHandle, addRecentDirectory, setDiagramHeight]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -323,7 +338,7 @@ const useFileOperations = ({
     // Ouvrir un fichier depuis un répertoire récent
     const handleOpenFileFromRecentDir = useCallback(async (dirIndex: number) => {
         if (!window.showOpenFilePicker) {
-            alertFn({ title: 'Navigateur non compatible', message: 'API File System non supportée par ce navigateur.' });
+            alertFn({ title: t('Navigateur non compatible'), message: t('API File System non supportée par ce navigateur.') });
             return;
         }
 
@@ -333,7 +348,7 @@ const useFileOperations = ({
 
             const options: FilePickerOptionsLike = {
                 types: [{
-                    description: 'Fichiers Projet',
+                    description: t('Fichiers Projet'),
                     accept: { 'application/json': ['.json'] }
                 }],
                 multiple: false
@@ -351,7 +366,7 @@ const useFileOperations = ({
 
             // Validation du contenu avant parsing
             if (!content || content.trim() === '') {
-                alertFn({ title: 'Fichier vide', message: 'Le fichier est vide.' });
+                alertFn({ title: t('Fichier vide'), message: t('Le fichier est vide.') });
                 return;
             }
 
@@ -361,20 +376,20 @@ const useFileOperations = ({
             } catch (parseError) {
                 console.error('Erreur parsing JSON:', parseError);
                 alertFn({
-                    title: 'Fichier JSON invalide',
-                    message: 'Le fichier JSON est invalide ou corrompu.\n\nDétails : ' + parseError.message + '\n\nEssayez d\'ouvrir le fichier dans un éditeur de texte pour vérifier sa structure.'
+                    title: t('Fichier JSON invalide'),
+                    message: t('Le fichier JSON est invalide ou corrompu.\n\nDétails : {details}\n\nEssayez d\'ouvrir le fichier dans un éditeur de texte pour vérifier sa structure.', { details: parseError.message })
                 });
                 return;
             }
 
             const validation = validateProject(data);
             if (!validation.ok) {
-                alertFn({ title: 'Fichier incompatible', message: validation.error });
+                alertFn({ title: t('Fichier incompatible'), message: validation.error });
                 return;
             }
             if (validation.warnings.length > 0) {
                 console.warn('Avertissements validation projet :', validation.warnings);
-                toast.info(`Projet chargé avec ${validation.warnings.length} avertissement(s) — voir console`);
+                toast.info(t('Projet chargé avec {n} avertissement(s) — voir console', { n: validation.warnings.length }));
             }
 
             // Garde-fou : si le projet courant a des modifications non
@@ -383,9 +398,9 @@ const useFileOperations = ({
             // si le fichier choisi n'est pas exploitable.)
             if (isDirty && askConfirm) {
                 const ok = await askConfirm({
-                    title: 'Modifications non enregistrées',
-                    message: 'Le projet courant a des modifications non enregistrées qui seront perdues.\n\nContinuer et ouvrir le nouveau projet ?',
-                    confirmLabel: 'Continuer',
+                    title: t('Modifications non enregistrées'),
+                    message: t('Le projet courant a des modifications non enregistrées qui seront perdues.\n\nContinuer et ouvrir le nouveau projet ?'),
+                    confirmLabel: t('Continuer'),
                     danger: true,
                 });
                 if (!ok) return;
@@ -404,100 +419,14 @@ const useFileOperations = ({
             }
 
             const projName = file.name.replace(/\.json$/i, '');
-            loadFullState({
-                ...data,
-                ...nomsALOuverture(file.name, data.intersectionName, data.projectName)
-            });
+            appliquerProjetOuvert(data, file.name);
 
-            // Mémoriser le chemin du projet
-            setCurrentProjectPath(file.name);
-            setProjectModified(true); // active "Nouveau projet" dans le menu
-            projectModifiedSkipRef.current = true; // absorbe le prochain changement de deps
-            setHasUnsavedChanges(false); // pas de modifications non sauvegardées
-
-            // Hauteur du diagramme : donnée de projet. Absente du fichier, on
-            // repart de la hauteur automatique — sans quoi le projet héritait de
-            // celle du précédent. resetDiagramHeight et non setDiagramHeight(null) :
-            // il efface aussi la valeur mémorisée par le navigateur, qui sinon
-            // reviendrait au prochain rechargement.
-            if (data.diagramHeight !== undefined && data.diagramHeight !== null) {
-                setDiagramHeight(data.diagramHeight);
-            } else {
-                resetDiagramHeight?.();
-            }
-
-            // Rognage et zoom de l'image détachée : données du projet. Absents
-            // du fichier (projet antérieur, ou jamais rogné), on repart du
-            // cadrage neutre — hériter de celui du projet précédent n'a pas de
-            // sens et laissait les curseurs déjà engagés au premier détachement.
-            setFloatingCrop(data.floatingCrop !== undefined ? data.floatingCrop : { ...DEFAULT_CROP });
-            setFloatingZoom(data.floatingZoom !== undefined ? data.floatingZoom : DEFAULT_ZOOM);
-            markLegacyCrop?.(data.floatingCrop !== undefined && data.floatingCropBasis !== CROP_BASIS);
-
-            // Restaurer les options de mise en page sauvegardées dans le projet :
-            // - Format moderne : data.layoutOptions = { showParameters, showComments, showRemarks, showActionDescription, showFloating* }
-            // - Format ancien (rétrocompatibilité) : auto-détection des coches
-            //   commentaires/remarques selon la présence de contenu
-            if (data.layoutOptions && typeof data.layoutOptions === 'object') {
-                const lo = data.layoutOptions;
-                // Absent d'un projet enregistré avant que l'option n'existe :
-                // panneau affiché, comme pour un projet neuf.
-                setSidebarVisible(typeof lo.showParameters === 'boolean' ? lo.showParameters : true);
-                const modeCommentaires = lireModeAffichage(lo, 'comments');
-                const modeRemarques = lireModeAffichage(lo, 'remarks');
-                if (modeCommentaires) setCommentsMode(modeCommentaires);
-                if (modeRemarques) setRemarksMode(modeRemarques);
-                const modeDescription = lireModeAffichage(lo, 'description');
-                if (modeDescription) setDescriptionMode(modeDescription);
-
-                // Détachements de fenêtres : on applique directement les
-                // valeurs du projet. Pas de close-then-reopen : le setTimeout
-                // casserait la chaîne « geste utilisateur » du clic d'origine
-                // et déclencherait le bloqueur de popups du navigateur.
-                if (typeof lo.showFloatingForm === 'boolean') setShowFloatingForm(lo.showFloatingForm);
-                if (typeof lo.showFloatingMatrix === 'boolean') setShowFloatingMatrix(lo.showFloatingMatrix);
-                if (typeof lo.showFloatingTraffic === 'boolean') setShowFloatingTraffic(lo.showFloatingTraffic);
-                if (typeof lo.showFloatingImage === 'boolean') setShowFloatingImage(lo.showFloatingImage);
-                if (typeof lo.showFloatingConditions === 'boolean') setShowFloatingConditions(lo.showFloatingConditions);
-                if (typeof lo.showFloatingVariables === 'boolean') setShowFloatingVariables(lo.showFloatingVariables);
-                if (typeof lo.showFloatingRemarks === 'boolean') setShowFloatingRemarks(lo.showFloatingRemarks);
-            } else {
-                const hasComments = data.groups?.some(g => g.comment && g.comment.trim() !== '') || (data.pfTabs || []).some(pf => pf.diagram?.some(d => d.comment && d.comment.trim() !== ''));
-                setCommentsMode(modeDuBooleen(!!hasComments));
-                const pfList = data.pfTabs || [];
-                const hasRemarks = pfList.some(pf => pf.remarques && pf.remarques.trim() !== '');
-                setRemarksMode(modeDuBooleen(!!hasRemarks));
-
-                // Projet ancien sans layoutOptions : on décoche tous les
-                // détachements pour repartir d'un espace de travail propre.
-                // L'utilisateur détachera ce dont il a besoin pour ce projet.
-                setSidebarVisible(true);
-                setShowFloatingForm(false);
-                setShowFloatingMatrix(false);
-                setShowFloatingTraffic(false);
-                setShowFloatingImage(false);
-                setShowFloatingConditions(false);
-                setShowFloatingVariables(false);
-                setShowFloatingRemarks(false);
-            }
-
-            // Restaurer les options du dossier d'impression
-            if (data.dossierSections && Object.keys(data.dossierSections).length > 0) {
-                setDossierSections(data.dossierSections);
-            }
-
-            // Ramène les popups détachées au premier plan : après l'ouverture
-            // d'un projet, le focus est revenu sur la fenêtre principale et
-            // les popups peuvent passer derrière. Sans ça, l'utilisateur doit
-            // cliquer sur la fenêtre principale pour les voir réapparaître.
-            setTimeout(() => bringAllPopupsToFront(null), 100);
-
-            toast.success(`Projet ouvert : ${projName}`);
+            toast.success(t('Projet ouvert : {nom}', { nom: projName }));
 
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur ouverture fichier:', e);
-                toast.error('Échec de l\'ouverture : ' + e.message);
+                toast.error(t('Échec de l\'ouverture : {message}', { message: e.message }));
             }
         }
     }, [recentOpenDirs, loadDirectoryHandle, saveDirectoryHandle, addRecentDirectory, loadFullState, setDiagramHeight]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -506,7 +435,7 @@ const useFileOperations = ({
     const handleSaveFileWithPicker = useCallback(async () => {
         if (!window.showSaveFilePicker) {
             // Fallback pour navigateurs sans File System Access API
-            const name = prompt('Nom du projet:', nomSansExtension(currentProjectPath || '') || projectName || 'Mon projet');
+            const name = prompt(t('Nom du projet:'), nomSansExtension(currentProjectPath || '') || projectName || 'Mon projet');
             if (name) {
                 saveProject(name);
             }
@@ -517,7 +446,7 @@ const useFileOperations = ({
             const options: FilePickerOptionsLike = {
                 suggestedName: nomFichierPropose(),
                 types: [{
-                    description: 'Fichier Projet JSON',
+                    description: t('Fichier Projet JSON'),
                     accept: { 'application/json': ['.json'] }
                 }]
             };
@@ -549,8 +478,8 @@ const useFileOperations = ({
                 const savedContent = await savedFile.text();
                 if (!savedContent || savedContent.trim() === '') {
                     alertFn({
-                        title: 'Sauvegarde vide',
-                        message: 'Attention : le fichier semble vide après la sauvegarde.\n\nVeuillez réessayer ou utiliser « Enregistrer » pour sauvegarder dans le cache navigateur.'
+                        title: t('Sauvegarde vide'),
+                        message: t('Attention : le fichier semble vide après la sauvegarde.\n\nVeuillez réessayer ou utiliser « Enregistrer » pour sauvegarder dans le cache navigateur.')
                     });
                     return;
                 }
@@ -584,12 +513,12 @@ const useFileOperations = ({
             // Sauvegarder aussi dans localStorage pour cohérence
             saveProject(savedName);
 
-            toast.success(`Projet sauvegardé : ${savedName}`);
+            toast.success(t('Projet sauvegardé : {nom}', { nom: savedName }));
 
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur sauvegarde fichier:', e);
-                toast.error('Échec de la sauvegarde : ' + e.message);
+                toast.error(t('Échec de la sauvegarde : {message}', { message: e.message }));
             }
         }
     // Les options de mise en page n'y figurent pas : getFullState, recréé à
@@ -601,7 +530,7 @@ const useFileOperations = ({
     // Enregistrer un fichier dans un répertoire récent
     const handleSaveFileToRecentDir = useCallback(async (dirIndex: number) => {
         if (!window.showSaveFilePicker) {
-            alertFn({ title: 'Navigateur non compatible', message: 'API File System non supportée par ce navigateur.' });
+            alertFn({ title: t('Navigateur non compatible'), message: t('API File System non supportée par ce navigateur.') });
             return;
         }
 
@@ -612,7 +541,7 @@ const useFileOperations = ({
             const options: FilePickerOptionsLike = {
                 suggestedName: nomFichierPropose(),
                 types: [{
-                    description: 'Fichier Projet JSON',
+                    description: t('Fichier Projet JSON'),
                     accept: { 'application/json': ['.json'] }
                 }]
             };
@@ -645,8 +574,8 @@ const useFileOperations = ({
                 const savedContent = await savedFile.text();
                 if (!savedContent || savedContent.trim() === '') {
                     alertFn({
-                        title: 'Sauvegarde vide',
-                        message: 'Attention : le fichier semble vide après la sauvegarde.\n\nVeuillez réessayer ou utiliser « Enregistrer » pour sauvegarder dans le cache navigateur.'
+                        title: t('Sauvegarde vide'),
+                        message: t('Attention : le fichier semble vide après la sauvegarde.\n\nVeuillez réessayer ou utiliser « Enregistrer » pour sauvegarder dans le cache navigateur.')
                     });
                     return;
                 }
@@ -679,12 +608,12 @@ const useFileOperations = ({
             // Sauvegarder aussi dans localStorage pour cohérence
             saveProject(savedName);
 
-            toast.success(`Projet sauvegardé : ${savedName}`);
+            toast.success(t('Projet sauvegardé : {nom}', { nom: savedName }));
 
         } catch (e) {
             if (e.name !== 'AbortError') {
                 console.error('Erreur sauvegarde fichier:', e);
-                toast.error('Échec de la sauvegarde : ' + e.message);
+                toast.error(t('Échec de la sauvegarde : {message}', { message: e.message }));
             }
         }
     }, [recentSaveDirs, projectName, nomFichierPropose, loadDirectoryHandle, saveDirectoryHandle, addRecentDirectory, getFullState, setIntersectionName, saveProject,
@@ -697,7 +626,7 @@ const useFileOperations = ({
     const handleExportPfSubset = useCallback(async (selectedIds: number[], readOnly = false) => {
         const subset = selectPfSubset(getFullState(), selectedIds);
         if (!subset) {
-            alertFn({ title: 'Export impossible', message: 'Sélectionnez au moins un plan de feux à exporter.' });
+            alertFn({ title: t('Export impossible'), message: t('Sélectionnez au moins un plan de feux à exporter.') });
             return;
         }
         let projectData: Projet & Record<string, unknown> = {
@@ -723,8 +652,12 @@ const useFileOperations = ({
         if (readOnly) projectData = stampReadOnly(projectData);
         const jsonContent = JSON.stringify(projectData, null, 2);
         const nb = subset.pfTabs.length;
-        const roSuffix = readOnly ? ' — lecture seule' : '';
-        const suggestedName = `${projectName || 'projet'} (extrait ${nb} PF${readOnly ? ' LS' : ''}).json`;
+        const roSuffix = readOnly ? t(' — lecture seule') : '';
+        const nomBase = projectName || t('projet');
+        const suggestedName = readOnly
+            ? t('{nom} (extrait {n} PF LS).json', { nom: nomBase, n: nb })
+            : t('{nom} (extrait {n} PF).json', { nom: nomBase, n: nb });
+        const nbPlans = nb > 1 ? t('{n} plans de feux', { n: nb }) : t('{n} plan de feux', { n: nb });
 
         // Fallback sans File System Access API : téléchargement direct.
         if (!window.showSaveFilePicker) {
@@ -733,22 +666,22 @@ const useFileOperations = ({
             const a = document.createElement('a');
             a.href = url; a.download = suggestedName; a.click();
             URL.revokeObjectURL(url);
-            toast.success(`Extrait exporté (${nb} plan${nb > 1 ? 's' : ''} de feux)${roSuffix}`);
+            toast.success(t('Extrait exporté ({plans}){suffixe}', { plans: nbPlans, suffixe: roSuffix }));
             return;
         }
 
         try {
             const options: FilePickerOptionsLike = {
                 suggestedName,
-                types: [{ description: 'Fichier Projet JSON', accept: { 'application/json': ['.json'] } }]
+                types: [{ description: t('Fichier Projet JSON'), accept: { 'application/json': ['.json'] } }]
             };
             if (lastSaveDirectoryRef.current) options.startIn = lastSaveDirectoryRef.current;
             const fileHandle = await safeShowSaveFilePicker(options);
             await writeTextToFileHandle(fileHandle, jsonContent);
-            toast.success(`Extrait exporté : ${nb} plan${nb > 1 ? 's' : ''} de feux${roSuffix}`);
+            toast.success(t('Extrait exporté : {plans}{suffixe}', { plans: nbPlans, suffixe: roSuffix }));
         } catch (e) {
             if (e.name !== 'AbortError') {
-                toast.error('Échec de l\'export : ' + e.message);
+                toast.error(t('Échec de l\'export : {message}', { message: e.message }));
             }
         }
     }, [getFullState, projectName, diagramHeight, floatingCrop, floatingZoom, dossierSections,
@@ -762,7 +695,8 @@ const useFileOperations = ({
         handleOpenFileFromRecentDir,
         handleSaveFileWithPicker,
         handleSaveFileToRecentDir,
-        handleExportPfSubset
+        handleExportPfSubset,
+        appliquerProjetOuvert
     };
 };
 

@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import Modal from './Modal';
+import { t } from '../i18n';
 
 /**
  * Système de dialogs unifié, en remplacement de window.confirm() et
@@ -73,10 +74,10 @@ export const ConfirmProvider = ({ children }: ConfirmProviderProps) => {
             resolverRef.current = (value) => resolve(value === true);
             setState({
                 kind: 'confirm',
-                title: options.title || 'Confirmation',
+                title: options.title || t('Confirmation'),
                 message: options.message || '',
-                confirmLabel: options.confirmLabel || 'Confirmer',
-                cancelLabel: options.cancelLabel || 'Annuler',
+                confirmLabel: options.confirmLabel || t('Confirmer'),
+                cancelLabel: options.cancelLabel || t('Annuler'),
                 danger: options.danger === true,
             });
         });
@@ -87,7 +88,7 @@ export const ConfirmProvider = ({ children }: ConfirmProviderProps) => {
             resolverRef.current = () => resolve();
             setState({
                 kind: 'alert',
-                title: options.title || 'Information',
+                title: options.title || t('Information'),
                 message: options.message || '',
                 confirmLabel: options.confirmLabel || 'OK',
                 danger: options.danger === true,

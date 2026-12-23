@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import type { Matrice } from '../types/projet';
+import { t } from '../i18n';
 
 /** Valeur brute d'une cellule, telle que la renvoie SheetJS. */
 type Cell = unknown;
@@ -298,7 +299,7 @@ export async function importExcelFile(file: File): Promise<ExcelImportResult> {
                         if (i === readStrategies.length - 1) {
                             // Dernière stratégie échouée - afficher plus de détails
                             const errorDetail = readErr.stack ? readErr.stack.split('\n').slice(0, 5).join('\n') : readErr.message;
-                            reject(new Error(`Le fichier Excel ne peut pas être lu.\n\nEssayez de :\n1. Ouvrir le fichier dans Excel\n2. Enregistrer sous un nouveau nom (format .xlsx)\n3. Réessayer l'import\n\nDétail technique:\n${errorDetail}`));
+                            reject(new Error(t('Le fichier Excel ne peut pas être lu.\n\nEssayez de :\n1. Ouvrir le fichier dans Excel\n2. Enregistrer sous un nouveau nom (format .xlsx)\n3. Réessayer l\'import\n\nDétail technique:\n{detail}', { detail: errorDetail })));
                             return;
                         }
                         // Sinon, essayer la stratégie suivante
@@ -400,7 +401,7 @@ export async function importExcelFile(file: File): Promise<ExcelImportResult> {
 
                 // Ensure we have at least some groups
                 if (result.groups.length === 0) {
-                    reject(new Error('Aucun groupe trouvé dans le fichier Excel. Vérifiez qu\'il existe une feuille "Formulaire".'));
+                    reject(new Error(t('Aucun groupe trouvé dans le fichier Excel. Vérifiez qu\'il existe une feuille "Formulaire".')));
                     return;
                 }
 
@@ -414,17 +415,17 @@ export async function importExcelFile(file: File): Promise<ExcelImportResult> {
                 console.error('Excel import error:', err);
                 // Check if it's a password-protected file
                 if (err.message && err.message.includes('password')) {
-                    reject(new Error('Le fichier Excel est protégé par mot de passe.\n\nPour l\'importer, veuillez :\n1. Ouvrir le fichier dans Excel\n2. Aller dans Fichier → Informations → Protéger le classeur\n3. Supprimer le mot de passe\n4. Enregistrer le fichier\n5. Réessayer l\'import'));
+                    reject(new Error(t('Le fichier Excel est protégé par mot de passe.\n\nPour l\'importer, veuillez :\n1. Ouvrir le fichier dans Excel\n2. Aller dans Fichier → Informations → Protéger le classeur\n3. Supprimer le mot de passe\n4. Enregistrer le fichier\n5. Réessayer l\'import')));
                 } else if (err.message && (err.message.includes("'t'") || err.message.includes("undefined"))) {
-                    reject(new Error(`Le fichier Excel contient des cellules mal formées ou un format non supporté.\n\nEssayez de :\n1. Ouvrir le fichier dans Excel\n2. Enregistrer sous un nouveau nom (format .xlsx)\n3. Réessayer l'import\n\nDétail technique: ${err.message}`));
+                    reject(new Error(t('Le fichier Excel contient des cellules mal formées ou un format non supporté.\n\nEssayez de :\n1. Ouvrir le fichier dans Excel\n2. Enregistrer sous un nouveau nom (format .xlsx)\n3. Réessayer l\'import\n\nDétail technique: {detail}', { detail: err.message })));
                 } else {
-                    reject(new Error(`Erreur lors de la lecture du fichier Excel: ${err.message}`));
+                    reject(new Error(t('Erreur lors de la lecture du fichier Excel: {message}', { message: err.message })));
                 }
             }
         };
 
         reader.onerror = () => {
-            reject(new Error('Erreur lors de la lecture du fichier'));
+            reject(new Error(t('Erreur lors de la lecture du fichier')));
         };
 
         reader.readAsArrayBuffer(file);

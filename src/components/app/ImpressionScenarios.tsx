@@ -9,6 +9,7 @@ import { groupesInhibes } from '../../utils/trafficHelpers';
 import { lignesDiagnostic, courantDimensionnant } from '../../utils/diagnosticCarrefour';
 import { getCapacityColorClass } from '../../utils/capacityCalc';
 import type { Matrice, ScenarioSimulation } from '../../types/projet';
+import { t } from '../../i18n';
 
 /**
  * Les scénarios d'un plan de feu, au dossier imprimé : la page de
@@ -57,7 +58,7 @@ const CellulesDimensionnant = ({ dim }: { dim: ReturnType<typeof courantDimensio
             <td>GF{dim.g.id}</td>
             <td className={getCapacityColorClass(dim.capU)}>{dim.x.toFixed(2)}</td>
             <td className={reserve >= 0 ? getCapacityColorClass(dim.capU) : 'capacity-black'}>
-                {reserve >= 0 ? `${reserve} %` : `dépassement ${-reserve} %`}
+                {reserve >= 0 ? `${reserve} %` : t('dépassement {n} %', { n: -reserve })}
             </td>
         </>
     );
@@ -81,22 +82,22 @@ const ScenariosDuPlanImprimes = ({
         <>
             {sections.simulationComparatif && (
                 <div className="print-dossier-section print-dossier-comparatif">
-                    <h3>Comparaison des scénarios — plan de feu {nomPlan} (cycle {plan.cycleLength}s)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Données de trafic : {dataset}</h3>
+                    <h3>{t('Comparaison des scénarios — plan de feu {plan} (cycle {cycle}s)', { plan: nomPlan, cycle: plan.cycleLength })}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{t('Données de trafic : {jeu}', { jeu: dataset })}</h3>
                     <table className="print-comparatif-scenarios">
                         <thead>
                             <tr>
-                                <th className="col-scenario">Scénario</th>
-                                <th>Actions</th>
-                                <th>Cycle simulé</th>
-                                <th>Conflits</th>
-                                <th>Courant dimens.</th>
-                                <th>Degré sat.</th>
-                                <th>Réserve</th>
+                                <th className="col-scenario">{t('Scénario')}</th>
+                                <th>{t('Actions')}</th>
+                                <th>{t('Cycle simulé')}</th>
+                                <th>{t('Conflits')}</th>
+                                <th>{t('Courant dimens.')}</th>
+                                <th>{t('Degré sat.')}</th>
+                                <th>{t('Réserve')}</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr className="ligne-reference">
-                                <td className="col-scenario">Plan nominal (référence)</td>
+                                <td className="col-scenario">{t('Plan nominal (référence)')}</td>
                                 <td>—</td>
                                 <td>{plan.cycleLength}s</td>
                                 <td>—</td>
@@ -142,7 +143,7 @@ const ScenarioImprime = ({
 }: ScenarioImprimeProps) => {
     const { scenario, actions, simu, cycleSimule, conflits, groupesSimules } = calcule;
     const { groups, cycleLength, actionData } = plan;
-    const titre = `« ${scenario.nom} » — plan de feu ${nomPlan}`;
+    const titre = t('« {scenario} » — plan de feu {plan}', { scenario: scenario.nom, plan: nomPlan });
     const getTrafficData = (id: number) => (trafficDatasets[dataset] || {})[id] || {};
     // Mêmes règles d'échelle que les diagrammes des plans : une seconde vaut
     // la même largeur d'une page à l'autre, le cycle simulé se compare donc à
@@ -159,7 +160,7 @@ const ScenarioImprime = ({
         <Fragment>
             {optionScenario(sections, 'simulationDiagramme') && (
                 <div className="print-dossier-section print-dossier-diagram">
-                    <h3>Scénario {titre} — Cycle simulé : {cycleSimule}s{cycleSimule !== cycleLength ? ` (${signe(cycleSimule - cycleLength)}s)` : ''}</h3>
+                    <h3>{t('Scénario {titre} — Cycle simulé : {cycle}s', { titre, cycle: cycleSimule })}{cycleSimule !== cycleLength ? ` (${signe(cycleSimule - cycleLength)}s)` : ''}</h3>
                     <div style={{
                         height: `${Math.ceil(diagramRenderedHeight * combinedScale)}px`,
                         overflow: 'hidden',
@@ -204,14 +205,14 @@ const ScenarioImprime = ({
                 du scénario qui explique le diagramme simulé. */}
             {optionScenario(sections, 'simulationActions') && actionsRetenues.length > 0 && (
                 <div className="print-dossier-section print-dossier-actions">
-                    <h3>Actions retenues : {titre}</h3>
+                    <h3>{t('Actions retenues : {titre}', { titre })}</h3>
                     <table className="print-simulation-actions">
                         <thead>
                             <tr>
-                                <th className="col-coche">Simulée</th>
-                                <th className="col-gf">GF</th>
-                                <th className="col-action">Action</th>
-                                <th className="col-temps">Temps</th>
+                                <th className="col-coche">{t('Simulée')}</th>
+                                <th className="col-gf">{t('GF')}</th>
+                                <th className="col-action">{t('Action')}</th>
+                                <th className="col-temps">{t('Temps')}</th>
                                 <th className="col-micro">Action_Micro</th>
                             </tr>
                         </thead>
@@ -244,15 +245,15 @@ const ScenarioImprime = ({
                 l'écran, escamotages cochés déduits. */}
             {optionScenario(sections, 'simulationConflits') && (
                 <div className="print-dossier-section print-dossier-conflits">
-                    <h3>Conflits : {titre} : {conflits.length}</h3>
+                    <h3>{t('Conflits : {titre} : {n}', { titre, n: conflits.length })}</h3>
                     {conflits.length === 0 ? (
-                        <p className="print-conflits-aucun">Aucun conflit sur le diagramme simulé.</p>
+                        <p className="print-conflits-aucun">{t('Aucun conflit sur le diagramme simulé.')}</p>
                     ) : (
                         <table className="print-simulation-conflits">
                             <thead>
                                 <tr>
-                                    <th className="col-gf">Groupes</th>
-                                    <th className="col-motif">Conflit</th>
+                                    <th className="col-gf">{t('Groupes')}</th>
+                                    <th className="col-motif">{t('Conflit')}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -270,7 +271,7 @@ const ScenarioImprime = ({
 
             {optionScenario(sections, 'simulationTrafic') && (
                 <div className="print-dossier-section print-dossier-traffic">
-                    <h3>Données de trafic et calcul de capacité : {titre}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Données de trafic : {dataset}</h3>
+                    <h3>{t('Données de trafic et calcul de capacité : {titre}', { titre })}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{t('Données de trafic : {jeu}', { jeu: dataset })}</h3>
                     <TrafficTable
                         groups={groups}
                         cycleLength={cycleLength}
@@ -293,7 +294,7 @@ const ScenarioImprime = ({
 
             {optionScenario(sections, 'simulationReserve') && (
                 <div className="print-dossier-section print-dossier-reserve">
-                    <h3>Réserve de capacité : {titre}</h3>
+                    <h3>{t('Réserve de capacité : {titre}', { titre })}</h3>
                     <DiagnosticPanel
                         groups={groupesSimules}
                         cycleLength={cycleSimule}

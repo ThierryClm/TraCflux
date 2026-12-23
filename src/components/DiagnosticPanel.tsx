@@ -4,6 +4,7 @@ import { lignesDiagnostic, courantDimensionnant } from '../utils/diagnosticCarre
 import type { DiagnosticRow, DimensioningRow } from '../utils/diagnosticCarrefour';
 import type { ActionMicro, Groupe } from '../types/projet';
 import './DiagnosticPanel.css';
+import { t } from '../i18n';
 
 interface DiagnosticPanelProps {
     groups?: Groupe[];
@@ -40,7 +41,7 @@ const DiagnosticPanel = ({
        Un degré de saturation pour un groupe dont la capacité n'est pas calculée
        juste au-dessus ne veut rien dire. Absent hors simulation. */
     inhibitedGroups = null,
-    tip = (t) => t
+    tip = (texte) => texte
 }: DiagnosticPanelProps) => {
     const rows = useMemo<DiagnosticRow[]>(
         () => lignesDiagnostic({ groups, cycleLength, getTrafficData, actionData, inhibitedGroups }),
@@ -55,14 +56,14 @@ const DiagnosticPanel = ({
         <div className={`diagnostic-panel${detached ? ' diagnostic-panel-detached' : ''}`}>
             {!hideTitle && (
                 <h3 className="diagnostic-title">
-                    Réserve de capacité
+                    {t('Réserve de capacité')}
                     {onDetach && !detached && (
                         <button
                             className="detach-btn"
                             onClick={onDetach}
-                            title={tip("Détacher dans une fenêtre séparée (2e écran)")}
+                            title={tip(t('Détacher dans une fenêtre séparée (2e écran)'))}
                         >
-                            Détacher
+                            {t('Détacher')}
                         </button>
                     )}
                 </h3>
@@ -70,19 +71,19 @@ const DiagnosticPanel = ({
 
             {rows.length === 0 ? (
                 <p className="diagnostic-empty">
-                    Renseignez les volumes de trafic (jeu « {activeTrafficDataset} ») pour obtenir le diagnostic.
+                    {t('Renseignez les volumes de trafic (jeu « {jeu} ») pour obtenir le diagnostic.', { jeu: activeTrafficDataset })}
                 </p>
             ) : (
                 <>
                     <table className="diagnostic-table">
                         <thead>
                             <tr>
-                                <th title={tip("Groupe de feux")}>GF</th>
-                                <th title={tip("Capacité offerte : 1800 × coef × vert/cycle")}>Cap.<br/>uvp/h</th>
-                                <th title={tip("Degré de saturation = trafic / capacité offerte")}>Degré<br/>sat.</th>
-                                <th title={tip("Réserve de capacité = capacité − trafic")}>Réserve<br/>uvp/h</th>
-                                <th title={tip("Attente MOYENNE par véhicule, surcharge aléatoire comprise (Webster, 2 termes). Le tableau Trafic affiche le retard uniforme seul, plus faible.")}>Attente<br/>moy.</th>
-                                <th title={tip("File d'attente MOYENNE, déduite de l'attente (loi de Little). Le tableau Trafic affiche la file maximale, plus élevée.")}>File<br/>moy.</th>
+                                <th title={tip(t('Groupe de feux'))}>GF</th>
+                                <th title={tip(t('Capacité offerte : 1800 × coef × vert/cycle'))}>{t('Cap.')}<br/>{t('uvp/h')}</th>
+                                <th title={tip(t('Degré de saturation = trafic / capacité offerte'))}>{t('Degré')}<br/>{t('sat.')}</th>
+                                <th title={tip(t('Réserve de capacité = capacité − trafic'))}>{t('Réserve')}<br/>{t('uvp/h')}</th>
+                                <th title={tip(t('Attente MOYENNE par véhicule, surcharge aléatoire comprise (Webster, 2 termes). Le tableau Trafic affiche le retard uniforme seul, plus faible.'))}>{t('Attente')}<br/>{t('moy.')}</th>
+                                <th title={tip(t("File d'attente MOYENNE, déduite de l'attente (loi de Little). Le tableau Trafic affiche la file maximale, plus élevée."))}>{t('File')}<br/>{t('moy.')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -102,8 +103,8 @@ const DiagnosticPanel = ({
                                     <td className={r.reserve && r.reserve.veh < 0 ? 'capacity-black' : ''}>
                                         {r.reserve ? fmt(r.reserve.veh) : '—'}
                                     </td>
-                                    <td>{r.delay === null ? 'saturé' : fmt(Math.round(r.delay), ' s')}</td>
-                                    <td>{r.queue === null ? 'saturé' : fmt(r.queue, ' m')}</td>
+                                    <td>{r.delay === null ? t('saturé') : fmt(Math.round(r.delay), ' s')}</td>
+                                    <td>{r.queue === null ? t('saturé') : fmt(r.queue, ' m')}</td>
                                         </>
                                     )}
                                 </tr>
@@ -113,13 +114,13 @@ const DiagnosticPanel = ({
 
                     {dim && (
                         <div className="diagnostic-carrefour">
-                            <span className="dg-label">Carrefour :</span>{' '}
-                            courant dimensionnant <strong>GF{dim.g.id}</strong> —{' '}
-                            degré de saturation{' '}
+                            <span className="dg-label">{t('Carrefour :')}</span>{' '}
+                            {t('courant dimensionnant')} <strong>GF{dim.g.id}</strong> —{' '}
+                            {t('degré de saturation')}{' '}
                             <strong className={getCapacityColorClass(dim.capU)}>{dim.x.toFixed(2)}</strong>{' '}
                             {(100 - dim.capU) >= 0
-                                ? <>· réserve <strong>{100 - dim.capU}%</strong></>
-                                : <>· <strong className="capacity-black">dépassement {dim.capU - 100}%</strong></>}
+                                ? <>· {t('réserve')} <strong>{100 - dim.capU}%</strong></>
+                                : <>· <strong className="capacity-black">{t('dépassement {n}%', { n: dim.capU - 100 })}</strong></>}
                         </div>
                     )}
                 </>

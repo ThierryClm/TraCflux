@@ -5,6 +5,7 @@ import { PERMISSIONS } from '../hooks/useAuth';
 import type { AuthUser, PermissionLevel } from '../hooks/useAuth';
 import { useConfirm } from './ConfirmProvider';
 import './UserManagerModal.css';
+import { t } from '../i18n';
 
 interface ManagedUser extends AuthUser {
     createdAt: number;
@@ -67,7 +68,7 @@ const UserManagerModal = ({
         const result = await createUser(newUsername, newPassword, newPermissions);
 
         if (result.success) {
-            setSuccess(`Utilisateur "${newUsername}" créé avec succès`);
+            setSuccess(t('Utilisateur "{nom}" créé avec succès', { nom: newUsername }));
             setNewUsername('');
             setNewPassword('');
             setNewPermissions('lecture');
@@ -80,16 +81,16 @@ const UserManagerModal = ({
 
     const handleDeleteUser = async (username: string) => {
         const ok = await askConfirm({
-            title: 'Supprimer l\'utilisateur',
-            message: `Êtes-vous sûr de vouloir supprimer l'utilisateur « ${username} » ?`,
-            confirmLabel: 'Supprimer',
+            title: t("Supprimer l'utilisateur"),
+            message: t("Êtes-vous sûr de vouloir supprimer l'utilisateur « {nom} » ?", { nom: username }),
+            confirmLabel: t('Supprimer'),
             danger: true,
         });
         if (!ok) return;
 
         const result = deleteUser(username);
         if (result.success) {
-            setSuccess(`Utilisateur "${username}" supprimé`);
+            setSuccess(t('Utilisateur "{nom}" supprimé', { nom: username }));
         } else {
             setError(result.error);
         }
@@ -105,13 +106,13 @@ const UserManagerModal = ({
     const handleResetPassword = async () => {
         if (!resetPasswordUser) return;
         if (!newResetPassword || newResetPassword.length < 4) {
-            setError('Le mot de passe doit contenir au moins 4 caractères');
+            setError(t('Le mot de passe doit contenir au moins 4 caractères'));
             return;
         }
 
         const result = await resetPassword(resetPasswordUser, newResetPassword);
         if (result.success) {
-            setSuccess(`Mot de passe de "${resetPasswordUser}" réinitialisé`);
+            setSuccess(t('Mot de passe de "{nom}" réinitialisé', { nom: resetPasswordUser }));
             setResetPasswordUser(null);
             setNewResetPassword('');
         } else {
@@ -123,7 +124,7 @@ const UserManagerModal = ({
         setError('');
         const result = await exportUsersToFile();
         if (result.success) {
-            setSuccess('Liste des utilisateurs exportée');
+            setSuccess(t('Liste des utilisateurs exportée'));
         } else if (result.error !== 'Annulé') {
             setError(result.error);
         }
@@ -133,27 +134,27 @@ const UserManagerModal = ({
         setError('');
         const result = await importUsersFromFile();
         if (result.success) {
-            setSuccess(`${result.count} utilisateur(s) importé(s)`);
+            setSuccess(t('{n} utilisateur(s) importé(s)', { n: result.count }));
         } else if (result.error !== 'Annulé') {
             setError(result.error);
         }
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="Gestion des utilisateurs" overlayClassName="modal-menu-overlay modal-users-overlay">
+        <Modal isOpen={isOpen} onClose={onClose} title={t('Gestion des utilisateurs')} overlayClassName="modal-menu-overlay modal-users-overlay">
             <div className="user-manager">
                 {error && <div className="user-manager-error">{error}</div>}
                 {success && <div className="user-manager-success">{success}</div>}
 
                 {/* Liste des utilisateurs */}
                 <div className="user-manager-section">
-                    <h3>Utilisateurs</h3>
+                    <h3>{t('Utilisateurs')}</h3>
                     <table className="user-table">
                         <thead>
                             <tr>
-                                <th>Nom</th>
-                                <th>Permissions</th>
-                                <th>Actions</th>
+                                <th>{t('Nom')}</th>
+                                <th>{t('Permissions')}</th>
+                                <th>{t('Actions')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -161,8 +162,8 @@ const UserManagerModal = ({
                                 <tr key={user.username}>
                                     <td>
                                         {user.username}
-                                        {user.isAdmin && <span className="admin-badge">Admin</span>}
-                                        {user.username === currentUser?.username && <span className="current-badge">Vous</span>}
+                                        {user.isAdmin && <span className="admin-badge">{t('Admin')}</span>}
+                                        {user.username === currentUser?.username && <span className="current-badge">{t('Vous')}</span>}
                                     </td>
                                     <td>
                                         <select
@@ -179,7 +180,7 @@ const UserManagerModal = ({
                                         <button
                                             className="user-action-btn"
                                             onClick={() => setResetPasswordUser(user.username)}
-                                            title={tip('Réinitialiser le mot de passe')}
+                                            title={tip(t('Réinitialiser le mot de passe'))}
                                         >
                                             🔑
                                         </button>
@@ -187,7 +188,7 @@ const UserManagerModal = ({
                                             className="user-action-btn delete"
                                             onClick={() => handleDeleteUser(user.username)}
                                             disabled={user.username === currentUser?.username}
-                                            title={tip("Supprimer l'utilisateur")}
+                                            title={tip(t("Supprimer l'utilisateur"))}
                                         >
                                             🗑
                                         </button>
@@ -201,39 +202,39 @@ const UserManagerModal = ({
                 {/* Réinitialisation mot de passe */}
                 {resetPasswordUser && (
                     <div className="user-manager-section reset-password-section">
-                        <h3>Réinitialiser le mot de passe de "{resetPasswordUser}"</h3>
+                        <h3>{t('Réinitialiser le mot de passe de "{nom}"', { nom: resetPasswordUser })}</h3>
                         <div className="reset-password-form">
                             <input
                                 type="password"
                                 value={newResetPassword}
                                 onChange={(e) => setNewResetPassword(e.target.value)}
-                                placeholder="Nouveau mot de passe"
+                                placeholder={t('Nouveau mot de passe')}
                             />
-                            <button onClick={handleResetPassword}>Réinitialiser</button>
+                            <button onClick={handleResetPassword}>{t('Réinitialiser')}</button>
                             <button className="cancel-btn" onClick={() => {
                                 setResetPasswordUser(null);
                                 setNewResetPassword('');
-                            }}>Annuler</button>
+                            }}>{t('Annuler')}</button>
                         </div>
                     </div>
                 )}
 
                 {/* Formulaire de création */}
                 <div className="user-manager-section">
-                    <h3>Créer un utilisateur</h3>
+                    <h3>{t('Créer un utilisateur')}</h3>
                     <form onSubmit={handleCreateUser} className="create-user-form">
                         <input
                             type="text"
                             value={newUsername}
                             onChange={(e) => setNewUsername(e.target.value)}
-                            placeholder="Nom d'utilisateur"
+                            placeholder={t("Nom d'utilisateur")}
                             required
                         />
                         <input
                             type="password"
                             value={newPassword}
                             onChange={(e) => setNewPassword(e.target.value)}
-                            placeholder="Mot de passe"
+                            placeholder={t('Mot de passe')}
                             required
                         />
                         <select
@@ -245,17 +246,17 @@ const UserManagerModal = ({
                             <option value="total">{PERMISSIONS.total.label}</option>
                         </select>
                         <button type="submit" disabled={isSubmitting}>
-                            {isSubmitting ? 'Création...' : 'Créer'}
+                            {isSubmitting ? t('Création...') : t('Créer')}
                         </button>
                     </form>
                 </div>
 
                 {/* Import/Export */}
                 <div className="user-manager-section">
-                    <h3>Import / Export</h3>
+                    <h3>{t('Import / Export')}</h3>
                     <div className="import-export-buttons">
-                        <button onClick={handleExport}>Exporter vers fichier JSON</button>
-                        <button onClick={handleImport}>Importer depuis fichier JSON</button>
+                        <button onClick={handleExport}>{t('Exporter vers fichier JSON')}</button>
+                        <button onClick={handleImport}>{t('Importer depuis fichier JSON')}</button>
                     </div>
                 </div>
             </div>

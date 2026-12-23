@@ -6,6 +6,8 @@
  * - rouge : invalidé (plan écarté) ;
  * - bleu : en service (plan actuellement exploité).
  */
+import { t } from '../i18n';
+
 export const PF_VALIDE = '#4CAF50';
 export const PF_INVALIDE = '#e74c3c';
 export const PF_EN_SERVICE = '#2196F3';
@@ -16,9 +18,9 @@ export const PF_EN_SERVICE = '#2196F3';
  * alors rien, elle se contente des gestes de l'onglet.
  */
 export const etatPlanTexte = (color?: string | null): string => color === PF_VALIDE
-    ? 'Validé (vert) : plan vérifié'
+    ? t('Validé (vert) : plan vérifié')
     : color === PF_INVALIDE
-        ? 'Invalidé (rouge) : plan écarté'
+        ? t('Invalidé (rouge) : plan écarté')
         : color === PF_EN_SERVICE
-            ? 'En service (bleu) : plan actuellement exploité'
+            ? t('En service (bleu) : plan actuellement exploité')
             : '';

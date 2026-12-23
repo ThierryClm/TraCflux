@@ -1,6 +1,7 @@
 import type { ChangeEvent, Dispatch, SetStateAction } from 'react';
 import type { Durees } from '../types/projet';
 import './Controls.css';
+import { t } from '../i18n';
 
 interface ControlsProps {
     durations: Durees;
@@ -24,7 +25,7 @@ const Controls = ({ durations, setDurations, isPlaying, setIsPlaying, reset }: C
         <div className="controls-panel">
             <div className="durations-config">
                 <div className="input-group">
-                    <label className="label-red">Rouge (s)</label>
+                    <label className="label-red">{t('Rouge (s)')}</label>
                     <input
                         type="number"
                         name="red"
@@ -34,7 +35,7 @@ const Controls = ({ durations, setDurations, isPlaying, setIsPlaying, reset }: C
                     />
                 </div>
                 <div className="input-group">
-                    <label className="label-orange">Orange (s)</label>
+                    <label className="label-orange">{t('Orange (s)')}</label>
                     <input
                         type="number"
                         name="orange"
@@ -44,7 +45,7 @@ const Controls = ({ durations, setDurations, isPlaying, setIsPlaying, reset }: C
                     />
                 </div>
                 <div className="input-group">
-                    <label className="label-green">Vert (s)</label>
+                    <label className="label-green">{t('Vert (s)')}</label>
                     <input
                         type="number"
                         name="green"
@@ -60,10 +61,10 @@ const Controls = ({ durations, setDurations, isPlaying, setIsPlaying, reset }: C
                     className={`btn-play ${isPlaying ? 'pause' : 'play'}`}
                     onClick={() => setIsPlaying(!isPlaying)}
                 >
-                    {isPlaying ? 'PAUSE' : 'DÉMARRER'}
+                    {isPlaying ? t('PAUSE') : t('DÉMARRER')}
                 </button>
                 <button className="btn-reset" onClick={reset}>
-                    RÉINITIALISER
+                    {t('RÉINITIALISER')}
                 </button>
             </div>
         </div>

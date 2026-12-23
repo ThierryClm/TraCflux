@@ -1,4 +1,5 @@
 import type { ActionMicro, DrapeauPhase, Groupe, JeuTrafic, PlanDeFeu } from '../types/projet';
+import { t } from '../i18n';
 
 /**
  * Aides trafic partagées entre le tableau Données Trafic et le panneau
@@ -135,10 +136,10 @@ export const planSuppressionJeu = (
     const autres = noms.filter(n => n !== nom);
     const remplacement = autres.find(n => trafficDatasetHasData(trafficDatasets[n], groupIds)) || autres[0] || '';
     if (nom === 'Projection') {
-        return { refus: "« Projection » est un jeu standard, toujours proposé : il ne se supprime pas. Ses volumes peuvent être effacés à la main.", plans, remplacement };
+        return { refus: t('« Projection » est un jeu standard, toujours proposé : il ne se supprime pas. Ses volumes peuvent être effacés à la main.'), plans, remplacement };
     }
     if (!remplacement) {
-        return { refus: "C'est le seul jeu de données : il ne se supprime pas.", plans, remplacement };
+        return { refus: t('C\'est le seul jeu de données : il ne se supprime pas.'), plans, remplacement };
     }
     return { plans, remplacement };
 };

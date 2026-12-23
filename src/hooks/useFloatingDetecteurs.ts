@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import usePopupWindow from './usePopupWindow';
+import { t } from '../i18n';
 
 /** Gère l'état et la fenêtre popup du tableau des Détecteurs détaché. */
 const useFloatingDetecteurs = (activePFName = '') => {
@@ -12,7 +13,7 @@ const useFloatingDetecteurs = (activePFName = '') => {
     }, [showFloatingDetecteurs]);
 
     const pf = activePFName.trim();
-    const popupTitle = pf ? `Détecteurs — ${pf}` : 'Détecteurs';
+    const popupTitle = pf ? t('Détecteurs — {pf}', { pf }) : t('Détecteurs');
 
     const detecteursPopup = usePopupWindow({
         geometryKey: 'detecteurs',

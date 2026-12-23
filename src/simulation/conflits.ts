@@ -2,6 +2,7 @@ import type { ActionMicro, Matrice } from '../types/projet';
 import type { TrafficConflict } from '../utils/conflictUtils';
 import type { SimulatedGroup, SimulationConflict } from './types';
 import { toInt } from './outils';
+import { t } from '../i18n';
 
 /**
  * Calculate conflicts for the simulated diagram
@@ -74,7 +75,7 @@ export const calculateSimulatedConflicts = (
                     required: requiredGap,
                     actual: distance,
                     type: 'intergreen',
-                    message: `Dégagement insuffisant (${distance.toFixed(1)}s / ${minGap}s requis)`
+                    message: t('Dégagement insuffisant ({reel}s / {requis}s requis)', { reel: distance.toFixed(1), requis: minGap })
                 });
             }
 
@@ -88,7 +89,7 @@ export const calculateSimulatedConflicts = (
                         from: gFrom.id,
                         to: gTo.id,
                         type: 'overlap',
-                        message: 'Chevauchement des phases vertes'
+                        message: t('Chevauchement des phases vertes')
                     });
                 }
             }

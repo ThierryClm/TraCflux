@@ -4,6 +4,7 @@ import CustomTooltip from '../CustomTooltip';
 import LocalInput from '../LocalInput';
 import NumericInput from '../NumericInput';
 import type { TimelineSimulationResult, UpdateTimelineGroup } from './timelineTypes';
+import { t } from '../../i18n';
 
 const groupNameBackground = (type: TypeGroupe) => {
     if (type === 'VL' || type === 'V') return 'rgba(100, 180, 255, 0.25)';
@@ -69,15 +70,15 @@ const TimelineSidebar = ({
     <div className="timeline-sidebar" style={!showGroupNames ? { width: '165px' } : undefined}>
         <div className="sidebar-header-row">
             <span className="col-label col-grp">GF</span>
-            {showGroupNames && <span className="col-label col-name">Nom</span>}
+            {showGroupNames && <span className="col-label col-name">{t('Nom')}</span>}
             {showDA && (
-                <CustomTooltip text={tip("Code trajet (2 caractères) concernant la procédure d'approche bus.")}>
+                <CustomTooltip text={tip(t("Code trajet (2 caractères) concernant la procédure d'approche bus."))}>
                     <span className="col-label col-da">DA</span>
                 </CustomTooltip>
             )}
-            <span className="col-label col-time">Déb</span>
-            <span className="col-label col-time">Fin</span>
-            <span className="col-label col-time">Durée</span>
+            <span className="col-label col-time">{t('Déb')}</span>
+            <span className="col-label col-time">{t('Fin')}</span>
+            <span className="col-label col-time">{t('Durée')}</span>
         </div>
 
         {groups.map((group) => {
@@ -128,18 +129,18 @@ const TimelineSidebar = ({
                             >
                                 {group.name || '-'}
                                 {(group.phaseFlag || (!group.phaseFlag && escamotageGroupIds.has(group.id))) && (
-                                    <CustomTooltip text={tip((group.phaseFlag || 'e') === 'a' ? 'Aiguillage' : 'Escamotage')} delay={100}>
+                                    <CustomTooltip text={tip((group.phaseFlag || 'e') === 'a' ? t('Aiguillage') : t('Escamotage'))} delay={100}>
                                         <span className="phase-flag-indicator">{group.phaseFlag || 'e'}</span>
                                     </CustomTooltip>
                                 )}
                             </span>
                             {tooltipsEnabled && phaseFlagTooltipId === group.id && (
-                                <div className="phase-flag-tooltip">Alt+A : aiguillage, Alt+E : escamotage</div>
+                                <div className="phase-flag-tooltip">{t('Alt+A : aiguillage, Alt+E : escamotage')}</div>
                             )}
                         </div>
                     )}
                     {showDA && ((group.type === 'V' || group.type === 'B') ? (
-                        <CustomTooltip text={tip('Code trajet')}>
+                        <CustomTooltip text={tip(t('Code trajet'))}>
                             <LocalInput
                                 className="input-da"
                                 value={group.da || ''}
@@ -191,7 +192,7 @@ const TimelineSidebar = ({
                                 title={undefined}
                                 placeholder=""
                             />
-                            <CustomTooltip text={tip('Durée nominale dans le cycle')}>
+                            <CustomTooltip text={tip(t('Durée nominale dans le cycle'))}>
                                 <input
                                     type="number"
                                     className="input-time-sm"

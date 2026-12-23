@@ -6,6 +6,7 @@
 import { entier } from '../../utils/entier';
 import type { TrafficConflict } from '../../utils/conflictUtils';
 import type { ActionMicro, Groupe, Matrice } from '../../types/projet';
+import { t } from '../../i18n';
 
 // Helper: Check if two time ranges overlap in cyclic time
 export const rangesOverlap = (start1: number, end1: number, start2: number, end2: number, cycle: number) => {
@@ -161,7 +162,7 @@ export const calculerConflits = (
                         from: gFrom.id,
                         to: gTo.id,
                         type: 'overlap',
-                        message: 'Chevauchement des phases vertes'
+                        message: t('Chevauchement des phases vertes')
                     });
                 }
             }
@@ -175,7 +176,7 @@ export const calculerConflits = (
                             from: gFrom.id,
                             to: gTo.id,
                             type: 'sl-overlap',
-                            message: `Seconde lucarne chevauche vert`
+                            message: t('Seconde lucarne chevauche vert')
                         });
                     }
                 }
@@ -186,7 +187,7 @@ export const calculerConflits = (
                             from: gTo.id,
                             to: gFrom.id,
                             type: 'sl-overlap',
-                            message: `Seconde lucarne chevauche vert`
+                            message: t('Seconde lucarne chevauche vert')
                         });
                     }
                 }
@@ -210,7 +211,7 @@ export const calculerConflits = (
                         from: sl1.gf,
                         to: sl2.gf,
                         type: 'sl-sl-overlap',
-                        message: `Chevauchement des secondes lucarnes`
+                        message: t('Chevauchement des secondes lucarnes')
                     });
                 }
             }

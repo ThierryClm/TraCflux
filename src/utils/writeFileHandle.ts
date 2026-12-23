@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 /**
  * Écriture d'un texte dans un fichier choisi par le sélecteur du navigateur.
  *
@@ -11,9 +13,8 @@
  */
 
 /** Message affiché quand le fichier change encore pendant la seconde tentative. */
-export const FILE_CHANGED_MESSAGE =
-    'le fichier a été modifié par un autre programme pendant l\'enregistrement '
-    + '(synchronisation OneDrive ou SharePoint ?). Réessaie, ou choisis un autre nom.';
+export const FILE_CHANGED_MESSAGE = t(
+    'le fichier a été modifié par un autre programme pendant l\'enregistrement (synchronisation OneDrive ou SharePoint ?). Réessaie, ou choisis un autre nom.');
 
 /** Délai avant la nouvelle tentative, le temps que la synchronisation relâche le fichier. */
 const RETRY_DELAY_MS = 300;

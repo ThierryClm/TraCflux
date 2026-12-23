@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './MenuBar.css';
+import LanguageSwitch from './LanguageSwitch';
+import { t } from '../i18n';
 
 /**
  * Barre de menu de la fenêtre Onde verte.
@@ -94,34 +96,34 @@ const GreenWaveMenuBar = ({
 
     const menus: Record<string, Menu> = {
         fichier: {
-            label: 'Fichier',
+            label: t('Fichier'),
             items: [
-                { label: 'Nouveau...', action: 'new' },
-                { label: 'Ouvrir...', action: 'open' },
-                { label: 'Restaurer un projet récent...', action: 'restoreRecent' },
+                { label: t('Nouveau...'), action: 'new' },
+                { label: t('Ouvrir...'), action: 'open' },
+                { label: t('Restaurer un projet récent...'), action: 'restoreRecent' },
                 {
-                    label: 'Enregistrer...',
+                    label: t('Enregistrer...'),
                     action: 'saveFile',
                     disabled: !hasActiveProject || isExampleProject,
-                    title: isExampleProject ? 'Onde verte exemple : non enregistrable' : (!hasActiveProject ? 'Aucune onde verte ouverte' : 'Sauvegarder l\'onde verte dans un fichier (le cache navigateur est mis à jour automatiquement à chaque modification).')
+                    title: isExampleProject ? t('Onde verte exemple : non enregistrable') : (!hasActiveProject ? t('Aucune onde verte ouverte') : t('Sauvegarder l\'onde verte dans un fichier (le cache navigateur est mis à jour automatiquement à chaque modification).'))
                 },
-                { label: 'Imprimer...', action: 'print', disabled: !hasActiveProject, title: !hasActiveProject ? 'Aucune onde verte ouverte' : 'Imprimer le diagramme de l\'onde verte sur fond blanc' },
-                { label: 'Exporter PDF...', action: 'exportPdf', disabled: !hasActiveProject, title: !hasActiveProject ? 'Aucune onde verte ouverte' : 'Enregistrer le diagramme de l\'onde verte en PDF (choisir « Enregistrer au format PDF » dans la boîte d\'impression)' },
+                { label: t('Imprimer...'), action: 'print', disabled: !hasActiveProject, title: !hasActiveProject ? t('Aucune onde verte ouverte') : t('Imprimer le diagramme de l\'onde verte sur fond blanc') },
+                { label: t('Exporter PDF...'), action: 'exportPdf', disabled: !hasActiveProject, title: !hasActiveProject ? t('Aucune onde verte ouverte') : t('Enregistrer le diagramme de l\'onde verte en PDF (choisir « Enregistrer au format PDF » dans la boîte d\'impression)') },
                 { type: 'separator' },
-                { label: 'Fermer', action: 'close' }
+                { label: t('Fermer'), action: 'close' }
             ]
         },
         miseEnPage: {
-            label: 'Mise en page',
+            label: t('Mise en page'),
             disabled: !hasActiveProject,
             items: [
                 {
-                    label: 'Zoom X (temps)',
+                    label: t('Zoom X (temps)'),
                     type: 'submenu',
                     submenuId: 'zoomX',
                     submenu: [{
                         type: 'slider',
-                        label: 'Zoom X',
+                        label: t('Zoom X'),
                         min: 4, max: 20, step: 1,
                         value: pixelsPerSecond,
                         unit: ' px/s',
@@ -129,12 +131,12 @@ const GreenWaveMenuBar = ({
                     }]
                 },
                 {
-                    label: 'Zoom Y (distance)',
+                    label: t('Zoom Y (distance)'),
                     type: 'submenu',
                     submenuId: 'zoomY',
                     submenu: [{
                         type: 'slider',
-                        label: 'Zoom Y',
+                        label: t('Zoom Y'),
                         min: 0.2, max: 3, step: 0.1,
                         value: pixelsPerMeter,
                         unit: ' px/m',
@@ -142,31 +144,31 @@ const GreenWaveMenuBar = ({
                     }]
                 },
                 {
-                    label: 'Cycles affichés',
+                    label: t('Cycles affichés'),
                     type: 'submenu',
                     submenuId: 'cycles',
                     submenu: [
-                        { label: '2 cycles', toggle: true, checked: displayCycles === 2, onSelect: () => onDisplayCyclesChange?.(2), keepSubmenuOpen: true },
-                        { label: '3 cycles', toggle: true, checked: displayCycles === 3, onSelect: () => onDisplayCyclesChange?.(3), keepSubmenuOpen: true }
+                        { label: t('2 cycles'), toggle: true, checked: displayCycles === 2, onSelect: () => onDisplayCyclesChange?.(2), keepSubmenuOpen: true },
+                        { label: t('3 cycles'), toggle: true, checked: displayCycles === 3, onSelect: () => onDisplayCyclesChange?.(3), keepSubmenuOpen: true }
                     ]
                 },
                 {
-                    label: 'Lignes directrices',
+                    label: t('Lignes directrices'),
                     toggle: true,
                     checked: showSpeedLines,
                     onSelect: () => onShowSpeedLinesChange?.(!showSpeedLines),
                     keepSubmenuOpen: true
                 },
                 { type: 'separator' },
-                { label: 'Synchroniser depuis projets', action: 'sync' }
+                { label: t('Synchroniser depuis projets'), action: 'sync' }
             ]
         },
         apropos: {
-            label: 'À propos',
+            label: t('À propos'),
             items: [
-                { label: 'À propos', action: 'about' },
-                { label: 'Aide en ligne', action: 'help' },
-                { label: 'Questions fréquentes (FAQ)', action: 'faq' }
+                { label: t('À propos'), action: 'about' },
+                { label: t('Aide en ligne'), action: 'help' },
+                { label: t('Questions fréquentes (FAQ)'), action: 'faq' }
             ]
         }
     };
@@ -293,8 +295,8 @@ const GreenWaveMenuBar = ({
                 type="button"
                 className="menu-bar-logo-btn"
                 onClick={() => handleItemClick('about')}
-                title="À propos de TraCflux"
-                aria-label="À propos"
+                title={t('À propos de TraCflux')}
+                aria-label={t('À propos')}
             >
                 <img src="./logo.svg" className="menu-bar-logo" alt="TraCflux" />
             </button>
@@ -305,7 +307,7 @@ const GreenWaveMenuBar = ({
                         onClick={() => !menu.disabled && handleMenuClick(key)}
                         onMouseEnter={() => openMenu && !menu.disabled && setOpenMenu(key)}
                         disabled={menu.disabled}
-                        title={menu.disabled && !hasActiveProject ? 'Aucune onde verte ouverte' : ''}
+                        title={menu.disabled && !hasActiveProject ? t('Aucune onde verte ouverte') : ''}
                     >
                         {menu.label}
                     </button>
@@ -316,6 +318,7 @@ const GreenWaveMenuBar = ({
                     )}
                 </div>
             ))}
+            <LanguageSwitch />
         </div>
     );
 };

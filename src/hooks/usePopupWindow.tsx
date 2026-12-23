@@ -7,6 +7,7 @@ import { isFilePickerActive } from '../utils/filePicker';
 import { toast } from '../utils/toast';
 import { placerSansEscamotage } from '../utils/popupPlacement';
 import { usePrefsVerrou, type SectionVerrou } from '../utils/verrouSaisie';
+import { t } from '../i18n';
 
 /**
  * Shared registry of all open popup windows.
@@ -444,7 +445,7 @@ const usePopupWindow = ({
     const prefs = usePrefsVerrou();
     // Devant le PF : la mention reste dans le nom du bandeau, même si le contexte est tronqué.
     const title = verrouille || (sectionVerrou && prefs[sectionVerrou])
-        ? titreSansVerrou.replace(/(?= — )|$/, ' (verrouillé)') : titreSansVerrou;
+        ? titreSansVerrou.replace(/(?= — )|$/, t(' (verrouillé)')) : titreSansVerrou;
     const bannerHeight = showTitleBanner ? BANDEAU_HAUTEUR : 0;
     const popupRef = useRef<Window | null>(null);
     const [popupOpen, setPopupOpen] = useState(false);
@@ -641,7 +642,7 @@ const usePopupWindow = ({
                     setRefusee(true);
                     if (!popupBlockedNotified) {
                         popupBlockedNotified = true;
-                        toast.error("Fenêtre détachée bloquée par le navigateur. Cliquez sur l'icône popup bloqué dans la barre d'adresse et choisissez « Toujours autoriser » pour ce site, puis rouvrez la fenêtre (voir le menu Aide).");
+                        toast.error(t('Fenêtre détachée bloquée par le navigateur. Cliquez sur l\'icône popup bloqué dans la barre d\'adresse et choisissez « Toujours autoriser » pour ce site, puis rouvrez la fenêtre (voir le menu Aide).'));
                     }
                     // On NE referme PAS le détachement. Le faire remettait son
                     // drapeau à faux, et le projet enregistré dans la foulée

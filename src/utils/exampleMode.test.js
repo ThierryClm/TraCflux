@@ -23,6 +23,17 @@ describe('exampleMode', () => {
         expect(isExampleSession()).toBe(false);
     });
 
+    it('isExampleSession() est true pour un exemple repris après un changement de langue', async () => {
+        window.history.replaceState(null, '', window.location.pathname);
+        sessionStorage.setItem('tracflux-reprise-langue', JSON.stringify({ etat: {}, cheminFichier: '', nomProjet: 'x', modifie: false, exemple: true }));
+        try {
+            const { isExampleSession } = await import('./exampleMode');
+            expect(isExampleSession()).toBe(true);
+        } finally {
+            sessionStorage.removeItem('tracflux-reprise-langue');
+        }
+    });
+
     it("isExampleSession() est true avec ?example=carrefour", async () => {
         window.history.replaceState(null, '', window.location.pathname + '?example=carrefour');
         const { isExampleSession } = await import('./exampleMode');
