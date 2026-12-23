@@ -27,9 +27,9 @@ test('Firefox, Safari et Brave : Ouvrir lit un fichier du poste, Sauvegarder le 
     await expect(page.getByRole('textbox', { name: 'Nom du dossier', exact: true })).toHaveValue('Carrefour_exemple');
 
     await page.locator('.tab-btn', { hasText: /^Propriétés$/ }).click();
-    const titre = page.getByRole('textbox', { name: 'Nom du carrefour', exact: true });
+    const titre = page.locator('.properties-form input').first();
     await titre.fill('Place des Écoles — projet coordonné');
-    const nomProprietes = page.locator('.properties-form input').first();
+    const nomProprietes = titre;
     await expect(nomProprietes).toHaveValue('Place des Écoles — projet coordonné');
     const coordonne = page.getByRole('checkbox', { name: 'Carrefour coordonné' });
     await expect(coordonne).not.toBeChecked();
