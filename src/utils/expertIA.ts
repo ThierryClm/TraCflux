@@ -19,6 +19,9 @@ export interface EntreesExpertIA {
 const proprieteSaisie = (v: unknown) =>
     typeof v === 'string' ? v.trim() !== '' : typeof v === 'number' ? true : v === true;
 
+/** Propriétés remplies par TraCflux, pas par l'utilisateur. */
+const PROPRIETES_AUTOMATIQUES = ['dateCreation', 'dateModification'];
+
 /** Part des groupes qui doivent avoir début et fin de vert pour qu'on optimise au lieu de concevoir. */
 export const SEUIL_PLAN_EXISTANT = 0.8;
 
@@ -31,7 +34,10 @@ export const SEUIL_PLAN_EXISTANT = 0.8;
  * seuls comptent les groupes typés et les actions choisies.
  */
 export function elementsExpertIA(e: EntreesExpertIA): { elements: ElementEntree[]; planExistant: boolean } {
-    const nbProprietes = Object.values(e.projectProperties || {}).filter(proprieteSaisie).length;
+    // Les dates de création et de modification se remplissent seules : elles
+    // ne disent pas que l'utilisateur a saisi ses propriétés.
+    const nbProprietes = Object.entries(e.projectProperties || {})
+        .filter(([cle, v]) => !PROPRIETES_AUTOMATIQUES.includes(cle) && proprieteSaisie(v)).length;
     const casesMatrice = (e.conflictMatrix || []).reduce((n, ligne) =>
         n + (ligne || []).filter(v => v !== '' && Number(v) > 0).length, 0);
     const nbDetecteurs = e.detecteurModule ? (e.detecteurs?.length ?? 0) : 0;

@@ -189,7 +189,7 @@ const ExpertIADialog = ({
 
                     <div className="modal-actions">
                         <button className="modal-btn modal-btn-secondary" onClick={onClose}>{t('Annuler')}</button>
-                        <button className="modal-btn modal-btn-primary" disabled={retenus.length === 0}
+                        <button className="modal-btn modal-btn-primary" disabled={retenus.length === 0 && objectif.trim() === ''}
                             title={tooltipsEnabled ? t('Ouvre Molted dans un nouvel onglet pour poursuivre avec l’agent.') : undefined}
                             onClick={valider}>
                             {t('Valider et continuer')}

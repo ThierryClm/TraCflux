@@ -39,8 +39,10 @@ describe('elementsExpertIA', () => {
         expect(planExistant).toBe(false);
     });
 
-    it('nouveau projet : 8 groupes sans type et lignes d’actions vides ne comptent pas', () => {
-        const { elements } = elementsExpertIA({ ...base, groups: Array(8).fill({ type: '' }) });
+    it('nouveau projet : 8 groupes sans type, lignes d’actions vides et dates automatiques ne comptent pas', () => {
+        const { elements } = elementsExpertIA({ ...base, groups: Array(8).fill({ type: '' }),
+            projectProperties: { commune: '', dateCreation: '2026-12-23', dateModification: '2026-12-23T10:00:00Z' } });
+        expect(elements.find(e => e.id === 'proprietes')?.renseigne).toBe(false);
         expect(elements.find(e => e.id === 'formulaire')?.renseigne).toBe(false);
         expect(elements.find(e => e.id === 'conditions')?.renseigne).toBe(false);
         expect(elementsExpertIA({ ...base, actionData: [{ action: 'Escamotage' }, { action: '' }] })
@@ -157,5 +159,17 @@ describe('ExpertIADialog — en anglais', () => {
         expect(screen.getByText('Design signal plan PF1')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /^Matrix/ })).toHaveTextContent('2 clearance times entered');
         expect(screen.getByRole('button', { name: 'Confirm and continue' })).toBeInTheDocument();
+    });
+});
+
+describe('ExpertIADialog — nouveau carrefour sans données', () => {
+    it('se valide dès que le contexte est écrit', () => {
+        const { elements, planExistant } = elementsExpertIA({ ...base, projectProperties: {}, groups: Array(8).fill({ type: '' }),
+            conflictMatrix: [], diagram: [] });
+        render(<ExpertIADialog isOpen onClose={() => {}} projetOuvert nomCarrefour="" nomPlan="PF1" elements={elements} planExistant={planExistant} />);
+        const valider = screen.getByRole('button', { name: 'Valider et continuer' });
+        expect(valider).toBeDisabled();
+        fireEvent.change(screen.getByLabelText('Objectif ou autre information'), { target: { value: 'Carrefour en T, 4 voies' } });
+        expect(valider).toBeEnabled();
     });
 });
