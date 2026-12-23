@@ -257,7 +257,7 @@ const AideFr = () => (
                 <h4>Interface principale</h4>
                 <p><strong>Pour découvrir l'application :</strong> sur l'écran d'accueil (avant d'ouvrir un projet), cliquez sur <em>« Découvrir avec un projet exemple »</em> — un carrefour exemple anonymisé s'ouvre dans une nouvelle fenêtre. Le module Onde verte propose de même une onde verte exemple. Rien n'est enregistré tant que vous ne sauvegardez pas.</p>
                 <ul>
-                    <li><strong>En-tête :</strong> Nom du carrefour (champ de 60 caractères de large), nombre de groupes, durée du cycle, zoom. Ce titre est partagé avec les Propriétés du projet ; le modifier ne renomme pas le fichier JSON. Un titre vide à l’ouverture est initialisé avec le nom du fichier. Dans les propriétés, la case <em>Carrefour coordonné</em> est décochée par défaut et enregistrée avec le projet.</li>
+                    <li><strong>En-tête :</strong> Nom du dossier (champ de 60 caractères de large), nombre de groupes, durée du cycle, zoom. Le nom du dossier est indépendant du nom du fichier JSON — affiché dans la barre de titre de la fenêtre — et du nom du carrefour, qui se saisit dans les Propriétés. Dans les propriétés, la case <em>Carrefour coordonné</em> est décochée par défaut et enregistrée avec le projet.</li>
                     <li><strong>Panneau gauche :</strong> Onglets Propriétés, Formulaire, Matrice et Trafic</li>
                     <li><strong>Zone centrale :</strong> Diagramme temporel et tableau des conditions de micro-régulation</li>
                     <li><strong>Onglets PF — la multiprogrammation :</strong> Gérez plusieurs plans de feux (PF1, PF2...). Chaque PF est un <em>programme complet et indépendant</em> du même carrefour (pointe du matin, pointe du soir, heure creuse, nuit, événementiel…) : cycle, durées de vert, offsets, matrice intervert et micro-régulation lui sont propres. Le basculement réel entre programmes (calendrier, trafic) reste assuré par le contrôleur sur le terrain ; TraCflux sert à les concevoir et les analyser.
@@ -374,7 +374,7 @@ const AideFr = () => (
                 <h4>Propriétés</h4>
                 <p>L'onglet <em>Propriétés</em> du panneau de gauche rassemble l'identité du carrefour et du dossier ; ces renseignements se retrouvent dans le dossier imprimé.</p>
                 <ul>
-                    <li><strong>Nom du carrefour :</strong> titre partagé avec l'en-tête du projet. Le modifier ne renomme pas le fichier JSON ; un titre vide à l'ouverture est initialisé avec le nom du fichier. Champ de 60 caractères.</li>
+                    <li><strong>Nom du carrefour :</strong> titre propre au carrefour, saisi ici et nulle part ailleurs. Il est indépendant du nom du dossier (en-tête) et du nom du fichier JSON (barre de titre de la fenêtre) : le modifier ne renomme ni l'un ni l'autre. Champ de 60 caractères.</li>
                     <li><strong>Commune :</strong> choisie dans la liste ou saisie libre. <strong>Id. commune</strong> et <strong>Id. carrefour</strong> sont des numéros de 0 à 255.</li>
                     <li><strong>Contrôleur</strong> et <strong>Programme :</strong> type de contrôleur et nom du programme, libres.</li>
                     <li><strong>Hors agglomération :</strong> porte le jaune des groupes véhicules et bus à 5 s au lieu de 3 s. <strong>Carrefour coordonné :</strong> décochée par défaut, enregistrée avec le projet.</li>
@@ -1449,7 +1449,7 @@ const AideEn = () => (
                 <h4>Main interface</h4>
                 <p><strong>To discover the application:</strong> on the welcome screen (before opening a project), click <em>“Discover with an example project”</em> — an anonymised example intersection opens in a new window. The Green wave module likewise offers an example green wave. Nothing is saved until you save it.</p>
                 <ul>
-                    <li><strong>Header:</strong> Intersection name (a 60-character-wide field), number of groups, cycle time, zoom. This title is shared with the project Properties; changing it does not rename the JSON file. An empty title is initialised with the file name when the project is opened. In the properties, the <em>Coordinated intersection</em> box is unticked by default and saved with the project.</li>
+                    <li><strong>Header:</strong> Project name (a 60-character-wide field), number of groups, cycle time, zoom. The project name is independent of the JSON file name, shown in the window title bar, and of the intersection name, which is entered in the Properties. In the properties, the <em>Coordinated intersection</em> box is unticked by default and saved with the project.</li>
                     <li><strong>Left panel:</strong> Properties, Form, Matrix and Traffic tabs</li>
                     <li><strong>Central area:</strong> Timing diagram and micro-regulation conditions table</li>
                     <li><strong>PF tabs — multiple signal plans:</strong> Manage several signal plans (PF1, PF2...). Each PF is a <em>complete, independent programme</em> for the same intersection (morning peak, evening peak, off-peak, night, events…): cycle, green times, offsets, intergreen matrix and micro-regulation are specific to it. The actual switching between programmes (timetable, traffic) is still handled by the controller on site; TraCflux is used to design and analyse them.
@@ -1566,7 +1566,7 @@ const AideEn = () => (
                 <h4>Properties</h4>
                 <p>The <em>Properties</em> tab in the left panel gathers the identity of the intersection and of the project file; this information appears in the printed report.</p>
                 <ul>
-                    <li><strong>Intersection name:</strong> title shared with the project header. Changing it does not rename the JSON file; an empty title is initialised with the file name when the project is opened. 60-character field.</li>
+                    <li><strong>Intersection name:</strong> title of the intersection itself, entered here and nowhere else. It is independent of the project name (header) and of the JSON file name (window title bar): changing it renames neither. 60-character field.</li>
                     <li><strong>Municipality:</strong> chosen from the list or typed freely. <strong>Municipality ID</strong> and <strong>Intersection ID</strong> are numbers from 0 to 255.</li>
                     <li><strong>Controller</strong> and <strong>Programme:</strong> controller type and programme name, free text.</li>
                     <li><strong>Outside built-up area:</strong> sets the amber of vehicle and bus groups to 5 s instead of 3 s. <strong>Coordinated intersection:</strong> unticked by default, saved with the project.</li>

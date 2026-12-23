@@ -20,13 +20,14 @@ test("l'étude modifiée traverse le changement de langue, sans avertissement", 
     await page.goto('/');
     await restaurer(page, 'Mon carrefour');
     await page.locator('.tab-btn', { hasText: /^Propriétés$/ }).click();
-    await page.getByRole('textbox', { name: 'Nom du carrefour', exact: true }).fill('Carrefour modifié');
-    await expect(page).toHaveTitle(/^\* Carrefour modifié/);
+    await page.locator('.properties-form input').first().fill('Carrefour modifié');
+    await expect(page).toHaveTitle(/^\* TraCflux — Mon carrefour/);
 
     await observerGardeFou(page);
     await page.locator('.language-switch-btn[lang=en]').click();
-    await expect(page).toHaveTitle(/^\* Carrefour modifié — Signal timing diagram/);
+    await expect(page).toHaveTitle(/^\* TraCflux — Mon carrefour/);
+    await expect(page.getByRole('textbox', { name: 'Project name', exact: true })).toHaveValue('Mon carrefour');
     expect(await page.evaluate(() => sessionStorage.getItem('e2e-garde-fou'))).toBe('false');
     await page.locator('.tab-btn', { hasText: /^Properties$/ }).click();
-    await expect(page.getByRole('textbox', { name: 'Intersection name', exact: true })).toHaveValue('Carrefour modifié');
+    await expect(page.locator('.properties-form input').first()).toHaveValue('Carrefour modifié');
 });

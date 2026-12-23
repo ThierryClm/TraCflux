@@ -235,6 +235,7 @@ function App() {
         projectProperties,
         updateProjectProperty,
         projectName,
+        setProjectName,
         appCommunes,
         appMoaLogos,
         appMoeLogos
@@ -494,15 +495,6 @@ function App() {
     // hasActiveProject qui fait foi : intersectionName reste à
     // « Nouveau Carrefour » par défaut, ce qui ne reflète pas l'absence
     // de projet ouvert.
-    useEffect(() => {
-        if (!hasActiveProject) {
-            document.title = t('TraCflux — logiciel libre de diagrammes de feux tricolores');
-            return;
-        }
-        const prefix = isDirty ? '* ' : '';
-        const name = intersectionName || projectName;
-        document.title = prefix + t('{nom} — Diagramme de Feux', { nom: name });
-    }, [hasActiveProject, projectName, intersectionName, isDirty]);
 
     // Deep link vers une section de l'aide : si l'URL contient
     // ?openHelp=ondeVerte (ouvert depuis la fenêtre Onde verte), on ouvre
@@ -973,6 +965,19 @@ function App() {
     // Nom du fichier projet ouvert ou enregistré (repris en bas des pages du dossier imprimé)
     const [currentProjectPath, setCurrentProjectPath] = useState<string | null>('');
 
+    // Barre de titre de la fenêtre : « TraCflux — nom du fichier », le fichier
+    // réellement ouvert ou enregistré. Sans fichier (exemple, cache seul), le
+    // nom du dossier prend le relais. Le nom du carrefour vit dans Propriétés.
+    useEffect(() => {
+        if (!hasActiveProject) {
+            document.title = t('TraCflux — logiciel libre de diagrammes de feux tricolores');
+            return;
+        }
+        const prefix = isDirty ? '* ' : '';
+        const nom = currentProjectPath || projectName;
+        document.title = prefix + (nom ? `TraCflux — ${nom}` : t('TraCflux — Projet'));
+    }, [hasActiveProject, projectName, currentProjectPath, isDirty]);
+
     // Modal and dialog states
     const {
         openModal, setOpenModal,
@@ -1103,7 +1108,7 @@ function App() {
         handleExportPfSubset,
         appliquerProjetOuvert
     } = useFileOperations({
-        projectName, diagramHeight, floatingCrop, floatingZoom,
+        projectName, currentProjectPath, diagramHeight, floatingCrop, floatingZoom,
         setSelectedProject, setOpenModal, setCurrentProjectPath, setProjectModified,
         projectModifiedSkip, hasUnsavedChanges, setHasUnsavedChanges,
         isDirty,
@@ -2570,7 +2575,7 @@ function App() {
             />
             {hasActiveProject && (<>
             <ProjectHeader
-                project={{ projectName, intersectionName, setIntersectionName, isDirty, projectNameInputRef }}
+                project={{ projectName, setProjectName, isDirty, projectNameInputRef }}
                 groupCount={{ groups, groupCountInput, setGroupCountInput, setGroupCount, askConfirm }}
                 history={{ undo, redo, canUndo, canRedo }}
                 dependencies={{

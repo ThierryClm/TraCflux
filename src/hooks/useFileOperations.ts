@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { nomsALOuverture, nomsALaSauvegarde, nomFichierSuggere } from '../utils/nomsProjet';
+import { nomsALOuverture, nomsALaSauvegarde, nomFichierSuggere, nomSansExtension } from '../utils/nomsProjet';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { safeShowOpenFilePicker, safeShowSaveFilePicker } from '../utils/filePicker';
 import { writeTextToFileHandle } from '../utils/writeFileHandle';
@@ -27,6 +27,8 @@ interface DialogMessage {
 
 interface UseFileOperationsOptions {
     projectName: string | null;
+    /** Nom du fichier ouvert ou enregistré, sans dossier : prioritaire pour « Enregistrer sous ». */
+    currentProjectPath?: string | null;
     diagramHeight: number | null;
     floatingCrop: CadrageImage;
     floatingZoom: number;
@@ -94,7 +96,7 @@ interface UseFileOperationsOptions {
  * via la File System Access API (avec fallback localStorage).
  */
 const useFileOperations = ({
-    projectName, diagramHeight, floatingCrop, floatingZoom,
+    projectName, currentProjectPath = null, diagramHeight, floatingCrop, floatingZoom,
     setSelectedProject, setOpenModal, setCurrentProjectPath, setProjectModified,
     // Réf nommée « …Ref » : les règles de React la reconnaissent comme une
     // référence mutable, et non comme une prop à ne pas modifier.
@@ -122,6 +124,12 @@ const useFileOperations = ({
     addRecentDirectory,
     askConfirm, showAlert
 }: UseFileOperationsOptions) => {
+    // Nom proposé à l'enregistrement : le fichier ouvert garde son nom ; sans
+    // fichier, le nom du dossier prend le relais (le carrefour à défaut).
+    const nomFichierPropose = useCallback(() => {
+        const nomOuvert = currentProjectPath ? nomSansExtension(currentProjectPath) : '';
+        return nomFichierSuggere(nomOuvert || projectName, getFullState().intersectionName);
+    }, [currentProjectPath, projectName, getFullState]);
     // Fallback : si showAlert n'est pas fourni, on retombe sur window.alert
     const alertFn = useCallback((dialogue: DialogMessage) => {
         if (showAlert) return showAlert(dialogue);
@@ -142,7 +150,7 @@ const useFileOperations = ({
     ) => {
         charger({
             ...data,
-            ...nomsALOuverture(nomFichier, data.intersectionName)
+            ...nomsALOuverture(nomFichier, data.intersectionName, data.projectName)
         });
 
         // Active l'interface principale (sortie de l'écran d'accueil).
@@ -427,7 +435,7 @@ const useFileOperations = ({
     const handleSaveFileWithPicker = useCallback(async () => {
         if (!window.showSaveFilePicker) {
             // Fallback pour navigateurs sans File System Access API
-            const name = prompt(t('Nom du projet:'), projectName || 'Mon projet');
+            const name = prompt(t('Nom du projet:'), nomSansExtension(currentProjectPath || '') || projectName || 'Mon projet');
             if (name) {
                 saveProject(name);
             }
@@ -436,7 +444,7 @@ const useFileOperations = ({
 
         try {
             const options: FilePickerOptionsLike = {
-                suggestedName: nomFichierSuggere(projectName, getFullState().intersectionName),
+                suggestedName: nomFichierPropose(),
                 types: [{
                     description: t('Fichier Projet JSON'),
                     accept: { 'application/json': ['.json'] }
@@ -515,7 +523,7 @@ const useFileOperations = ({
         }
     // Les options de mise en page n'y figurent pas : getFullState, recréé à
     // chaque rendu, les lit au moment d'enregistrer (champsProjetRef d'App).
-    }, [projectName, getFullState, setIntersectionName, saveProject, saveDirectoryHandle, addRecentDirectory,
+    }, [projectName, nomFichierPropose, getFullState, setIntersectionName, saveProject, saveDirectoryHandle, addRecentDirectory,
         setCurrentProjectPath, setProjectModified, projectModifiedSkipRef, setHasUnsavedChanges,
         lastSaveDirectoryRef, alertFn]);
 
@@ -531,7 +539,7 @@ const useFileOperations = ({
             if (!dirInfo) return;
 
             const options: FilePickerOptionsLike = {
-                suggestedName: nomFichierSuggere(projectName, getFullState().intersectionName),
+                suggestedName: nomFichierPropose(),
                 types: [{
                     description: t('Fichier Projet JSON'),
                     accept: { 'application/json': ['.json'] }
@@ -608,7 +616,7 @@ const useFileOperations = ({
                 toast.error(t('Échec de la sauvegarde : {message}', { message: e.message }));
             }
         }
-    }, [recentSaveDirs, projectName, loadDirectoryHandle, saveDirectoryHandle, addRecentDirectory, getFullState, setIntersectionName, saveProject,
+    }, [recentSaveDirs, projectName, nomFichierPropose, loadDirectoryHandle, saveDirectoryHandle, addRecentDirectory, getFullState, setIntersectionName, saveProject,
         setCurrentProjectPath, setProjectModified, projectModifiedSkipRef, setHasUnsavedChanges,
         lastSaveDirectoryRef, alertFn]);
 

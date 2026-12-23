@@ -12,7 +12,7 @@ const en: Record<string, string> = {
     'Impossible de charger le projet exemple.': 'Could not load the sample project.',
     // ——— App.tsx ———
     'TraCflux — logiciel libre de diagrammes de feux tricolores': 'TraCflux — free and open-source traffic signal timing software',
-    '{nom} — Diagramme de Feux': '{nom} — Signal timing diagram',
+    'TraCflux — Projet': 'TraCflux — Project',
     'Pensez à sauvegarder vos modifications': 'Remember to save your changes',
     'Capacité des plans de feu et scénarios': 'Capacity of signal plans and scenarios',
     'Conflits': 'Conflicts',
@@ -267,7 +267,8 @@ const en: Record<string, string> = {
     // ——— En-tête, espace de travail ———
     // ProjectHeader
     'Nom du carrefour': 'Intersection name',
-    'Nom du carrefour — indépendant du nom du fichier JSON': 'Intersection name — independent of the JSON file name',
+    'Nom du dossier': 'Project name',
+    'Nom du dossier — indépendant du nom du fichier JSON et du nom du carrefour (Propriétés)': 'Project name — independent of the JSON file name and of the intersection name (Properties)',
     'Modifications non sauvegardées': 'Unsaved changes',
     'Réduire le nombre de groupes': 'Reduce the number of groups',
     'Ajouter des groupes': 'Add groups',

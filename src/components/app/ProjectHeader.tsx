@@ -18,8 +18,7 @@ interface ConfirmOptions {
 interface ProjectHeaderProps {
     project: {
         projectName: string | null;
-        intersectionName: string;
-        setIntersectionName: (value: string) => void;
+        setProjectName: (name: string) => void;
         isDirty: boolean;
         projectNameInputRef: RefObject<HTMLInputElement | null>;
     };
@@ -76,7 +75,7 @@ function ProjectHeader({
     example,
     readOnly,
 }: ProjectHeaderProps) {
-    const { intersectionName, setIntersectionName, isDirty, projectNameInputRef } = project;
+    const { projectName, setProjectName, isDirty, projectNameInputRef } = project;
     const { groups, groupCountInput, setGroupCountInput, setGroupCount, askConfirm } = groupCount;
     const { undo, redo, canUndo, canRedo } = history;
     const { showDependencies, setShowDependencies, dependencyGap, setDependencyGap, conflicts } = dependencies;
@@ -115,12 +114,12 @@ function ProjectHeader({
                         ref={projectNameInputRef}
                         className="input-name"
                         type="text"
-                        value={intersectionName}
-                        onChange={(e) => setIntersectionName(e.currentTarget.value)}
-                        placeholder={t("Nom du carrefour")}
-                        aria-label={t("Nom du carrefour")}
+                        value={projectName ?? ''}
+                        onChange={(e) => setProjectName(e.currentTarget.value)}
+                        placeholder={t("Nom du dossier")}
+                        aria-label={t("Nom du dossier")}
                         size={60}
-                        title={tip(t("Nom du carrefour — indépendant du nom du fichier JSON"))}
+                        title={tip(t("Nom du dossier — indépendant du nom du fichier JSON et du nom du carrefour (Propriétés)"))}
                     />
                     {isDirty && (
                         <span
