@@ -100,16 +100,27 @@ const ExpertIADialog = ({
     const [listeOuverte, setListeOuverte] = useState(false);
     const liste = useRef<HTMLDivElement>(null);
     const listeDeroulante = useRef<HTMLDivElement>(null);
-    // La liste s'arrête au bas de la fenêtre Expert IA ; au-delà, ascenseur.
+    // La liste s'ouvre par-dessus le prompt et s'arrête au-dessus des boutons de
+    // validation, qui restent visibles : la fenêtre s'allonge vers le bas pour
+    // lui faire place, jusqu'au bas de l'écran ; au-delà, ascenseur de la liste.
     useLayoutEffect(() => {
         const el = listeDeroulante.current;
-        const fenetre = el?.closest('.expert-ia');
-        if (!el || !fenetre) return;
-        const cadre = el.closest('.modal-body') ?? fenetre;
-        // Bornée au bas visible de la fenêtre, sans jamais la faire défiler :
-        // un seul ascenseur, celui de la liste.
-        const place = Math.min(cadre.getBoundingClientRect().bottom, fenetre.getBoundingClientRect().bottom) - el.getBoundingClientRect().top - 18;
-        el.style.maxHeight = `${Math.max(96, Math.floor(place))}px`;
+        const fenetre = el?.closest<HTMLElement>('.expert-ia');
+        const champ = el?.closest<HTMLElement>('.eia-champ');
+        const actions = fenetre?.querySelector<HTMLElement>('.eia-etape > .modal-actions');
+        if (!el || !fenetre || !champ || !actions) return;
+        const corps = el.closest<HTMLElement>('.modal-body');
+        // Jamais plus bas que le bas visible du corps, s'il défile déjà (petit écran).
+        const limite = Math.min(actions.getBoundingClientRect().top, corps ? corps.getBoundingClientRect().bottom : Infinity) - 8;
+        const placeLibre = limite - el.getBoundingClientRect().top;
+        // La fenêtre peut grandir tant qu'elle tient dans l'écran et que son corps ne défile pas.
+        const marge = window.innerHeight - 24 - fenetre.getBoundingClientRect().height
+            - (corps ? corps.scrollHeight - corps.clientHeight : 0);
+        const besoin = el.scrollHeight + el.offsetHeight - el.clientHeight; // bordures comprises
+        const ajout = Math.max(0, Math.min(besoin - placeLibre, marge));
+        champ.style.paddingBottom = `${Math.floor(ajout)}px`;
+        el.style.maxHeight = `${Math.max(80, Math.floor(placeLibre + ajout))}px`;
+        return () => { champ.style.paddingBottom = ''; };
     }, [listeOuverte]);
     useEffect(() => {
         if (!listeOuverte) return;
