@@ -341,3 +341,8 @@
 
 /* Retour de l'étude : à gauche, à l'écart des boutons de la demande. */
 .expert-ia .modal-actions .eia-importer { margin-right: auto; }
+
+/* Étape faite (demande copiée, fichier enregistré) : fond vert. */
+.expert-ia .modal-btn.eia-btn-fait { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+.expert-ia .modal-btn.eia-btn-fait:hover { background: #276b2b; }
+.expert-ia .eia-demande-texte { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 12px; }

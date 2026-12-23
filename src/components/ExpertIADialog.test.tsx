@@ -293,3 +293,42 @@ describe('resumeDemandeExpertIA — données décochées', () => {
         expect(reference).toContain('- Matrice');
     });
 });
+
+describe('ExpertIADialog — Molted après la copie et l’enregistrement', () => {
+    const preparer = (writeText: ReturnType<typeof vi.fn>, enregistrerProjet: () => Promise<boolean>) => {
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        const { elements, planExistant } = elementsExpertIA(base);
+        render(<ExpertIADialog isOpen onClose={() => {}} projetOuvert nomCarrefour="C" nomPlan="PF1"
+            elements={elements} planExistant={planExistant} resumer={() => 'demande'}
+            fichierProjet="C_expertise-ia.json" enregistrerProjet={enregistrerProjet} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Valider et continuer' }));
+    };
+
+    it('passe les deux boutons au vert puis débloque Molted', async () => {
+        preparer(vi.fn().mockResolvedValue(undefined), vi.fn().mockResolvedValue(true));
+        expect(await screen.findByRole('button', { name: 'Demande copiée' })).toHaveClass('eia-btn-fait');
+        expect(await screen.findByRole('button', { name: 'Fichier projet enregistré' })).toHaveClass('eia-btn-fait');
+        expect(screen.getByRole('button', { name: 'Créer mon compte' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'J’ai déjà un compte' })).toBeEnabled();
+    });
+
+    it('garde Molted grisé tant que le fichier n’est pas enregistré', async () => {
+        const enregistrerProjet = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+        preparer(vi.fn().mockResolvedValue(undefined), enregistrerProjet);
+        await screen.findByRole('button', { name: 'Demande copiée' });
+        const essai = screen.getByRole('button', { name: 'Créer mon compte' });
+        expect(essai).toBeDisabled();
+        expect(essai).toHaveAttribute('title', 'Copiez d’abord la demande et enregistrez le fichier projet.');
+        expect(screen.getByRole('button', { name: 'J’ai déjà un compte' })).toBeDisabled();
+        fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le fichier projet' }));
+        expect(await screen.findByRole('button', { name: 'Fichier projet enregistré' })).toBeInTheDocument();
+        expect(essai).toBeEnabled();
+    });
+
+    it('affiche la demande à copier à la main si le navigateur refuse la copie', async () => {
+        preparer(vi.fn().mockRejectedValue(new Error('refus')), vi.fn().mockResolvedValue(true));
+        expect(await screen.findByLabelText('Texte de la demande')).toHaveValue('demande');
+        await screen.findByRole('button', { name: 'Fichier projet enregistré' });
+        expect(screen.getByRole('button', { name: 'Créer mon compte' })).toBeEnabled();
+    });
+});

@@ -77,7 +77,7 @@ export interface ExpertIADialogProps {
     /** Nom du fichier projet joint à la demande (projet ouvert seulement). */
     fichierProjet?: string;
     /** Enregistre le projet complet, à joindre dans la discussion avec l'agent. */
-    enregistrerProjet?: () => void;
+    enregistrerProjet?: () => Promise<boolean> | boolean | void;
     /** Relit l'étude rendue par l'agent : plans ajoutés en onglets, ou projet ouvert. */
     importerEtude?: () => void;
     tooltipsEnabled?: boolean;
@@ -118,6 +118,17 @@ const ExpertIADialog = ({
     }, [listeOuverte]);
     const [envoye, setEnvoye] = useState<DemandeExpertIA | null>(null);
     const [copie, setCopie] = useState(false);
+    // Presse-papiers refusé : la demande s'affiche, à copier à la main.
+    const [copieRefusee, setCopieRefusee] = useState(false);
+    const [fichierEnregistre, setFichierEnregistre] = useState(false);
+    const copierTexte = (texte: string) => {
+        if (!navigator.clipboard) { setCopieRefusee(true); return; }
+        navigator.clipboard.writeText(texte).then(() => setCopie(true), () => setCopieRefusee(true));
+    };
+    const enregistrer = async () => {
+        if (!enregistrerProjet) return;
+        if (await enregistrerProjet()) setFichierEnregistre(true);
+    };
     // Ouverture de Molted refusée (TraCflux affiché dans un cadre qui
     // interdit les nouveaux onglets, comme le panneau Aperçu) : on le dit.
     const [moltedBloque, setMoltedBloque] = useState<'copiee' | 'bloque' | null>(null);
@@ -131,7 +142,7 @@ const ExpertIADialog = ({
     const [ouverte, setOuverte] = useState(isOpen);
     if (ouverte !== isOpen) {
         setOuverte(isOpen);
-        if (isOpen) { setRetires([]); setObjectif(''); setListeOuverte(false); setEnvoye(null); setCopie(false); setMoltedBloque(null); }
+        if (isOpen) { setRetires([]); setObjectif(''); setListeOuverte(false); setEnvoye(null); setCopie(false); setCopieRefusee(false); setFichierEnregistre(false); setMoltedBloque(null); }
     }
 
     const mode: DemandeExpertIA['mode'] = planExistant ? 'optimisation' : 'conception';
@@ -146,19 +157,26 @@ const ExpertIADialog = ({
         setMoltedBloque(null);
         // Pas d'ouverture d'onglet ici : l'étape suivante explique la suite,
         // l'utilisateur ouvre Molted quand il est prêt. La demande est copiée d'office.
-        if (resumer) navigator.clipboard?.writeText(resumer(demande)).then(() => setCopie(true), () => {});
+        setCopieRefusee(false);
+        setFichierEnregistre(false);
+        if (resumer) copierTexte(resumer(demande));
         // Le fichier projet part complet, quelles que soient les tuiles cochées :
         // l'expert peut s'appuyer sur toutes ses données.
-        if (!nouveau) enregistrerProjet?.();
+        if (!nouveau) void enregistrer();
     };
     const copierDemande = () => {
         if (!envoye || !resumer) return;
-        navigator.clipboard?.writeText(resumer(envoye)).then(() => setCopie(true), () => {});
+        copierTexte(resumer(envoye));
     };
 
     // Sans projet ouvert : conception d'un nouveau carrefour à partir du seul
     // prompt (coordonnées, fichier CSV, DiagFeux…), sans éléments du dossier.
     const nouveau = !projetOuvert;
+    // Molted ne s'ouvre qu'une fois la demande copiée et, avec un projet, le fichier enregistré.
+    const fichierRequis = !nouveau && !!enregistrerProjet;
+    const pret = (!resumer || copie || copieRefusee) && (!fichierRequis || fichierEnregistre);
+    const attente = pret || !tooltipsEnabled ? undefined
+        : fichierRequis ? t('Copiez d’abord la demande et enregistrez le fichier projet.') : t('Copiez d’abord la demande.');
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} nonModale tooltipsEnabled={tooltipsEnabled} className="expert-ia" title={t('Expert IA')}>
@@ -171,7 +189,7 @@ const ExpertIADialog = ({
                             : t('Copiez votre demande : elle reprend la nature de l’étude, les données exploitées et votre contexte.')}</li>
                         <li>{t('Ouvrez Molted : créez votre compte (5 jours d’essai offerts, résiliables en un clic) ou, si vous êtes déjà abonné, retrouvez directement votre agent.')}</li>
                         <li>{nouveau
-                            ? t('Dans la discussion avec l’agent, collez la demande et joignez vos fichiers de données s’il y en a. Le projet rendu s’ouvre dans TraCflux.')
+                            ? t('Dans la discussion avec l’agent, collez la demande et joignez vos fichiers de données s’il y en a.')
                             : fichierProjet
                             ? t('Dans la discussion avec l’agent, collez la demande et joignez le fichier projet enregistré ({fichier}).', { fichier: fichierProjet })
                             : t('Dans la discussion avec l’agent, collez la demande et joignez votre fichier projet.')}</li>
@@ -186,22 +204,29 @@ const ExpertIADialog = ({
                                 : t('Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Ouvrez {adresse} dans un onglet.', { adresse: adresseMolted().replace('https://', '') })}
                         </p>
                     )}
+                    {copieRefusee && envoye && resumer && (<>
+                        <p className="eia-note" role="status">{t('Le navigateur refuse la copie : sélectionnez la demande ci-dessous et copiez-la.')}</p>
+                        <textarea className="eia-demande-texte" readOnly rows={5} value={resumer(envoye)}
+                            aria-label={t('Texte de la demande')} onFocus={ev => ev.currentTarget.select()} />
+                    </>)}
                     <p className="eia-note">{t('TraCflux garde vos projets sur votre poste, mais les fichiers que vous confiez à un agent en sortent. Vérifiez que vous pouvez les partager.')}</p>
                     <div className="modal-actions">
                         <button className="modal-btn modal-btn-secondary" onClick={() => setEnvoye(null)}>{t('Modifier la demande')}</button>
                         {!nouveau && enregistrerProjet && (
-                            <button className="modal-btn modal-btn-secondary" onClick={enregistrerProjet}
+                            <button className={`modal-btn ${fichierEnregistre ? 'eia-btn-fait' : 'modal-btn-secondary'}`} onClick={() => void enregistrer()}
                                 title={tooltipsEnabled ? t('Enregistre à nouveau le projet complet, à joindre à la demande.') : undefined}>
-                                {t('Enregistrer le fichier projet')}
+                                {fichierEnregistre ? t('Fichier projet enregistré') : t('Enregistrer le fichier projet')}
                             </button>
                         )}
                         {resumer && (
-                            <button className="modal-btn modal-btn-secondary" onClick={copierDemande}>
+                            <button className={`modal-btn ${copie ? 'eia-btn-fait' : 'modal-btn-secondary'}`} onClick={copierDemande}>
                                 {copie ? t('Demande copiée') : t('Copier la demande')}
                             </button>
                         )}
-                        <button className="modal-btn modal-btn-secondary" onClick={() => ouvrirMolted(undefined, PAGE_ESPACE)}>{t('J’ai déjà un compte')}</button>
-                        <button className="modal-btn modal-btn-primary" onClick={() => ouvrirMolted(undefined, PAGE_ESSAI)}>{t('Créer mon compte')}</button>
+                        <button className="modal-btn modal-btn-secondary" disabled={!pret} title={attente}
+                            onClick={() => ouvrirMolted(undefined, PAGE_ESPACE)}>{t('J’ai déjà un compte')}</button>
+                        <button className="modal-btn modal-btn-primary" disabled={!pret} title={attente}
+                            onClick={() => ouvrirMolted(undefined, PAGE_ESSAI)}>{t('Créer mon compte')}</button>
                     </div>
                 </div>
             ) : (

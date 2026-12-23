@@ -79,6 +79,11 @@ const en: Record<string, string> = {
     'Au retour, enregistrez le fichier rendu par l’agent puis cliquez sur « Importer l’étude rendue » : ses plans de feux s’ajoutent en onglets, à côté des vôtres.': 'When it comes back, save the file returned by the agent, then click “Import the returned study”: its signal plans are added as tabs, next to yours.',
     'Enregistre à nouveau le projet complet, à joindre à la demande.': 'Saves the full project again, to attach to the request.',
     'Enregistrer le fichier projet': 'Save the project file',
+    'Fichier projet enregistré': 'Project file saved',
+    'Copiez d’abord la demande et enregistrez le fichier projet.': 'First copy the request and save the project file.',
+    'Copiez d’abord la demande.': 'First copy the request.',
+    'Le navigateur refuse la copie : sélectionnez la demande ci-dessous et copiez-la.': 'The browser refuses to copy: select the request below and copy it.',
+    'Texte de la demande': 'Request text',
     'Le fichier projet joint est complet : l’expert peut aussi s’appuyer sur une donnée décochée, par exemple sur le plan du carrefour s’il doit le schématiser.': 'The attached project file is complete: the expert may also rely on unticked data, for instance the intersection plan if it has to draw a diagram of it.',
     'Ouvre le projet rendu par l’agent.': 'Opens the project returned by the agent.',
     'Ajoute les plans de feux rendus par l’agent en nouveaux onglets, sans modifier les vôtres.': 'Adds the signal plans returned by the agent as new tabs, without changing yours.',
@@ -100,7 +105,7 @@ const en: Record<string, string> = {
     'Concevoir un nouveau carrefour': 'Design a new intersection',
     'Aucun projet ouvert : décrivez le carrefour ou indiquez d’où viennent ses données.': 'No project open: describe the intersection or say where its data comes from.',
     'Carrefour à concevoir : localisation, origine des données, contraintes…': 'Intersection to design: location, data source, constraints…',
-    'Dans la discussion avec l’agent, collez la demande et joignez vos fichiers de données s’il y en a. Le projet rendu s’ouvre dans TraCflux.': 'In the conversation with the agent, paste the request and attach any data files. The resulting project opens in TraCflux.',
+    'Dans la discussion avec l’agent, collez la demande et joignez vos fichiers de données s’il y en a.': 'In the conversation with the agent, paste the request and attach any data files.',
     'Expertise TraCflux : concevoir un nouveau carrefour': 'TraCflux review: design a new intersection',
 };
 export default en;

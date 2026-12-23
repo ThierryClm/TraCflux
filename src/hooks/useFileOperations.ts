@@ -624,11 +624,11 @@ const useFileOperations = ({
     // Contrairement à « Enregistrer », c'est une copie SORTANTE : on ne touche
     // NI au cache localStorage, NI au nom/chemin du projet courant.
     // `nomFichier` : nom proposé imposé (fichier projet joint à l'Expertise IA).
-    const handleExportPfSubset = useCallback(async (selectedIds: number[], readOnly = false, nomFichier?: string) => {
+    const handleExportPfSubset = useCallback(async (selectedIds: number[], readOnly = false, nomFichier?: string): Promise<boolean> => {
         const subset = selectPfSubset(getFullState(), selectedIds);
         if (!subset) {
             alertFn({ title: t('Export impossible'), message: t('Sélectionnez au moins un plan de feux à exporter.') });
-            return;
+            return false;
         }
         let projectData: Projet & Record<string, unknown> = {
             ...subset,
@@ -669,7 +669,7 @@ const useFileOperations = ({
             a.href = url; a.download = suggestedName; a.click();
             URL.revokeObjectURL(url);
             toast.success(messageOk ?? t('Extrait exporté ({plans}){suffixe}', { plans: nbPlans, suffixe: roSuffix }));
-            return;
+            return true;
         }
 
         try {
@@ -681,11 +681,13 @@ const useFileOperations = ({
             const fileHandle = await safeShowSaveFilePicker(options);
             await writeTextToFileHandle(fileHandle, jsonContent);
             toast.success(messageOk ?? t('Extrait exporté : {plans}{suffixe}', { plans: nbPlans, suffixe: roSuffix }));
+            return true;
         } catch (e) {
             if (e.name !== 'AbortError') {
                 toast.error(t('Échec de l\'export : {message}', { message: e.message }));
             }
         }
+        return false;
     }, [getFullState, projectName, diagramHeight, floatingCrop, floatingZoom, dossierSections,
         sidebarVisible, commentsMode, remarksMode, descriptionMode,
         showFloatingForm, showFloatingMatrix, showFloatingTraffic, showFloatingImage,
