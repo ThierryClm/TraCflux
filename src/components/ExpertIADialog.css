@@ -1,0 +1,233 @@
+/* Fenêtre « Expert IA » : présentation volontairement distincte du reste de
+   TraCflux (accent violet, cartes de choix), pour signaler qu'on entre dans
+   un service à part. Les couleurs de fond suivent la palette du thème (--md-*). */
+.modal-content.expert-ia {
+    --eia-accent: #8b5cf6;
+    --eia-accent-doux: rgba(139, 92, 246, 0.14);
+    width: 520px;
+    max-width: 92vw;
+}
+
+.modal-content.expert-ia .modal-header {
+    background: linear-gradient(90deg, #6d28d9, #8b5cf6);
+    color: #fff;
+}
+
+.modal-content.expert-ia .modal-header h3::before {
+    content: '✦ ';
+}
+
+.eia-intro {
+    margin: 0 0 12px;
+    font-size: 1.02em;
+}
+
+
+
+
+
+.eia-choix-icone {
+    flex: 0 0 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--eia-accent);
+    color: #fff;
+    font-size: 1.2em;
+}
+
+.eia-choix-texte {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.eia-choix-texte span {
+    font-size: 0.86em;
+    color: var(--md-muted);
+}
+
+.eia-pied,
+.eia-note {
+    margin: 6px 0 0;
+    font-size: 0.82em;
+    color: var(--md-muted);
+}
+
+.eia-etape h4 {
+    margin: 0 0 12px;
+    color: var(--eia-accent);
+}
+
+.eia-champ {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.eia-champ input,
+.eia-champ textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--md-field-bg);
+    border: 1px solid var(--md-field-border);
+    color: var(--md-field-text);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font: inherit;
+    resize: vertical;
+}
+
+
+
+
+
+
+
+
+
+
+
+.modal-content.expert-ia .modal-btn-primary {
+    background: var(--eia-accent);
+    border-color: var(--eia-accent);
+}
+
+
+.eia-mode-etude {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    background: var(--eia-accent-doux);
+    border-left: 4px solid var(--eia-accent);
+}
+
+.eia-elements {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.eia-element {
+    display: flex;
+    align-items: stretch;
+    border-radius: 8px;
+    border: 1px solid var(--md-field-border);
+    background: var(--md-field-bg);
+    overflow: hidden;
+}
+
+.eia-element.eia-coche {
+    border-color: var(--eia-accent);
+    background: var(--eia-accent-doux);
+}
+
+.eia-element-bouton {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 8px;
+    background: none;
+    border: none;
+    color: var(--md-text);
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+
+.eia-element-bouton:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.eia-coche-case {
+    flex: 0 0 16px;
+    height: 16px;
+    margin-top: 1px;
+    border-radius: 4px;
+    border: 1px solid var(--md-field-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75em;
+    color: #fff;
+}
+
+.eia-coche .eia-coche-case {
+    background: var(--eia-accent);
+    border-color: var(--eia-accent);
+}
+
+.eia-element-texte {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.88em;
+}
+
+.eia-element-texte small {
+    color: var(--md-muted);
+}
+
+.eia-completer {
+    flex: 0 0 auto;
+    padding: 0 8px;
+    border: none;
+    border-left: 1px solid var(--md-field-border);
+    background: transparent;
+    color: var(--eia-accent);
+    font-size: 0.8em;
+    cursor: pointer;
+}
+
+.eia-completer:hover {
+    background: var(--eia-accent-doux);
+}
+
+@media (max-width: 560px) {
+    .eia-elements {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Le champ libre reçoit beaucoup de texte : toute la largeur, six lignes. */
+.eia-champ textarea {
+    min-height: 120px;
+    line-height: 1.4;
+}
+
+/* Signature Molted à droite du bandeau d'étude : l'adresse, le logo dessous.
+   Le logo est sombre : il repose sur une pastille claire, lisible quel que
+   soit le thème. */
+.eia-molted {
+    margin-left: auto;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #fff;
+    color: #0e0e23;
+    font-size: 0.78em;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.eia-molted:hover {
+    box-shadow: 0 0 0 2px var(--eia-accent);
+}
+
+.eia-molted img {
+    display: block;
+    width: 84px;
+    height: auto;
+}

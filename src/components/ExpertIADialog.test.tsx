@@ -1,0 +1,161 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import ExpertIADialog, { infobulleContexte } from './ExpertIADialog';
+import { definirLangue } from '../i18n';
+import { elementsExpertIA, resumeDemandeExpertIA, type EntreesExpertIA } from '../utils/expertIA';
+
+const base: EntreesExpertIA = {
+    projectProperties: { commune: 'Valence', ville: '' },
+    groups: [{ type: 'VL' }, { type: 'VL' }, { type: 'P' }, { type: '' }, { type: '' }],
+    conflictMatrix: [['', 5], [4, '']],
+    traficRenseigne: false,
+    jeuTrafic: 'HPM',
+    detecteurModule: false,
+    detecteurs: [],
+    intersectionImage: null,
+    actionData: [{ action: '' }, { action: '' }],
+    diagram: [0, 0, 0, 0, 0].map(greenDuration => ({ greenDuration })),
+    ouvrir: {},
+};
+
+// « Valider et continuer » ouvre Molted : window.open simulé par défaut.
+let ouvrir: ReturnType<typeof vi.spyOn>;
+beforeEach(() => { ouvrir = vi.spyOn(window, 'open').mockReturnValue({ opener: {} } as unknown as Window); });
+afterEach(() => { ouvrir.mockRestore(); });
+
+const afficher = (entrees: Partial<EntreesExpertIA> = {}, onValider = vi.fn()) => {
+    const { elements, planExistant } = elementsExpertIA({ ...base, ...entrees });
+    render(<ExpertIADialog isOpen onClose={() => {}} projetOuvert nomCarrefour="Carrefour test" nomPlan="PF1"
+        elements={elements} planExistant={planExistant} onValider={onValider} />);
+    return onValider;
+};
+
+describe('elementsExpertIA', () => {
+    it('marque chaque élément selon le dossier et déduit la nature de l’étude', () => {
+        const { elements, planExistant } = elementsExpertIA(base);
+        const etat = Object.fromEntries(elements.map(e => [e.id, e.renseigne]));
+        expect(etat).toEqual({ proprietes: true, formulaire: true, matrice: true, trafic: false,
+            detecteurs: false, image: false, conditions: false, diagramme: false });
+        expect(planExistant).toBe(false);
+    });
+
+    it('nouveau projet : 8 groupes sans type et lignes d’actions vides ne comptent pas', () => {
+        const { elements } = elementsExpertIA({ ...base, groups: Array(8).fill({ type: '' }) });
+        expect(elements.find(e => e.id === 'formulaire')?.renseigne).toBe(false);
+        expect(elements.find(e => e.id === 'conditions')?.renseigne).toBe(false);
+        expect(elementsExpertIA({ ...base, actionData: [{ action: 'Escamotage' }, { action: '' }] })
+            .elements.find(e => e.id === 'conditions')?.detail).toBe('1 action');
+    });
+
+    it('optimise à partir de 80 % des groupes avec début et fin, formulaire et matrice saisis', () => {
+        const verts = (n: number) => [0, 1, 2, 3, 4].map(i => ({ greenDuration: i < n ? 20 : 0 }));
+        expect(elementsExpertIA({ ...base, diagram: verts(3) }).planExistant).toBe(false);
+        expect(elementsExpertIA({ ...base, diagram: verts(4) }).planExistant).toBe(true);
+        expect(elementsExpertIA({ ...base, diagram: verts(5), conflictMatrix: [['', '']] }).planExistant).toBe(false);
+        expect(elementsExpertIA({ ...base, diagram: verts(5), groups: Array(5).fill({ type: '' }) }).planExistant).toBe(false);
+    });
+});
+
+describe('ExpertIADialog', () => {
+    it('annonce une conception quand le diagramme est vide', () => {
+        afficher();
+        expect(screen.getByRole('heading', { name: 'Expert IA' })).toBeInTheDocument();
+        expect(screen.getByText('Concevoir le plan de feux PF1')).toBeInTheDocument();
+    });
+
+    it('annonce une optimisation quand le plan a des verts', () => {
+        afficher({ diagram: [20, 20, 20, 20, 0].map(greenDuration => ({ greenDuration })) });
+        expect(screen.getByText('Optimiser le plan de feux PF1')).toBeInTheDocument();
+    });
+
+    it('coche d’office les éléments renseignés, permet d’en retirer un, et transmet la sélection', () => {
+        const onValider = afficher();
+        const matrice = screen.getByRole('button', { name: /^Matrice/ });
+        expect(matrice).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: /^Trafic/ })).toBeDisabled();
+        fireEvent.click(matrice);
+        expect(matrice).toHaveAttribute('aria-pressed', 'false');
+        fireEvent.click(screen.getByRole('button', { name: 'Valider et continuer' }));
+        expect(onValider).toHaveBeenCalledWith({ mode: 'conception', elements: ['proprietes', 'formulaire'], objectif: '' });
+        expect(screen.getByText('Demande prête')).toBeInTheDocument();
+        expect(ouvrir).toHaveBeenCalledWith('https://www.molted.net', '_blank');
+    });
+
+    it('propose de compléter un élément manquant', () => {
+        const trafic = vi.fn();
+        afficher({ ouvrir: { trafic } });
+        fireEvent.click(screen.getByRole('button', { name: 'Compléter Trafic' }));
+        expect(trafic).toHaveBeenCalled();
+    });
+});
+
+describe('ExpertIADialog — signature Molted', () => {
+    it('affiche Molted.net et son logo, lien vers le site', () => {
+        afficher();
+        const lien = screen.getByRole('link', { name: /Molted\.net/ });
+        expect(lien).toHaveAttribute('href', 'https://www.molted.net');
+        expect(screen.getByAltText('Logo Molted')).toBeInTheDocument();
+    });
+});
+
+describe('ExpertIADialog — champ de contexte', () => {
+    it('explique en infobulle que la discussion avec l’agent affinera l’expertise', () => {
+        afficher();
+        expect(screen.getByLabelText('Objectif ou autre information').closest('label'))
+            .toHaveAttribute('title', infobulleContexte());
+    });
+});
+
+describe('ExpertIADialog — ouverture de Molted.net', () => {
+    it('ouvre le site dans un nouvel onglet', () => {
+        const onglet = { opener: {} };
+        const open = vi.spyOn(window, 'open').mockReturnValue(onglet as unknown as Window);
+        afficher();
+        fireEvent.click(screen.getByRole('link', { name: /Molted\.net/ }));
+        expect(open).toHaveBeenCalledWith('https://www.molted.net', '_blank');
+        expect(onglet.opener).toBeNull();
+        expect(screen.queryByRole('status')).toBeNull();
+        open.mockRestore();
+    });
+
+    it('dit que le cadre bloque l’onglet, au lieu de ne rien faire', () => {
+        const open = vi.spyOn(window, 'open').mockReturnValue(null);
+        afficher();
+        fireEvent.click(screen.getByRole('link', { name: /Molted\.net/ }));
+        expect(screen.getByRole('status')).toHaveTextContent('bloque l’ouverture d’un nouvel onglet');
+        open.mockRestore();
+    });
+});
+
+describe('ExpertIADialog — texte de la demande', () => {
+    it('copie un résumé à coller dans la discussion', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        const { elements, planExistant } = elementsExpertIA(base);
+        render(<ExpertIADialog isOpen onClose={() => {}} projetOuvert nomCarrefour="Carrefour test" nomPlan="PF1"
+            elements={elements} planExistant={planExistant}
+            resumer={d => resumeDemandeExpertIA(d, { nomCarrefour: 'Carrefour test', nomPlan: 'PF1', elements })} />);
+        fireEvent.change(screen.getByLabelText('Objectif ou autre information'), { target: { value: 'Bus prioritaires' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Valider et continuer' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Copier la demande' }));
+        const texte = writeText.mock.calls[0][0] as string;
+        expect(texte).toContain('Expertise TraCflux : concevoir le plan de feux PF1');
+        expect(texte).toContain('Carrefour : Carrefour test');
+        expect(texte).toContain('- Matrice : 2 temps de dégagement saisis');
+        expect(texte).toContain('Éléments non fournis :');
+        expect(texte).toContain('Bus prioritaires');
+        expect(await screen.findByRole('button', { name: 'Demande copiée' })).toBeInTheDocument();
+    });
+});
+
+describe('ExpertIADialog — en anglais', () => {
+    afterEach(() => definirLangue('fr'));
+
+    it('traduit le bandeau, les tuiles et le bouton', () => {
+        definirLangue('en');
+        afficher();
+        expect(screen.getByText('Design signal plan PF1')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /^Matrix/ })).toHaveTextContent('2 clearance times entered');
+        expect(screen.getByRole('button', { name: 'Confirm and continue' })).toBeInTheDocument();
+    });
+});

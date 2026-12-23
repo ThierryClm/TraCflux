@@ -736,12 +736,25 @@ const MenuBar = ({
                     title: [INFOBULLE_ASSISTANT, assistantBlocage, !traficRenseigne ? t('Renseignez le trafic du plan de feu (onglet Trafic).') : ''].filter(Boolean).join('\n\n')
                 },
                 {
-                    // Annonce de la future expertise IA : la ligne est là pour
-                    // réserver sa place, sans action tant que le module n'existe pas.
+                    // Expertise IA : la présentation de l'agent Molted pour
+                    // TraCflux, puis la fenêtre « Expert IA » qui prépare la
+                    // demande confiée à l'agent.
                     label: t('Expertise IA'),
-                    action: 'expertiseIA',
-                    disabled: true,
-                    title: t('En cours de développement')
+                    type: 'submenu',
+                    submenuId: 'expertiseIA',
+                    title: t('Faire appel à un agent IA Molted pour concevoir ou optimiser le plan de feu.'),
+                    submenu: [
+                        {
+                            label: 'Molted.studio',
+                            action: 'moltedStudio',
+                            title: t('Présentation de l’agent Molted pour TraCflux : ce qu’il apporte, ses limites (nouvel onglet).')
+                        },
+                        {
+                            label: t('Expert IA...'),
+                            action: 'expertiseIA',
+                            title: t('Préparer la demande à l’agent : éléments du dossier transmis, contexte et contraintes.')
+                        }
+                    ]
                 },
                 {
                     // Règles et recommandations (ISR, guide Certu, règles de

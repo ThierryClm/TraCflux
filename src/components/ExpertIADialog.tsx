@@ -1,0 +1,204 @@
+import { useState } from 'react';
+import Modal from './Modal';
+import './ExpertIADialog.css';
+import logoMolted from '../assets/molted-logo.svg';
+import { t } from '../i18n';
+
+export const ADRESSE_MOLTED = 'https://www.molted.net';
+
+/** Un élément d'entrée du dossier (Propriétés, Formulaire, Matrice…). */
+export interface ElementEntree {
+    id: string;
+    label: string;
+    /** Le dossier contient déjà cet élément. */
+    renseigne: boolean;
+    /** Ce que l'élément contient, ou ce qui manque. */
+    detail: string;
+    /** Ouvre la fenêtre où l'on saisit cet élément. */
+    onOuvrir?: () => void;
+}
+
+/** Infobulle du champ libre : il amorce l'étude, la discussion avec l'agent l'affine. */
+export const infobulleContexte = () => t('Déterminez les premiers éléments de contexte et de contraintes. Ensuite, l’agent entrera en discussion avec vous pour affiner l’expertise.');
+
+export interface DemandeExpertIA {
+    mode: 'conception' | 'optimisation';
+    elements: string[];
+    objectif: string;
+}
+
+export interface ExpertIADialogProps {
+    isOpen: boolean;
+    onClose: () => void;
+    /** Aucun projet ouvert : rien à transmettre. */
+    projetOuvert: boolean;
+    nomCarrefour: string;
+    nomPlan: string;
+    /** Formulaire, matrice et 80 % des verts saisis : on optimise, sinon on conçoit. */
+    planExistant: boolean;
+    elements: ElementEntree[];
+    /** Demande validée, avant l'ouverture de Molted. */
+    onValider?: (demande: DemandeExpertIA) => void;
+    /** Texte de la demande, à coller dans la discussion avec l'agent. */
+    resumer?: (demande: DemandeExpertIA) => string;
+    tooltipsEnabled?: boolean;
+}
+
+/**
+ * Menu Diagramme ▸ Expertise IA : fenêtre non modale « Expert IA ».
+ * Un seul écran : la nature de l'étude se déduit du plan actif (conception
+ * s'il n'a encore aucun vert, optimisation sinon), et chaque élément d'entrée
+ * du dossier est coché d'office s'il est renseigné. L'utilisateur peut en
+ * retirer un, ou ouvrir la fenêtre d'un élément manquant pour le compléter.
+ */
+const ExpertIADialog = ({
+    isOpen, onClose, projetOuvert, nomCarrefour, nomPlan, planExistant, elements, onValider, resumer, tooltipsEnabled = true,
+}: ExpertIADialogProps) => {
+    const [retires, setRetires] = useState<string[]>([]);
+    const [objectif, setObjectif] = useState('');
+    const [envoye, setEnvoye] = useState<DemandeExpertIA | null>(null);
+    const [copie, setCopie] = useState(false);
+    // Ouverture de Molted.net refusée (TraCflux affiché dans un cadre qui
+    // interdit les nouveaux onglets, comme le panneau Aperçu) : on le dit.
+    const [moltedBloque, setMoltedBloque] = useState<'copiee' | 'bloque' | null>(null);
+    const ouvrirMolted = (ev?: { preventDefault: () => void }) => {
+        ev?.preventDefault();
+        const onglet = window.open(ADRESSE_MOLTED, '_blank');
+        if (onglet) { onglet.opener = null; setMoltedBloque(null); return; }
+        setMoltedBloque('bloque');
+        navigator.clipboard?.writeText(ADRESSE_MOLTED).then(() => setMoltedBloque('copiee'), () => {});
+    };
+    const [ouverte, setOuverte] = useState(isOpen);
+    if (ouverte !== isOpen) {
+        setOuverte(isOpen);
+        if (isOpen) { setRetires([]); setObjectif(''); setEnvoye(null); setCopie(false); setMoltedBloque(null); }
+    }
+
+    const mode: DemandeExpertIA['mode'] = planExistant ? 'optimisation' : 'conception';
+    const retenus = elements.filter(e => e.renseigne && !retires.includes(e.id));
+    const basculer = (id: string) => setRetires(r => r.includes(id) ? r.filter(x => x !== id) : [...r, id]);
+    const manquants = elements.filter(e => !e.renseigne).length;
+    const valider = () => {
+        const demande: DemandeExpertIA = { mode, elements: retenus.map(e => e.id), objectif: objectif.trim() };
+        onValider?.(demande);
+        setEnvoye(demande);
+        setCopie(false);
+        ouvrirMolted();
+    };
+    const copierDemande = () => {
+        if (!envoye || !resumer) return;
+        navigator.clipboard?.writeText(resumer(envoye)).then(() => setCopie(true), () => {});
+    };
+
+    if (!projetOuvert) {
+        return (
+            <Modal isOpen={isOpen} onClose={onClose} nonModale tooltipsEnabled={tooltipsEnabled} className="expert-ia" title={t('Expert IA')}>
+                <p className="eia-intro">{t('Ouvrez ou créez un projet : l’Expert IA part des données saisies dans le dossier.')}</p>
+                <div className="modal-actions">
+                    <button className="modal-btn modal-btn-primary" onClick={onClose}>{t('Fermer')}</button>
+                </div>
+            </Modal>
+        );
+    }
+
+    return (
+        <Modal isOpen={isOpen} onClose={onClose} nonModale tooltipsEnabled={tooltipsEnabled} className="expert-ia" title={t('Expert IA')}>
+            {envoye ? (
+                <div className="eia-etape">
+                    <h4>{t('Demande prête')}</h4>
+                    <p>{t('Molted s’ouvre dans un nouvel onglet : créez votre compte, avec sa période d’essai, puis ouvrez la discussion avec l’agent.')}</p>
+                    <p>{t('Collez-y votre demande et joignez votre fichier projet : l’agent s’en sert pour affiner l’expertise. L’étude rendue se relit dans TraCflux.')}</p>
+                    {moltedBloque && (
+                        <p className="eia-note" role="status">
+                            {moltedBloque === 'copiee'
+                                ? t('Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Adresse copiée : collez-la dans un onglet.')
+                                : t('Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Ouvrez {adresse} dans un onglet.', { adresse: 'www.molted.net' })}
+                        </p>
+                    )}
+                    <p className="eia-note">{t('TraCflux garde vos projets sur votre poste, mais les fichiers que vous confiez à un agent en sortent. Vérifiez que vous pouvez les partager.')}</p>
+                    <div className="modal-actions">
+                        <button className="modal-btn modal-btn-secondary" onClick={() => setEnvoye(null)}>{t('Modifier la demande')}</button>
+                        {resumer && (
+                            <button className="modal-btn modal-btn-secondary" onClick={copierDemande}>
+                                {copie ? t('Demande copiée') : t('Copier la demande')}
+                            </button>
+                        )}
+                        <button className="modal-btn modal-btn-primary" onClick={() => ouvrirMolted()}>{t('Ouvrir Molted')}</button>
+                    </div>
+                </div>
+            ) : (
+                <div className="eia-etape">
+                    <div className={`eia-mode-etude eia-${mode}`}>
+                        <span className="eia-choix-icone" aria-hidden="true">{planExistant ? '⚙' : '＋'}</span>
+                        <span className="eia-choix-texte">
+                            <b>{planExistant ? t('Optimiser le plan de feux {plan}', { plan: nomPlan }) : t('Concevoir le plan de feux {plan}', { plan: nomPlan })}</b>
+                            <span>{nomCarrefour || t('Carrefour sans nom')} — {planExistant
+                                ? t('formulaire, matrice et diagramme sont saisis : l’expert améliore le plan.')
+                                : t('le plan n’est pas encore établi : l’expert le propose.')}</span>
+                        </span>
+                        <a className="eia-molted" href={ADRESSE_MOLTED} target="_blank" rel="noopener noreferrer" onClick={ouvrirMolted}
+                            title={tooltipsEnabled ? t('Expert IA propulsé par Molted') : undefined}>
+                            <span>Molted.net</span>
+                            <img src={logoMolted} alt={t('Logo Molted')} />
+                        </a>
+                    </div>
+                    {moltedBloque && (
+                        <p className="eia-note" role="status">
+                            {moltedBloque === 'copiee'
+                                ? t('Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Adresse copiée : collez-la dans un onglet.')
+                                : t('Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Ouvrez {adresse} dans un onglet.', { adresse: 'www.molted.net' })}
+                        </p>
+                    )}
+
+                    <p className="eia-intro">{t('Éléments transmis à l’expert :')}</p>
+                    <div className="eia-elements" role="group" aria-label={t('Éléments transmis')}>
+                        {elements.map(e => {
+                            const coche = e.renseigne && !retires.includes(e.id);
+                            return (
+                                <div key={e.id} className={`eia-element${coche ? ' eia-coche' : ''}${e.renseigne ? '' : ' eia-vide'}`}>
+                                    <button type="button" className="eia-element-bouton" aria-pressed={coche} disabled={!e.renseigne}
+                                        onClick={() => basculer(e.id)}
+                                        title={tooltipsEnabled ? (e.renseigne
+                                            ? (coche ? t('Cliquer pour ne pas transmettre cet élément') : t('Cliquer pour transmettre cet élément'))
+                                            : t('Non renseigné dans le dossier')) : undefined}>
+                                        <span className="eia-coche-case" aria-hidden="true">{coche ? '✓' : ''}</span>
+                                        <span className="eia-element-texte"><b>{e.label}</b><small>{e.detail}</small></span>
+                                    </button>
+                                    {!e.renseigne && e.onOuvrir && (
+                                        <button type="button" className="eia-completer" onClick={e.onOuvrir}
+                                            aria-label={t('Compléter {element}', { element: e.label })}>{t('Compléter')}</button>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                    {manquants > 0 && (
+                        <p className="eia-note">
+                          {manquants === 1
+                              ? t('Un élément manque : l’étude sera moins précise. Complétez-le, la liste se met à jour d’elle-même.')
+                              : t('{n} éléments manquent : l’étude sera moins précise. Complétez-les, la liste se met à jour d’elle-même.', { n: manquants })}
+                        </p>
+                    )}
+
+                    <label className="eia-champ" title={tooltipsEnabled ? infobulleContexte() : undefined}>
+                        <span>{planExistant ? t('Objectifs, contexte, contraintes, difficultés (facultatif)') : t('Contexte, contraintes, difficultés (facultatif)')}</span>
+                        <textarea rows={6} value={objectif} onChange={ev => setObjectif(ev.target.value)}
+                            placeholder={planExistant ? t('Réduire l’attente, favoriser les bus, raccourcir le cycle…') : t('Contexte, contraintes, difficultés observées…')}
+                            aria-label={t('Objectif ou autre information')} />
+                    </label>
+
+                    <div className="modal-actions">
+                        <button className="modal-btn modal-btn-secondary" onClick={onClose}>{t('Annuler')}</button>
+                        <button className="modal-btn modal-btn-primary" disabled={retenus.length === 0}
+                            title={tooltipsEnabled ? t('Ouvre Molted dans un nouvel onglet pour poursuivre avec l’agent.') : undefined}
+                            onClick={valider}>
+                            {t('Valider et continuer')}
+                        </button>
+                    </div>
+                </div>
+            )}
+        </Modal>
+    );
+};
+
+export default ExpertIADialog;

@@ -46,11 +46,10 @@ describe('MenuBar — menu Diagramme ▸ Scénarios', () => {
         expect(index).toBeGreaterThan(-1);
         expect(libelles[index - 1]).toMatch(/^Capacité des plans de feu/);
         expect(libelles[index + 1]).toMatch(/^Assistant conception/);
-        // La future expertise IA ferme la série, annoncée en cours de développement.
-        const expertise = screen.getByRole('button', { name: 'Expertise IA' });
-        expect(expertise).toBeDisabled();
-        expect(expertise).toHaveAttribute('title', 'En cours de développement');
-        expect(libelles[index + 2]).toBe('Expertise IA');
+        // L'expertise IA ferme la série : un sous-menu actif.
+        const expertise = screen.getByRole('button', { name: /^Expertise IA/ });
+        expect(expertise).toBeEnabled();
+        expect(libelles[index + 2]).toMatch(/^Expertise IA/);
         // L'analyse du diagramme suit, active et sans dépendance au trafic.
         expect(libelles[index + 3]).toBe('Analyse du diagramme...');
         expect(screen.getByRole('button', { name: 'Analyse du diagramme...' })).toBeEnabled();
@@ -85,5 +84,35 @@ describe('MenuBar — menu Diagramme ▸ Scénarios', () => {
         ouvrirScenarios();
         expect(screen.getByRole('button', { name: 'PF1 — Nuit' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'PF2 — Pointe' })).toBeInTheDocument();
+    });
+});
+
+describe('MenuBar — menu Diagramme ▸ Expertise IA', () => {
+    const ouvrirExpertise = () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Diagramme' }));
+        const entree = screen.getByRole('button', { name: /^Expertise IA/ }).closest('.menu-item-with-submenu');
+        fireEvent.mouseEnter(entree);
+        act(() => vi.runAllTimers());
+        return entree;
+    };
+
+    it('propose Molted.studio puis la fenêtre Expert IA', () => {
+        vi.useFakeTimers();
+        const onAction = vi.fn();
+        render(<MenuBar onAction={onAction} scenariosPlans={[]} />);
+        const entree = ouvrirExpertise();
+        const libelles = within(entree).getAllByRole('button').map(b => b.textContent.trim());
+        expect(libelles.slice(-2)).toEqual(['Molted.studio', 'Expert IA...']);
+        fireEvent.click(within(entree).getByRole('button', { name: 'Molted.studio' }));
+        expect(onAction).toHaveBeenCalledWith('moltedStudio');
+    });
+
+    it('ouvre la fenêtre Expert IA', () => {
+        vi.useFakeTimers();
+        const onAction = vi.fn();
+        render(<MenuBar onAction={onAction} scenariosPlans={[]} />);
+        const entree = ouvrirExpertise();
+        fireEvent.click(within(entree).getByRole('button', { name: 'Expert IA...' }));
+        expect(onAction).toHaveBeenCalledWith('expertiseIA');
     });
 });
