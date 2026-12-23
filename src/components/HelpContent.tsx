@@ -558,6 +558,7 @@ const AideFr = () => (
                     <li><strong>Déplacer un groupe :</strong> Déplace un groupe vers une nouvelle position. <em>Cette action synchronise automatiquement les données (diagramme, matrice, actions, données de trafic) dans tous les plans de feux.</em> La fenêtre reste ouverte après chaque déplacement pour enchaîner plusieurs opérations ; seuls la croix ou le bouton Annuler la ferment.</li>
                     <li><strong>Intégrer un bi-Carrefour :</strong> Permet de séparer visuellement le carrefour en deux zones en désignant un groupe de feu de séparation. Une ligne blanche horizontale et verticale apparaît dans la matrice des temps interverts (onglet Formulaire et onglet Matrice), ainsi qu'une ligne blanche de séparation dans le diagramme du plan de feu. Le menu bascule ensuite en « Rétablir en uni-carrefour » pour supprimer la séparation. Cette option est sauvegardée avec le projet.</li>
                     <li><strong>Assistant conception :</strong> Propose une durée de cycle à partir du trafic et des groupes déterminants de chaque phase, puis le placement des groupes associés, les adaptatifs verticaux, les fermetures anticipées et les points de repos bus (voir la <VoirSection titre="Assistant conception">section du même nom</VoirSection>)</li>
+                    <li><strong>Expertise IA :</strong> Prépare la demande confiée à un agent IA Molted, avec ou sans projet ouvert (voir la <VoirSection titre="Expertise IA">section du même nom</VoirSection>)</li>
                     <li><strong>Scénarios :</strong> sous-menu qui liste les scénarios de simulation enregistrés dans les plans de feu du projet ; grisé tant qu'aucun plan n'en a enregistré. Choisir un scénario rend actif le plan de feu qui le porte, l'ouvre et affiche la simulation (voir « <VoirSection titre="Simulation" /> »)</li>
                     <li><strong>Options :</strong> Affiche la légende visuelle des actions</li>
                 </ul>
@@ -1190,6 +1191,18 @@ const AideFr = () => (
                 </ul>
             </section>
 
+            <section id="help-expertise-ia" className="help-section">
+                <h4>Expertise IA</h4>
+                <p><VoirMenu chemin="Diagramme → Expertise IA" /> ouvre la fenêtre <em>Expert IA</em>, qui prépare la demande confiée à un agent Molted. L'entrée reste active sans projet ouvert.</p>
+                <ul>
+                    <li><strong>Nature de l'étude :</strong> le bandeau annonce <em>Concevoir</em> ou <em>Optimiser le plan de feux</em> actif. On optimise quand le formulaire et la matrice sont saisis et que 80 % des groupes ont un début et une fin dans le diagramme. Sans projet ouvert, il propose de <em>concevoir un nouveau carrefour</em>.</li>
+                    <li><strong>Éléments transmis :</strong> une tuile par élément du dossier (propriétés, formulaire, matrice, trafic, détecteurs, plan du carrefour, conditions de micro-régulation, diagramme). Les éléments saisis sont cochés d'office ; un clic retire une tuile de la demande. <em>Compléter</em> ouvre la fenêtre de saisie d'un élément manquant, et la liste se met à jour d'elle-même.</li>
+                    <li><strong>Prompt <em>Molted ›</em> :</strong> objectifs, contexte, contraintes et difficultés, en texte libre. La liste <em>Suggestions</em> ajoute des phrases toutes faites : coordonnées XY du carrefour, import d'un fichier CSV ou d'un projet DiagFeux, priorité aux transports en commun, sécurité des traversées, micro-régulation, plans par période, conformité à l'IISR. Cocher une phrase l'ajoute au prompt, la décocher l'en retire.</li>
+                    <li><strong>Valider et continuer :</strong> la demande est copiée dans le presse-papiers. <em>Créer mon compte</em> ouvre la création d'un compte Molted, avec ses jours d'essai ; <em>J'ai déjà un compte</em> ouvre votre espace. Collez la demande dans la discussion avec l'agent et joignez le fichier projet.</li>
+                </ul>
+                <p>Ce que l'agent apporte et ses limites sont présentés dans la section « <VoirSection titre="Avec un agent IA" /> » et sur la page <a href="https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design" target="_blank" rel="noopener noreferrer" className="help-lien">Molted.studio consacrée à TraCflux</a>, aussi accessible par <VoirMenu chemin="A propos → Molted.studio">À propos → Molted.studio</VoirMenu>.</p>
+            </section>
+
             <section id="help-agent-ia" className="help-section">
                 <h4>Avec un agent IA</h4>
                 <p>TraCflux est un outil de conception, et le concepteur, c'est vous. Un agent IA, par exemple un <a href="https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design" target="_blank" rel="noopener noreferrer" className="help-lien">agent Molted</a>, peut s'en servir à votre demande, dans un navigateur, pour préparer et contrôler le travail.</p>
@@ -1750,6 +1763,7 @@ const AideEn = () => (
                     <li><strong>Move a group:</strong> Moves a group to a new position. <em>This action automatically synchronises the data (diagram, matrix, actions, traffic data) in all signal plans.</em> The dialog stays open after each move so you can chain several operations; only the close cross or the Cancel button closes it.</li>
                     <li><strong>Add a twin intersection:</strong> Visually splits the intersection into two zones by designating a separating signal group. A horizontal and vertical white line appears in the intergreen matrix (Form tab and Matrix tab), as well as a white separating line in the signal plan diagram. The menu then switches to « Revert to single intersection » to remove the separation. This option is saved with the project.</li>
                     <li><strong>Design assistant:</strong> Suggests a cycle time from the traffic and the critical groups of each phase, then the placement of the associated groups, the vertical actuations, the early cut-offs and the bus rest points (see the <VoirSection titre="Design assistant">section of the same name</VoirSection>)</li>
+                    <li><strong>AI review:</strong> Prepares the request handed to a Molted AI agent, with or without an open project (see the <VoirSection titre="AI review">section of the same name</VoirSection>)</li>
                     <li><strong>Scenarios:</strong> submenu listing the simulation scenarios saved in the project's signal plans; greyed out until a plan has saved one. Choosing a scenario activates the signal plan that holds it, opens it and shows the simulation (see « <VoirSection titre="Simulation" /> »)</li>
                     <li><strong>Options:</strong> Shows the visual legend of the actions</li>
                 </ul>
@@ -2381,6 +2395,18 @@ const AideEn = () => (
                     <li><strong>Printed report:</strong> the <em>Signal plan capacity and scenarios</em> box in <em><VoirMenu chemin="Fichier → Imprimer le projet…">File → Print project…</VoirMenu></em> adds the table at the end of the report, as set in this window (plans, scenarios, traffic dataset, effective green). These settings are saved with the project.</li>
                     <li><strong>Export (PNG):</strong> the button generates an image of the table, downloads it and copies it to the clipboard, ready to paste into a report or an email (colours included).</li>
                 </ul>
+            </section>
+
+            <section id="help-expertise-ia" className="help-section">
+                <h4>AI review</h4>
+                <p><VoirMenu chemin="Diagramme → Expertise IA">Diagram → AI review</VoirMenu> opens the <em>AI expert</em> window, which prepares the request handed to a Molted agent. The entry stays active with no project open.</p>
+                <ul>
+                    <li><strong>Type of study:</strong> the banner announces <em>Design</em> or <em>Optimise the active signal plan</em>. It optimises when the form and the matrix are filled in and 80% of the groups have a start and an end in the diagram. With no project open, it offers to <em>design a new intersection</em>.</li>
+                    <li><strong>Elements provided:</strong> one tile per project element (properties, form, matrix, traffic, detectors, intersection plan, micro-regulation conditions, diagram). Filled-in elements are ticked by default; a click removes a tile from the request. <em>Complete</em> opens the input window of a missing element, and the list updates itself.</li>
+                    <li><strong><em>Molted ›</em> prompt:</strong> objectives, context, constraints and difficulties, as free text. The <em>Suggestions</em> list adds ready-made sentences: XY coordinates of the intersection, import of a CSV file or a DiagFeux project, public transport priority, crossing safety, micro-regulation, plans per period, IISR compliance. Ticking a sentence adds it to the prompt, unticking removes it.</li>
+                    <li><strong>Confirm and continue:</strong> the request is copied to the clipboard. <em>Create my account</em> opens the creation of a Molted account, with its trial days; <em>I already have an account</em> opens your space. Paste the request into the conversation with the agent and attach the project file.</li>
+                </ul>
+                <p>What the agent brings and its limits are set out in the section “<VoirSection titre="With an AI agent" />” and on the <a href="https://molted.studio/dreams/ai-agent-for-traffic-signal-design" target="_blank" rel="noopener noreferrer" className="help-lien">Molted.studio page dedicated to TraCflux</a>, also reachable through <VoirMenu chemin="A propos → Molted.studio">About → Molted.studio</VoirMenu>.</p>
             </section>
 
             <section id="help-agent-ia" className="help-section">

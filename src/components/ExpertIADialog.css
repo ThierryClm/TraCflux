@@ -4,8 +4,12 @@
 .modal-content.expert-ia {
     --eia-accent: #8b5cf6;
     --eia-accent-doux: rgba(139, 92, 246, 0.14);
-    width: 520px;
-    max-width: 92vw;
+    /* Plus large et presque toute la hauteur de l'écran : les tuiles tiennent
+       sur moins de lignes et la fenêtre s'affiche sans ascenseur, la liste des
+       suggestions gardant seule le sien. */
+    width: 640px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
 }
 
 .modal-content.expert-ia .modal-header {

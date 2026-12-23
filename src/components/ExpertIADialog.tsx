@@ -94,10 +94,10 @@ const ExpertIADialog = ({
         const fenetre = el?.closest('.expert-ia');
         if (!el || !fenetre) return;
         const cadre = el.closest('.modal-body') ?? fenetre;
-        const place = () => Math.min(cadre.getBoundingClientRect().bottom, fenetre.getBoundingClientRect().bottom) - el.getBoundingClientRect().top - 12;
-        // Peu de place sous « Molted › » : on fait défiler la fenêtre pour amener le prompt en haut.
-        if (place() < 240) el.closest('.eia-champ')?.scrollIntoView?.({ block: 'start' });
-        el.style.maxHeight = `${Math.max(120, Math.floor(place()))}px`;
+        // Bornée au bas visible de la fenêtre, sans jamais la faire défiler :
+        // un seul ascenseur, celui de la liste.
+        const place = Math.min(cadre.getBoundingClientRect().bottom, fenetre.getBoundingClientRect().bottom) - el.getBoundingClientRect().top - 18;
+        el.style.maxHeight = `${Math.max(96, Math.floor(place))}px`;
     }, [listeOuverte]);
     useEffect(() => {
         if (!listeOuverte) return;
