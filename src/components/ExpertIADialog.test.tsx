@@ -83,7 +83,8 @@ describe('ExpertIADialog', () => {
         // Pas d'onglet ouvert d'office : l'utilisateur lit la suite, puis ouvre Molted.
         expect(ouvrir).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }));
-        expect(ouvrir).toHaveBeenCalledWith('https://www.molted.cloud/fr/start-trial', '_blank');
+        // L'agent de la page Molted.studio connaît déjà TraCflux.
+        expect(ouvrir).toHaveBeenCalledWith('https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design', '_blank');
         fireEvent.click(screen.getByRole('button', { name: 'J’ai déjà un compte' }));
         expect(ouvrir).toHaveBeenCalledWith('https://www.molted.cloud/fr/dashboard', '_blank');
     });
@@ -100,7 +101,7 @@ describe('ExpertIADialog — signature Molted', () => {
     it('affiche Molted.cloud et son logo, lien vers le site', () => {
         afficher();
         const lien = screen.getByRole('link', { name: /Molted\.cloud/ });
-        expect(lien).toHaveAttribute('href', 'https://www.molted.cloud/fr');
+        expect(lien).toHaveAttribute('href', 'https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design');
         expect(screen.getByAltText('Logo Molted')).toBeInTheDocument();
     });
 });
@@ -119,7 +120,7 @@ describe('ExpertIADialog — ouverture de Molted.cloud', () => {
         const open = vi.spyOn(window, 'open').mockReturnValue(onglet as unknown as Window);
         afficher();
         fireEvent.click(screen.getByRole('link', { name: /Molted\.cloud/ }));
-        expect(open).toHaveBeenCalledWith('https://www.molted.cloud/fr', '_blank');
+        expect(open).toHaveBeenCalledWith('https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design', '_blank');
         expect(onglet.opener).toBeNull();
         expect(screen.queryByRole('status')).toBeNull();
         open.mockRestore();
@@ -168,6 +169,8 @@ describe('ExpertIADialog — en anglais', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Confirm and continue' }));
         fireEvent.click(screen.getByRole('button', { name: 'I already have an account' }));
         expect(ouvrir).toHaveBeenCalledWith('https://www.molted.cloud/en/dashboard', '_blank');
+        fireEvent.click(screen.getByRole('button', { name: 'Create my account' }));
+        expect(ouvrir).toHaveBeenCalledWith('https://molted.studio/dreams/ai-agent-for-traffic-signal-design', '_blank');
     });
 });
 
