@@ -89,14 +89,14 @@ import type { VertUtileSurvole } from './components/TimelineDiagram';
 import SuggestionCycleDialog, { titreSuggestionCycle } from './components/SuggestionCycleDialog';
 import { ECRAN_MOBILE } from './utils/ecranMobile';
 import NouveauPlanDialog from './components/NouveauPlanDialog';
-import ExpertIADialog, { nomFichierExpertise } from './components/ExpertIADialog';
+import ExpertIADialog, { nomFichierExpertise, adresseMoltedStudio } from './components/ExpertIADialog';
 import { elementsExpertIA, resumeDemandeExpertIA } from './utils/expertIA';
 import AnalyseDiagrammeDialog, { titreAnalyseDiagramme } from './components/AnalyseDiagrammeDialog';
 import ReglageSeuilsDialog, { TITRE_REGLAGE_SEUILS } from './components/ReglageSeuilsDialog';
 import { chargerSeuilsAnalyse, enregistrerSeuilsAnalyse } from './utils/seuilsAnalyse';
 import type { SeuilsAnalyse } from './utils/seuilsAnalyse';
 import { basculerVerrou, basculerVerrouTout, definirPrefsVerrou, prefsVerrouAEnregistrer, usePrefsVerrou } from './utils/verrouSaisie';
-import { selon, t } from './i18n';
+import { t } from './i18n';
 
 /** Options d'un export PNG de section (cf. exportSectionAsPng). */
 interface OptionsExportPng {
@@ -1674,9 +1674,7 @@ function App() {
                 setExpertIAOuvert(true);
                 break;
             case 'moltedStudio':
-                window.open(selon(
-                    'https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design',
-                    'https://molted.studio/dreams/ai-agent-for-traffic-signal-design'), '_blank', 'noopener,noreferrer');
+                window.open(adresseMoltedStudio(), '_blank', 'noopener,noreferrer');
                 break;
             case 'compareCapacity':
                 setCapacityCompareModal(true);

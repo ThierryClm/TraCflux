@@ -6,9 +6,12 @@ import { t, selon } from '../i18n';
 
 /** Site de Molted dans la langue de TraCflux (molted.net n'existe qu'en anglais). */
 export const adresseMolted = (page = '') => selon('https://www.molted.cloud/fr', 'https://www.molted.cloud/en') + page;
-/** Nouveau client : création du compte avec l'essai. Abonné : son espace (connexion d'abord si besoin). */
-export const PAGE_ESSAI = '/start-trial';
+/** Abonné : son espace (connexion d'abord si besoin). */
 export const PAGE_ESPACE = '/dashboard';
+/** Page Molted.studio consacrée à TraCflux : son agent connaît déjà l'outil. Point d'entrée vers Molted. */
+export const adresseMoltedStudio = () => selon(
+    'https://molted.studio/fr/dreams/ai-agent-for-traffic-signal-design',
+    'https://molted.studio/dreams/ai-agent-for-traffic-signal-design');
 
 /** Nom du fichier projet joint à la demande : « Carrefour_expertise-ia.json ». */
 export const nomFichierExpertise = (nom: string) =>
@@ -144,12 +147,12 @@ const ExpertIADialog = ({
     // Ouverture de Molted refusée (TraCflux affiché dans un cadre qui
     // interdit les nouveaux onglets, comme le panneau Aperçu) : on le dit.
     const [moltedBloque, setMoltedBloque] = useState<'copiee' | 'bloque' | null>(null);
-    const ouvrirMolted = (ev?: { preventDefault: () => void }, page = '') => {
+    const ouvrirMolted = (ev?: { preventDefault: () => void }, adresse = adresseMoltedStudio()) => {
         ev?.preventDefault();
-        const onglet = window.open(adresseMolted(page), '_blank');
+        const onglet = window.open(adresse, '_blank');
         if (onglet) { onglet.opener = null; setMoltedBloque(null); return; }
         setMoltedBloque('bloque');
-        navigator.clipboard?.writeText(adresseMolted()).then(() => setMoltedBloque('copiee'), () => {});
+        navigator.clipboard?.writeText(adresse).then(() => setMoltedBloque('copiee'), () => {});
     };
     const [ouverte, setOuverte] = useState(isOpen);
     if (ouverte !== isOpen) {
@@ -213,7 +216,7 @@ const ExpertIADialog = ({
                         <p className="eia-note" role="status">
                             {moltedBloque === 'copiee'
                                 ? t('Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Adresse copiée : collez-la dans un onglet.')
-                                : t('Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Ouvrez {adresse} dans un onglet.', { adresse: adresseMolted().replace('https://', '') })}
+                                : t('Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Ouvrez {adresse} dans un onglet.', { adresse: adresseMoltedStudio().replace('https://', '') })}
                         </p>
                     )}
                     {copieRefusee && envoye && resumer && (<>
@@ -236,9 +239,9 @@ const ExpertIADialog = ({
                             </button>
                         )}
                         <button className="modal-btn modal-btn-secondary" disabled={!pret} title={attente}
-                            onClick={() => ouvrirMolted(undefined, PAGE_ESPACE)}>{t('J’ai déjà un compte')}</button>
+                            onClick={() => ouvrirMolted(undefined, adresseMolted(PAGE_ESPACE))}>{t('J’ai déjà un compte')}</button>
                         <button className="modal-btn modal-btn-primary" disabled={!pret} title={attente}
-                            onClick={() => ouvrirMolted(undefined, PAGE_ESSAI)}>{t('Créer mon compte')}</button>
+                            onClick={() => ouvrirMolted(undefined, adresseMoltedStudio())}>{t('Créer mon compte')}</button>
                     </div>
                 </div>
             ) : (
@@ -258,7 +261,7 @@ const ExpertIADialog = ({
                                     : t('le plan n’est pas encore établi : l’expert le propose.')}</span>
                             </span>
                         )}
-                        <a className="eia-molted" href={adresseMolted()} target="_blank" rel="noopener noreferrer" onClick={ouvrirMolted}
+                        <a className="eia-molted" href={adresseMoltedStudio()} target="_blank" rel="noopener noreferrer" onClick={ouvrirMolted}
                             title={tooltipsEnabled ? t('Expert IA propulsé par Molted') : undefined}>
                             <span>Molted.cloud</span>
                             <img src={logoMolted} alt={t('Logo Molted')} />
@@ -268,7 +271,7 @@ const ExpertIADialog = ({
                         <p className="eia-note" role="status">
                             {moltedBloque === 'copiee'
                                 ? t('Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Adresse copiée : collez-la dans un onglet.')
-                                : t('Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Ouvrez {adresse} dans un onglet.', { adresse: adresseMolted().replace('https://', '') })}
+                                : t('Cette page est affichée dans un cadre qui bloque l’ouverture d’un nouvel onglet. Ouvrez {adresse} dans un onglet.', { adresse: adresseMoltedStudio().replace('https://', '') })}
                         </p>
                     )}
 
