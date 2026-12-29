@@ -52,6 +52,7 @@ import type {
     Projet,
     TypeGroupe
 } from '../types/projet';
+import { dateDuJour } from '../utils/dateDuJour';
 import { t } from '../i18n';
 
 
@@ -630,7 +631,7 @@ export const useTrafficLight = ({ askConfirm, showAlert, champsProjetRef }: UseT
         setCapacityCompareDataset('__per_pf__');
 
         // Reset project properties
-        setProjectProperties({ ...DEFAULT_PROJECT_PROPERTIES, dateCreation: new Date().toISOString().split('T')[0] });
+        setProjectProperties({ ...DEFAULT_PROJECT_PROPERTIES, dateCreation: dateDuJour() });
 
         // Reset simulation state
         setSimulationEnabled(false);
