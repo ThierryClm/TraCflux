@@ -58,6 +58,7 @@ import useFloatingDiagnostic from './hooks/useFloatingDiagnostic';
 import useFloatingTraffic from './hooks/useFloatingTraffic';
 import useFloatingRemarks from './hooks/useFloatingRemarks';
 import RemarquesEditor from './components/RemarquesEditor';
+import { usePasserelleAgent } from './hooks/usePasserelleAgent';
 import { useRepriseLangue } from './hooks/useRepriseLangue';
 import useFileOperations from './hooks/useFileOperations';
 import useImportOperations from './hooks/useImportOperations';
@@ -1139,6 +1140,12 @@ function App() {
         recentOpenDirs, recentSaveDirs,
         addRecentDirectory,
         askConfirm, showAlert
+    });
+
+    // Étude tenue par un agent (inactif dans la version publique).
+    usePasserelleAgent({
+        getFullState, ouvrir: appliquerProjetOuvert,
+        marquerAnnulation: () => { startDrag(); endDrag(); },
     });
 
     // Changement de langue : l'étude ouverte traverse le rechargement
