@@ -8,6 +8,9 @@ const en: Record<string, string> = {
     'Qu\'est-ce que TraCflux ?': 'What is TraCflux?',
     'Questions fréquentes': 'Frequently asked questions',
     '(verrouillé)': '(locked)',
+    'Vous et l\'agent avez modifié l\'étude en même temps : la vôtre est gardée, l\'agent reprendra la sienne.': 'You and the agent changed the study at the same time: yours is kept, the agent will redo its own.',
+    'L\'agent a modifié l\'étude. Ctrl+Z pour annuler.': 'The agent changed the study. Ctrl+Z to undo.',
+    'Liaison avec l\'agent interrompue : vos modifications restent à l\'écran.': 'Connection to the agent lost: your changes stay on screen.',
     'Projet exemple chargé — modifiable pour explorer, mais non enregistrable.': 'Sample project loaded — you can edit it to explore, but not save it.',
     'Impossible de charger le projet exemple.': 'Could not load the sample project.',
     // ——— App.tsx ———
